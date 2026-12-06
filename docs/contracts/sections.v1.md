@@ -1,6 +1,6 @@
 # 输出契约 sections.v1
 
-> 版本 v0.5（与 `tos` v0.5.0 的实际输出一致）。✏️ 本次：删除“草案”；字段与程序输出逐项对齐；manifest 增加 `weight_check`、`extremes`、`input_checks`、`counts.extreme_criteria_sections`，`params` 增加 `k_max`、`energy_err_basis`、容差；`validation` 增加 `hours_mixed`、`energy_err`（逐类）、`reason`；`coverage` 增加 `rule`、`supplemented`、`uncovered`；`source.groups[]` 增加 `scenario`、`base_group`、`windows_h`、`hours`；`instances.json`、`sections.json` 外层加 `schema` 字段；极值兼 medoid 的断面记 `kind = cluster`。
+> 版本 v0.6（与 `tos` v0.6.0 的实际输出一致）。✏️ 本次：`params.energy_err_basis` 默认 `load`；`validation[]` 增加 `energy_err_own`；示例数值更新。v0.5：删除“草案”；字段与程序输出逐项对齐；manifest 增加 `weight_check`、`extremes`、`input_checks`、`counts.extreme_criteria_sections`，`params` 增加 `k_max`、`energy_err_basis`、容差；`validation` 增加 `hours_mixed`、`energy_err`（逐类）、`reason`；`coverage` 增加 `rule`、`supplemented`、`uncovered`；`source.groups[]` 增加 `scenario`、`base_group`、`windows_h`、`hours`；`instances.json`、`sections.json` 外层加 `schema` 字段；极值兼 medoid 的断面记 `kind = cluster`。
 >
 > 机器可读定义：`tos/schemas/sections.v1.schema.json`（JSON Schema 2020-12），运行时复制到 `out/contracts/sections.v1.schema.json`。根对象把三个 JSON 文件合并校验：`{manifest, instances, sections}`；单个文件可用 `$defs/manifest`、`$defs/instancesFile`、`$defs/sectionsFile` 校验。
 
@@ -28,14 +28,15 @@
   },
   "instances_sha256": "…",
   "params": {"short_stratum_share": 0.01, "energy_err_max": 0.02, "ldc_nrmse_max": 0.05, "warn_total": 100,
-             "k_max": 40, "energy_err_basis": "per_type", "row_sum_tol_mw": 4e-6, "active_eps_mw": 1e-9,
+             "k_max": 40, "energy_err_basis": "load", "row_sum_tol_mw": 4e-6, "active_eps_mw": 1e-9,
              "tie_eps_mw": 1e-9,
              "extreme_criteria": ["max_import", "max_export", "max_net_load", "min_net_load",
                                   "max_bess_discharge", "max_bess_charge"]},
   "sign": "+ delivers into the system, - absorbs; P_BESS discharge +, P_GRID import +, loads -",
-  "counts": {"extreme": 10, "cluster": 96, "mode": 4, "total": 110, "extreme_criteria_sections": 10},
-  "validation": [{"group": "TMY", "stratum": "G|1|1|1|0", "hours": 8760, "hours_mixed": 0, "k": 35,
-                  "energy_err_max": 0.0106, "energy_err": {"PV": 0.004, "...": 0.0}, "ldc_nrmse": 0.0187,
+  "counts": {"extreme": 10, "cluster": 30, "mode": 4, "total": 44, "extreme_criteria_sections": 10},
+  "validation": [{"group": "TMY", "stratum": "G|1|1|1|0", "hours": 8760, "hours_mixed": 0, "k": 11,
+                  "energy_err_max": 0.0122, "energy_err": {"PV": 0.0122, "...": 0.0},
+                  "energy_err_own": {"BESS": 0.0729, "PV": 0.053, "...": 0.0}, "ldc_nrmse": 0.0395,
                   "passed": true, "reason": null}],
   "weight_check": [{"group": "TMY", "hours_total": 8760, "hours_clustered": 8760, "weight_sum_h": 8760.0,
                     "hours_short_strata": 0, "hours_D": 0}],
@@ -45,8 +46,8 @@
   "extremes": [{"stratum": "G|1|1|1|0", "criterion": "max_import", "group": "MAX_IMPORT_EVENT",
                 "hour": 3956, "value_MW": 4.0}],
   "input_checks": {"max_abs_row_sum_mw": 1.0e-6, "row_sum_tol_mw": 4e-6},
-  "warnings": ["断面总数 110 超过 100（报警，不中止）"],
-  "code_version": "tos 0.5.0 @ <git commit>"
+  "warnings": [],
+  "code_version": "tos 0.6.0 @ <git commit>"
 }
 ```
 
@@ -54,7 +55,7 @@
 |---|---|
 | `params` | 全部门槛与容差。`short_stratum_share`、`energy_err_max`、`ldc_nrmse_max`、`warn_total`、`k_max` 为**假设值** |
 | `counts.extreme_criteria_sections` | `criteria` 非空的小时断面数（含极值兼 medoid 的 cluster 断面），即“技术判定用”的断面数 |
-| `validation[]` | 每个聚类层一条。`energy_err` 为逐类电量误差，`energy_err_max` 为其最大值；`passed` = 两项门槛都满足；`reason`：null / `k_max`（到上限仍不达标）/ `saturated`（再加代表点无收益）/ `no_candidate`（层内全是 MIXED 小时） |
+| `validation[]` | 每个聚类层一条。`energy_err` 为逐类电量误差（按 `energy_err_basis` 的分母，默认 `load` = 层内负荷电量），`energy_err_max` 为其最大值，参与判定；`energy_err_own` 为各类按自身 Σ\|P\| 的误差，只记录不判定；`passed` = 两项门槛都满足；`reason`：null / `k_max`（到上限仍不达标）/ `saturated`（再加代表点无收益）/ `no_candidate`（层内全是 MIXED 小时） |
 | `weight_check[]` | 每个 year 组：`weight_sum_h` = Σ该组 weight_h，须等于 `hours_clustered`；`hours_clustered + hours_short_strata + hours_D = hours_total` |
 | `coverage` | `p_curves_modes.csv` 中非 D 的（组, 方式）行数与已覆盖行数；`supplemented` 为补了方式断面的（组, 方式） |
 | `extremes[]` | 逐层逐判据的选取明细（`value_MW` 按 p_curves 符号：上网、充电、净负荷最小为负值），供第 5 步回补判据时对照 |

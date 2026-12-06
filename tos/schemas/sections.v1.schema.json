@@ -187,7 +187,7 @@
         },
         "validation": {"type": "array", "items": {
           "type": "object",
-          "required": ["group", "stratum", "hours", "hours_mixed", "k", "energy_err_max", "energy_err", "ldc_nrmse",
+          "required": ["group", "stratum", "hours", "hours_mixed", "k", "energy_err_max", "energy_err", "energy_err_own", "ldc_nrmse",
                        "passed", "reason"],
           "additionalProperties": false,
           "properties": {
@@ -195,6 +195,7 @@
             "hours": {"type": "integer"}, "hours_mixed": {"type": "integer"}, "k": {"type": "integer"},
             "energy_err_max": {"$ref": "#/$defs/numOrNull"},
             "energy_err": {"type": ["object", "null"], "additionalProperties": {"type": "number"}},
+            "energy_err_own": {"type": ["object", "null"], "additionalProperties": {"type": "number"}},
             "ldc_nrmse": {"$ref": "#/$defs/numOrNull"}, "passed": {"type": "boolean"},
             "reason": {"enum": [null, "k_max", "saturated", "no_candidate"]}
           }}},

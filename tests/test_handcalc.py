@@ -40,16 +40,20 @@ def test_tmy_g_six_extremes_match_hand(m5_batch_dir):
         4068: ["max_bess_charge", "min_net_load"], 3690: ["max_bess_discharge"]}
 
 
-def test_m5_end_to_end_load_basis(m5_batch_dir, tmp_path):
-    """全流程（电量误差口径 load，约 1 min）：断面数、覆盖、权重守恒、合并后的极值。"""
+def test_m5_end_to_end(m5_batch_dir, tmp_path):
+    """全流程（仓库默认参数，电量误差口径 load，约 1 min）：断面数、覆盖、权重守恒、合并后的极值。"""
     root = Path(__file__).parents[1]
     p = load_params(root / "config" / "params.json")
-    p["energy_err_basis"] = "load"
+    assert p["energy_err_basis"] == "load"
     bi = load_batch(m5_batch_dir, p["row_sum_tol_mw"])
     al = load_instances(root / "config" / "instances.json", bi.registry)
     res = build_sections(bi, al, p)
     c = res.counts()
-    assert (c["extreme"], c["mode"]) == (10, 4)
+    assert (c["extreme"], c["cluster"], c["mode"], c["total"]) == (10, 30, 4, 44)
+    assert [v["k"] for v in res.validation] == [11, 8, 11]
+    # 只记录：各类按自身电量的误差（储能为稀疏变量，误差明显大于门槛）
+    assert res.validation[1]["energy_err_own"]["BESS"] == pytest.approx(0.1457, abs=1e-3)
+    assert all(v["energy_err_own"]["GRID"] <= 0.02 for v in res.validation)
     assert all(v["passed"] for v in res.validation)
     assert res.coverage["modes_covered"] == res.coverage["modes_total"] == 9
     assert {(x["group"], x["n_sections"]) for x in res.coverage["supplemented"]} == \

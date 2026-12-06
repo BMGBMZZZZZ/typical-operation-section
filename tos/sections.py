@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .alloc import Allocation
-from .cluster import cluster_stratum
+from .cluster import cluster_stratum, metrics
 from .extremes import select_extremes
 from .inputs import ON_TYPES, TYPES, BatchInput, Group
 from .params import EXTREME_CRITERIA
@@ -87,11 +87,16 @@ def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) ->
             r = cluster_stratum(g.P[idx], g.soc[idx], g.mixed[idx], bi.registry,
                                 params["energy_err_max"], params["ldc_nrmse_max"], params["k_max"],
                                 params["energy_err_basis"])
+            own = None
+            if r["k"] > 0:  # 各类按自身电量的误差，只记录、不参与判定
+                own = {t: _r(v) for t, v in
+                       metrics(g.P[idx], r["medoids"], r["labels"], "per_type")["energy_err"].items()}
             validation.append({
                 "group": g.name, "stratum": st, "hours": int(len(idx)),
                 "hours_mixed": int(g.mixed[idx].sum()), "k": r["k"],
                 "energy_err_max": _r(r["energy_err_max"]),
                 "energy_err": None if r["energy_err"] is None else {t: _r(v) for t, v in r["energy_err"].items()},
+                "energy_err_own": own,
                 "ldc_nrmse": _r(r["ldc_nrmse"]), "passed": bool(r["passed"]), "reason": r["reason"]})
             if not r["passed"]:
                 warnings.append(f"{g.name} {st} 聚类未达标（k = {r['k']}，原因 {r['reason']}）")

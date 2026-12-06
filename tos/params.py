@@ -11,7 +11,7 @@ DEFAULTS: dict = {
     "ldc_nrmse_max": 0.05,        # 假设值
     "warn_total": 100,            # 假设值
     "k_max": 40,                  # 假设值
-    "energy_err_basis": "per_type",  # 电量误差分母：per_type = 该类 Σ|P|；load = 层内负荷电量
+    "energy_err_basis": "load",   # 电量误差分母：load = 层内负荷电量（v0.6 确认）；per_type = 该类 Σ|P|
     "row_sum_tol_mw": 4e-6,       # 容差（fsm-mg §9.5 读回误差上限）
     "active_eps_mw": 1e-9,        # 容差
     "tie_eps_mw": 1e-9,           # 容差

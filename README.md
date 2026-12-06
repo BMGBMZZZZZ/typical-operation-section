@@ -1,6 +1,6 @@
 # typical-operation-section
 
-> 版本 v0.5（首个可运行版本）。✏️ 本次：实现 M1–M4（`tos/` 包、命令行、JSON Schema、测试）；行和容差定为 4×10⁻⁶ MW（1e-6 在 fsm-mg 示例数据上会误报）；方式覆盖按（组, 方式）判定；极值兼 medoid 的断面记 `kind = cluster`；k-medoids 改用平方欧氏距离并加储能方向隔离特征；新增参数 `energy_err_basis`（电量误差口径，**待定**，见“待确认”）。
+> 版本 v0.6。✏️ 本次：电量误差口径确认取 `load`（按层内负荷电量归一），设为默认，示例断面由 110 张降到 44 张；manifest 逐层校核新增 `energy_err_own`（各类按自身电量的误差，只记录不判定）；已知局限补充“稀疏变量电量误差”。v0.5：实现 M1–M4；行和容差 4×10⁻⁶ MW；方式覆盖按（组, 方式）判定；极值兼 medoid 记 `kind = cluster`；k-medoids 用平方欧氏距离 + 储能方向隔离特征。
 
 **结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算的场景合并有功表 `p_curves`（模板、场景、最恶劣事件已由第 1 步选好），压缩成一组**带权重、物理自洽**的典型运行断面 `sections.v1`，交给第 3 步做批量潮流和短路扫描。每个断面只描述三件事：各元件实例注入多少有功、哪些电源在线、谁维持电压和频率。母线、开关、无功、等效机组容量全部归第 3 步起负责。
 
@@ -8,8 +8,8 @@
 
 | 电量误差口径 | 极值 | 聚类 | 方式补充 | 合计 | 耗时 |
 |---|---|---|---|---|---|
-| `per_type`（默认，framework §2.7 原规则） | 10 | 96（TMY / P90_re / P10_re 的 k = 35 / 25 / 36） | 4 | **110**（超过 100，报警） | 约 4 min |
-| `load`（按层内负荷电量归一） | 10 | 30（k = 11 / 8 / 11） | 4 | **44** | 约 1 min |
+| ✏️ `load`（默认，v0.6 确认：按层内负荷电量归一） | 10 | 30（k = 11 / 8 / 11） | 4 | **44** | 约 1 min |
+| `per_type`（v0.5 及以前：各类按自身电量归一，可在参数中切回） | 10 | 96（k = 35 / 25 / 36） | 4 | 110（超过 100，报警） | 约 4 min |
 
 ## 在 8 步工作流中的位置
 
@@ -92,6 +92,7 @@ flowchart LR
 - 极值并列只取一张（例：TMY 上网被 1.0 MW 限值卡住的 7 个小时只取最早的 h3181），同值不同风光组合的其他小时不出断面。
 - 容量比例分摊等于同类实例同时率为 1，馈线级结果偏保守。
 - 分层键只有第 1 层状态和投运标志，没有柴发在线台数和第 2 层状态码（如 `G_N1`）：同一孤网层的最小 / 最大短路方式不分（framework §3 第 9 条，待定）。
+- ✏️ **稀疏变量的电量误差**：电量误差按全年负荷电量归一（`load`）判定 ≤ 2%。按各类自身电量算，示例中储能误差 6.7%–14.6%、光伏约 5%，下网 ≤ 1.2%、负荷 ≤ 1.1%（manifest `validation[].energy_err_own`）。用聚类断面算储能吞吐、储能损耗或光伏发电量相关的年值时误差偏大，应改用第 1 步的全年结果或第 5 步时序计算。
 - year 组中时长 < 1% 的层只取极值、权重为 0，年值不含这些小时（manifest `weight_check.hours_short_strata` 给出小时数，非 0 时告警）。
 - 门槛（1%、2%、5%、100、k_max 40）为**假设值**（行业惯例取值，不是标准条文），见 `config/params.json`。
 - 示例数据为合成数据，不能用于工程结论。
@@ -116,10 +117,6 @@ flowchart LR
 4. 6 个判据落在 4 个小时（4171、3181、4068、3690），合并后出 4 张断面，`criteria` 分别为 `[max_import, max_net_load]`、`[max_export]`、`[min_net_load, max_bess_charge]`、`[max_bess_discharge]`。每行 7 个 P 之和：h4171 为 0 + 0 + 0 + 0 + 2.6125 − 2.1125 − 0.5 = 0。
 5. `tests/test_handcalc.py` 把上表写成断言，与程序（只给 TMY 组时）逐项比对，全部一致。全部组合并后，G 层的下网最大改由 `MAX_IMPORT_EVENT` h3956（4.0 MW，并网点限值）给出，净负荷最小和充电最大改由 `P10_re` h3466（−1.636 MW）给出，这是“跨组合并后再取极值”的预期结果。
 
-## 待确认
-
-- **电量误差口径 `energy_err_basis`**：按 framework §2.7 原规则（`per_type`，各类 P 分别除以该类自身 Σ|P|），储能这种稀疏变量（示例 TMY 只有 13% 的小时在充放电，年吞吐 427 MWh）要 k ≈ 35 才达到 2%，三个 year 组合计约 100 张聚类断面。按层内负荷电量归一（`load`）只要 k ≈ 10。目前默认仍为 `per_type`，等确认。
-
 ## 目录
 
 ```
@@ -131,7 +128,7 @@ config/instances.example.json      实例表格式示例
 tos/                               代码：inputs（M1）、alloc（M2）、extremes / cluster / sections（M3）、output / check / cli（M4）
 tos/schemas/sections.v1.schema.json  输出 JSON Schema 2020-12（运行时复制到 out/contracts/）
 tests/                             单元测试、手算验算；tests/data/m5_batch/ 为 fsm-mg 示例批算产物
-out/                               示例输出（fsm-mg 示例数据，per_type 口径）
+out/                               示例输出（fsm-mg 示例数据，load 口径，44 张）
 docs/framework.md                  详细规则、难点与失效模式、决策记录
 docs/contracts/p-curves-input.md   第 2 步如何读第 1 步的 p_curves 产物
 docs/contracts/sections.v1.md      输出契约
@@ -145,3 +142,4 @@ docs/step1-request.md              对第 1 步的补充需求（已在 fsm-mg v
 |---|---|
 | v0.1–v0.4 | 思路框架与契约草案（见 docs/framework.md §5） |
 | v0.5 | M1–M4 实现：读入与检查、分摊、分层与三类断面、输出与校核；示例全流程通过 schema 与语义校核 |
+| v0.6 | 电量误差口径确认取 `load`（默认）；manifest 增加 `energy_err_own` |

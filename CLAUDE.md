@@ -21,7 +21,7 @@
 - 每个功能配测试；手算验算用 fsm-mg 示例批算产物。
 - 示例数据为合成数据，不能用于工程结论。
 
-## 代码（v0.5）
+## 代码（v0.6）
 - `tos/inputs.py`（M1）、`tos/alloc.py`（M2）、`tos/extremes.py` / `tos/cluster.py` / `tos/sections.py`（M3）、`tos/output.py` / `tos/check.py` / `tos/cli.py`（M4）；schema 在 `tos/schemas/`。
-- 参数在 `config/params.json`；`energy_err_basis` 口径待用户确认（README“待确认”）。
+- 参数在 `config/params.json`；`energy_err_basis` 已确认取 `load`（v0.6）。
 - 测试 `python -m pytest -q`（约 1 min）；`tests/data/m5_batch/` 为 fsm-mg v0.22 示例批算产物（合成数据）。

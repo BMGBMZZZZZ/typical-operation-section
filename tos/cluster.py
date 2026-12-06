@@ -111,12 +111,12 @@ def _alternate(X: np.ndarray, cand_mask: np.ndarray, medoids: list[int], max_ite
     return medoids, lab
 
 
-def metrics(P: np.ndarray, medoids: list[int], lab: np.ndarray, basis: str = "per_type") -> dict:
+def metrics(P: np.ndarray, medoids: list[int], lab: np.ndarray, basis: str = "load") -> dict:
     """电量误差与净负荷持续曲线（LDC）NRMSE。
 
     电量误差 = |Σ(medoid P × 簇小时数) − Σ(小时 P)| / 分母，各类 P 分别计算：
-    - basis = "per_type"：分母 = 该类 Σ|小时 P|（Σ|P| ≈ 0 的类型记 0）；
-    - basis = "load"：分母 = 层内负荷电量 Σ|P_LOAD_IMP + P_LOAD_NON|（各类统一按系统规模归一）。
+    - basis = "load"（默认，v0.6 确认）：分母 = 层内负荷电量 Σ|P_LOAD_IMP + P_LOAD_NON|（各类统一按系统规模归一）；
+    - basis = "per_type"：分母 = 该类 Σ|小时 P|（Σ|P| ≈ 0 的类型记 0）。
     LDC NRMSE = 原始与重构净负荷持续曲线的 RMSE / 原始曲线极差（极差 ≈ 0 时记 0）。
     """
     n_c = np.bincount(lab, minlength=len(medoids))
@@ -141,7 +141,7 @@ def metrics(P: np.ndarray, medoids: list[int], lab: np.ndarray, basis: str = "pe
 
 def cluster_stratum(P: np.ndarray, soc: np.ndarray, mixed: np.ndarray, registry: dict,
                     energy_err_max: float, ldc_nrmse_max: float, k_max: int,
-                    basis: str = "per_type") -> dict:
+                    basis: str = "load") -> dict:
     """对一个（year 组, 层）聚类。P: (n, 7)，下标为层内局部下标。
 
     返回 k、medoids（局部下标）、labels、各项误差、passed、reason
