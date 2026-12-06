@@ -1,72 +1,61 @@
 # 输出契约 sections.v1（草案）
 
-> 版本 v0.1 草案。字段名在第 2 步编码时可能微调；定稿后补 `contracts/sections.v1.schema.json`（JSON Schema 2020-12）。
+> 版本 v0.3 草案。✏️ 本次：去掉事件断面字段，新增 kind = mode；来源改为 p_curves 的组和小时；符号改为“发出为正、吸收为负”。字段名在编码时可能微调；定稿后补 `contracts/sections.v1.schema.json`（JSON Schema 2020-12）。
 
-## 目录
-
-每个模板一个目录：`out/<template>/`
+## 目录 `out/`
 
 | 文件 | 内容 |
 |---|---|
-| `manifest.json` | 元数据、来源、门槛、统计与校核结果 |
-| `instances.json` | 元件实例表（与输入的 `config/instances.json` 一致，补上计算出的分摊系数） |
+| `manifest.json` | 元数据、来源、参数、统计与校核结果 |
+| `instances.json` | 元件实例表（补上最终分摊系数） |
 | `sections.json` | 断面列表 |
-| `sections.csv` | 同一内容的宽表（每行一个断面，便于人工查看） |
+| `sections.csv` | 同一内容的宽表，每行一个断面 |
 
 ## manifest.json
 
 ```jsonc
 {
   "schema": "sections.v1",
-  "template": "reserve_first__load_following",
-  "sources": [                       // 本次读入的全部第 1 步包
-    {"scenario_id": "...", "scenario_class": "year", "pool": "typical",
-     "probability": 1.0, "checks_passed": true, "manifest_sha256": "..."}
-  ],
+  "source": {"batch_summary_sha256": "...", "p_curves_sha256": "...", "modes_sha256": "...",
+             "template": "reserve_first__load_following", "curtail_split": "pro_rata",
+             "groups": [{"name": "TMY", "scenario_class": "year", "probability": 1.0}]},
   "instances_sha256": "...",
-  "params": {"curtail_split": "pro_rata", "short_state_share": 0.01, "energy_err_max": 0.02, "ldc_nrmse_max": 0.05,
+  "params": {"short_stratum_share": 0.01, "energy_err_max": 0.02, "ldc_nrmse_max": 0.05,
              "warn_total": 100, "extreme_criteria": ["max_import", "max_export", "max_net_load",
-             "min_net_load", "max_ess_discharge", "max_ess_charge"]},
-  "counts": {"extreme": 0, "event": 0, "cluster": 0, "total": 0},
-  "validation": [                    // 每个（year 场景, 层）一条
-    {"scenario_id": "...", "stratum": "G|PV1|WIND1|ESS1|DG0", "hours": 0.0, "k": 0,
-     "energy_err_max": 0.0, "ldc_nrmse": 0.0, "passed": true}
-  ],
+             "min_net_load", "max_bess_discharge", "max_bess_charge"]},
+  "sign": "+ delivers into the system, - absorbs; P_BESS discharge +, P_GRID import +, loads -",
+  "counts": {"extreme": 0, "cluster": 0, "mode": 0, "total": 0},
+  "validation": [{"group": "TMY", "stratum": "G|1|1|1|0", "hours": 0, "k": 0,
+                  "energy_err_max": 0.0, "ldc_nrmse": 0.0, "passed": true}],
+  "coverage": {"modes_total": 0, "modes_covered": 0},
   "warnings": [],
   "code_version": "<git commit>"
 }
 ```
-
-## instances.json
-
-每个实例一条：`instance_id`、`type_id`、`kind`、`rated_MW`、`rated_MVA`、`share`（最终使用的分摊系数）。
 
 ## sections.json（每个断面一条）
 
 | 字段 | 说明 |
 |---|---|
 | `section_id` | 唯一编号，如 `S001` |
-| `kind` | `extreme` / `event` / `cluster` |
+| `kind` | `extreme` / `cluster` / `mode` |
 | `criteria` | 极值判据列表（kind = extreme 时非空） |
-| `event_type`、`event_id`、`state_before` | kind = event 时填写；取的是 POST 快照 |
-| `scenario_id`、`scenario_class`、`pool` | 来源包 |
-| `interval_id`、`t_start_min`、`duration_h` | 代表区间（事件断面为快照时刻，duration_h = 0） |
-| `state`、`stratum` | 状态码与分层键 |
-| `grid_connected` | true / false |
-| `on` | `{type_id: 0/1}` 各电源投运标志 |
-| `reference_source` | 并网时 GRID；孤网时为维持电压 / 频率的电源类型 |
-| `P_MW` | `{instance_id: MW}` 各实例有功，符号沿用第 1 步 |
-| `P_type_MW` | `{type_id: MW}` 类型级有功（核对用） |
-| `P_GRID_MW` | 并网点有功，下网为正 |
-| `SOC` | `{type_id: 0~1}` 储能 SOC |
-| `weight_h` | 聚类断面 = 簇内区间时长之和；极值、事件断面 = 0（若同时是某簇 medoid，记该簇权重） |
-| `probability` | 来源场景 manifest 中的值，原样写出（TMY 为 1.0，其余可能为 null）；不用于跨场景加权 |
-| `cluster` | kind = cluster 时：`members`（区间数）、`P_type_range_MW`（簇内各类型 P 的最小值、最大值） |
-| `binding` | 第 1 步该区间的约束触发代码 |
-| `ext` | 原样带出的扩展信息（如 `dg_units_on`），第 3 步可选用 |
+| `group`、`scenario`、`scenario_class` | 来源组 |
+| `hour` | p_curves 中的小时（0…8759）；kind = mode 时为 null |
+| `t_start_h`、`dt_h` | kind = mode 时为代表时段；其余为 hour 与 1 |
+| `state`、`stratum` | 第 1 层状态与分层键 |
+| `grid_connected` | state = G 为 true |
+| `on` | `{PV, WT, BESS, DG: 0/1}` |
+| `reference_source` | 推导：G → GRID；I / B 且 ON_BESS = 1 → BESS；否则 DG |
+| `P_MW` | `{instance_id: MW}` |
+| `P_type_MW` | `{PV, WT, BESS, DG, GRID, LOAD_IMP, LOAD_NON: MW}` |
+| `SOC` | 全站 SOC |
+| `weight_h` | 聚类 = 簇内小时数；极值、方式补充 = 0（极值同时是 medoid 时记簇权重） |
+| `probability` | 来源组的值原样写出，可能为 null，不用于跨场景加权 |
+| `cluster` | kind = cluster 时：`members`、`P_type_range_MW`（簇内各类型最小、最大值） |
 
 ## 约定
 
-- 单位 MW；符号：发电、储能放电、并网点下网为正，负荷以消耗为正。
-- 每个断面都是第 1 步中真实存在的区间（medoid），铜板模型下 ΣP = 0。
+- 单位 MW、h；**正 = 向系统发出，负 = 从系统吸收**（P_BESS 放电为正，P_GRID 下网为正，负荷为负）。
+- 极值与聚类断面是 p_curves 中真实存在的小时；方式补充断面是第 1 步原始时段；7 个 P 之和 ≈ 0。
 - 不含：母线、开关、Q / cosφ、等效机组容量、网损、平衡节点设置。
