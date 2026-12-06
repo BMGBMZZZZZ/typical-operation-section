@@ -5,6 +5,7 @@
   否则取 p_curves_mode_reps.csv 中该（组, 方式）的全部行，每行一张 kind = mode 断面。
 - 极值小时同时是 medoid 时：kind = "cluster"，weight_h = 簇小时数，criteria 记全部极值判据。
   年值 = 对全部断面 Σ(结果 × weight_h)；技术判定取 criteria 非空的断面。
+- grid_forming（v0.7）：构网馈线编号列表，与 reference_source 同一判据，储能可在分配表中指定部分馈线。
 - reference_source：G → GRID；I / B 且 ON_BESS = 1 → BESS；I / B 且 ON_BESS = 0、ON_DG = 1 → DG；
   都不在线 → null 并告警（fsm-mg 问题 19：离网时储能是唯一构网电源，柴发跟网）。
 """
@@ -52,6 +53,19 @@ def reference_source(state: str, on: dict) -> str | None:
         if on["DG"] == 1:
             return "DG"
     return None
+
+
+def grid_forming(state: str, on: dict, alloc: Allocation) -> list[str]:
+    """构网馈线（v0.7）：G → GRID 馈线；I / B 且 ON_BESS = 1 → 分配表中的构网储能馈线（默认全部）；
+    I / B 且 ON_BESS = 0、ON_DG = 1 → 柴发馈线；都不在线 → 空列表（check 报错，build 时已告警）。"""
+    if state == "G":
+        return alloc.ids("GRID")
+    if state in ("I", "B"):
+        if on["BESS"] == 1:
+            return list(alloc.grid_forming_bess)
+        if on["DG"] == 1:
+            return alloc.ids("DG")
+    return []
 
 
 def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) -> Result:
@@ -175,6 +189,9 @@ def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) ->
         rs = abs(sum(s["P_type_MW"].values()))
         if rs > params["row_sum_tol_mw"]:
             raise AssertionError(f"{s['section_id']} 7 个 P 之和 {rs:.3e} 超过容差")
+        if s["reference_source"] is not None and not s["grid_forming"]:
+            warnings.append(f"{s['section_id']}（{s['group']} {s['stratum']}）{s['reference_source']} 在线但分配表中"
+                            "没有对应的构网馈线（该类 n = 0）")
         if s["reference_source"] is None:
             warnings.append(f"{s['section_id']}（{s['group']} {s['stratum']}）孤网但储能、柴发都不在线，"
                             "reference_source = null")
@@ -197,6 +214,7 @@ def _common(g: Group, state: str, on_vals, P: np.ndarray, soc: float, alloc: All
         "group": g.name, "scenario": g.scenario, "scenario_class": g.scenario_class,
         "state": str(state), "stratum": "|".join([str(state)] + [str(on[t]) for t in ON_TYPES]),
         "grid_connected": state == "G", "on": on, "reference_source": reference_source(state, on),
+        "grid_forming": grid_forming(str(state), on, alloc),
         "P_MW": {k: _r(v) for k, v in alloc.allocate(P).items()},
         "P_type_MW": {t: _r(P[k]) for k, t in enumerate(TYPES)},
         "SOC": _r(soc), "probability": g.probability,
@@ -225,5 +243,5 @@ def _src(b: dict) -> dict:
 
 
 def _state(b: dict) -> dict:
-    return {k: b[k] for k in ("state", "stratum", "grid_connected", "on", "reference_source",
+    return {k: b[k] for k in ("state", "stratum", "grid_connected", "on", "reference_source", "grid_forming",
                               "P_MW", "P_type_MW", "DG_capacity_MW", "DG_loading", "DG_low_loading", "SOC")}

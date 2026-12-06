@@ -8,7 +8,7 @@ from tos.alloc import parse_allocation
 from tos.extremes import net_load
 from tos.inputs import IDX, ON_TYPES, load_batch
 from tos.params import DEFAULTS, EXTREME_CRITERIA
-from tos.sections import build_sections, reference_source
+from tos.sections import build_sections, grid_forming, reference_source
 
 FAST = {**DEFAULTS, "energy_err_max": 0.3, "ldc_nrmse_max": 0.3, "k_max": 6}
 
@@ -209,3 +209,25 @@ def test_dg_fields_in_sections(built):
             assert s["DG_loading"]["min_mode"] == pytest.approx(p / 1.6)
             assert s["DG_loading"]["max_mode"] == pytest.approx(p / 2.4)
             assert s["DG_low_loading"] == (p / 2.4 < 0.3)
+
+
+def test_grid_forming_four_cases():
+    """构网馈线：G / I（储能在线，默认全部）/ I（只有柴发在线）/ 分配表指定列表。"""
+    on = lambda b, d: {"PV": 1, "WT": 1, "BESS": b, "DG": d}
+    al = parse_allocation(alloc_raw(BESS={"n": 3}, DG={"n": 2}, GRID={"n": 1}))
+    assert grid_forming("G", on(1, 1), al) == ["GRID-F1"]
+    assert grid_forming("I", on(1, 1), al) == ["BESS-F1", "BESS-F2", "BESS-F3"]   # all（默认）
+    assert grid_forming("B", on(1, 0), al) == ["BESS-F1", "BESS-F2", "BESS-F3"]
+    assert grid_forming("I", on(0, 1), al) == ["DG-F1", "DG-F2"]                  # 只有柴发在线
+    assert grid_forming("I", on(0, 0), al) == []
+    al = parse_allocation({**alloc_raw(BESS={"n": 3, "grid_forming": ["ESS-C", "ESS-A"]}),
+                           "names": {"BESS": ["ESS-A", "ESS-B", "ESS-C"]}})
+    assert grid_forming("I", on(1, 0), al) == ["ESS-A", "ESS-C"]                  # 指定列表，按馈线次序
+
+
+def test_grid_forming_in_sections(built):
+    bi, res = built
+    for s in res.sections:
+        assert s["grid_forming"] == grid_forming(s["state"], s["on"], parse_allocation(alloc_raw()))
+        if s["state"] != "G":
+            assert s["grid_forming"] == ["BESS-F1"]          # 合成场景孤网时储能均在线

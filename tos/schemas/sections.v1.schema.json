@@ -61,7 +61,7 @@
     "section": {
       "type": "object",
       "required": ["section_id", "kind", "criteria", "group", "scenario", "scenario_class", "hour", "t_start_h",
-                   "dt_h", "state", "stratum", "grid_connected", "on", "reference_source", "P_MW", "P_type_MW",
+                   "dt_h", "state", "stratum", "grid_connected", "on", "reference_source", "grid_forming", "P_MW", "P_type_MW",
                    "DG_capacity_MW", "DG_loading", "DG_low_loading", "SOC", "weight_h", "probability", "cluster"],
       "additionalProperties": false,
       "properties": {
@@ -80,6 +80,8 @@
         "grid_connected": {"type": "boolean"},
         "on": {"$ref": "#/$defs/on"},
         "reference_source": {"enum": ["GRID", "BESS", "DG", null]},
+        "grid_forming": {"description": "构网馈线编号：G → GRID 馈线；I / B 且 ON_BESS = 1 → 储能馈线（默认全部）；否则柴发馈线",
+                         "type": "array", "uniqueItems": true, "items": {"type": "string"}},
         "P_MW": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number"}},
         "P_type_MW": {"$ref": "#/$defs/typeMW"},
         "DG_capacity_MW": {
