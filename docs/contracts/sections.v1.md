@@ -24,7 +24,7 @@
      "probability": 1.0, "checks_passed": true, "manifest_sha256": "..."}
   ],
   "instances_sha256": "...",
-  "params": {"short_state_share": 0.01, "energy_err_max": 0.02, "ldc_nrmse_max": 0.05,
+  "params": {"curtail_split": "pro_rata", "short_state_share": 0.01, "energy_err_max": 0.02, "ldc_nrmse_max": 0.05,
              "warn_total": 100, "extreme_criteria": ["max_import", "max_export", "max_net_load",
              "min_net_load", "max_ess_discharge", "max_ess_charge"]},
   "counts": {"extreme": 0, "event": 0, "cluster": 0, "total": 0},
@@ -60,7 +60,7 @@
 | `P_GRID_MW` | 并网点有功，下网为正 |
 | `SOC` | `{type_id: 0~1}` 储能 SOC |
 | `weight_h` | 聚类断面 = 簇内区间时长之和；极值、事件断面 = 0（若同时是某簇 medoid，记该簇权重） |
-| `probability` | 来源场景的概率；window 包为 null |
+| `probability` | 来源场景 manifest 中的值，原样写出（TMY 为 1.0，其余可能为 null）；不用于跨场景加权 |
 | `cluster` | kind = cluster 时：`members`（区间数）、`P_type_range_MW`（簇内各类型 P 的最小值、最大值） |
 | `binding` | 第 1 步该区间的约束触发代码 |
 | `ext` | 原样带出的扩展信息（如 `dg_units_on`），第 3 步可选用 |
