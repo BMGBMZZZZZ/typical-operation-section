@@ -81,7 +81,7 @@
    }
   ]
  },
- "instances_sha256": "050dde6cebdd7ac23aae7e9c3e2337723f87240d272cb57fed04a1b60188790f",
+ "allocation_sha256": "e2001f39038afcb8df1e50432191f7cbeb0201716e12aa30ea6b81669bef2508",
  "params": {
   "short_stratum_share": 0.01,
   "energy_err_max": 0.02,
@@ -99,6 +99,22 @@
    "min_net_load",
    "max_bess_discharge",
    "max_bess_charge"
+  ]
+ },
+ "dg": {
+  "P_DG_max_MW": 1.6,
+  "unit_MW": 0.8,
+  "rho_max": 1.0,
+  "C_min_MW": 1.6,
+  "C_max_MW": 2.4,
+  "low_loading": 0.3,
+  "feeders": [
+   {
+    "instance_id": "DG-F1",
+    "share": 1.0,
+    "C_min_MW": 1.6,
+    "C_max_MW": 2.4
+   }
   ]
  },
  "sign": "+ delivers into the system, - absorbs; P_BESS discharge +, P_GRID import +, loads -",
@@ -333,5 +349,5 @@
   "row_sum_tol_mw": 4e-06
  },
  "warnings": [],
- "code_version": "tos 0.6.0 @ 00681edfe4ed"
+ "code_version": "tos 0.7.0 @ f36b0ff6d506"
 }

@@ -23,18 +23,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.8748345,
-    "PV-02": 0.8748345,
-    "WT-01": 1.335931,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": -1.0,
-    "LD-IMP-01": -0.7928,
-    "LD-IMP-02": -0.7928,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.8748345,
+    "PV-F2": 0.8748345,
+    "WT-F1": 1.335931,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": -1.0,
+    "LOAD_IMP-F1": -0.7928,
+    "LOAD_IMP-F2": -0.7928,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.749669,
@@ -45,6 +48,9 @@
     "LOAD_IMP": -1.5856,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.95,
    "weight_h": 0.0,
    "probability": 1.0,
@@ -72,18 +78,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.0,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 2.6125,
-    "LD-IMP-01": -1.05625,
-    "LD-IMP-02": -1.05625,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.0,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 2.6125,
+    "LOAD_IMP-F1": -1.05625,
+    "LOAD_IMP-F2": -1.05625,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -94,6 +103,9 @@
     "LOAD_IMP": -2.1125,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 0.0,
    "probability": 1.0,
@@ -122,18 +134,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.96145,
-    "PV-02": 0.96145,
-    "WT-01": 1.7792,
-    "ESS-PCS-01": -0.818,
-    "ESS-PCS-02": -0.818,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.78305,
-    "LD-IMP-02": -0.78305,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.96145,
+    "PV-F2": 0.96145,
+    "WT-F1": 1.7792,
+    "BESS-F1": -0.818,
+    "BESS-F2": -0.818,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.78305,
+    "LOAD_IMP-F2": -0.78305,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.9229,
@@ -144,6 +159,9 @@
     "LOAD_IMP": -1.5661,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.889714,
    "weight_h": 0.0,
    "probability": null,
@@ -171,18 +189,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.6164,
-    "ESS-PCS-01": 0.92525,
-    "ESS-PCS-02": 0.92525,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.98345,
-    "LD-IMP-02": -0.98345,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.6164,
+    "BESS-F1": 0.92525,
+    "BESS-F2": 0.92525,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.98345,
+    "LOAD_IMP-F2": -0.98345,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -193,6 +214,9 @@
     "LOAD_IMP": -1.9669,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.525658,
    "weight_h": 0.0,
    "probability": null,
@@ -220,18 +244,22 @@
     "DG": 1
    },
    "reference_source": "BESS",
+   "grid_forming": [
+    "BESS-F1",
+    "BESS-F2"
+   ],
    "P_MW": {
-    "PV-01": 0.19415,
-    "PV-02": 0.19415,
-    "WT-01": 0.0233,
-    "ESS-PCS-01": 1.0,
-    "ESS-PCS-02": 1.0,
-    "DG-EQ": 0.0224,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.967,
-    "LD-IMP-02": -0.967,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.19415,
+    "PV-F2": 0.19415,
+    "WT-F1": 0.0233,
+    "BESS-F1": 1.0,
+    "BESS-F2": 1.0,
+    "DG-F1": 0.0224,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.967,
+    "LOAD_IMP-F2": -0.967,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.3883,
@@ -242,6 +270,15 @@
     "LOAD_IMP": -1.934,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": {
+    "min": 1.6,
+    "max": 2.4
+   },
+   "DG_loading": {
+    "min_mode": 0.014,
+    "max_mode": 0.009333333
+   },
+   "DG_low_loading": true,
    "SOC": 0.236842,
    "weight_h": 0.0,
    "probability": null,
@@ -269,18 +306,22 @@
     "DG": 1
    },
    "reference_source": "BESS",
+   "grid_forming": [
+    "BESS-F1",
+    "BESS-F2"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.0001,
-    "ESS-PCS-01": 0.4657,
-    "ESS-PCS-02": 0.4657,
-    "DG-EQ": 1.6,
-    "PCC": 0.0,
-    "LD-IMP-01": -1.01575,
-    "LD-IMP-02": -1.01575,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.0001,
+    "BESS-F1": 0.4657,
+    "BESS-F2": 0.4657,
+    "DG-F1": 1.6,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -1.01575,
+    "LOAD_IMP-F2": -1.01575,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -291,6 +332,15 @@
     "LOAD_IMP": -2.0315,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": {
+    "min": 1.6,
+    "max": 2.4
+   },
+   "DG_loading": {
+    "min_mode": 1.0,
+    "max_mode": 0.666666667
+   },
+   "DG_low_loading": false,
    "SOC": 0.114289,
    "weight_h": 0.0,
    "probability": null,
@@ -318,18 +368,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.1085,
-    "ESS-PCS-01": -0.77245,
-    "ESS-PCS-02": -0.77245,
-    "DG-EQ": 0.0,
-    "PCC": 4.0,
-    "LD-IMP-01": -1.0318,
-    "LD-IMP-02": -1.0318,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.1085,
+    "BESS-F1": -0.77245,
+    "BESS-F2": -0.77245,
+    "DG-F1": 0.0,
+    "GRID-F1": 4.0,
+    "LOAD_IMP-F1": -1.0318,
+    "LOAD_IMP-F2": -1.0318,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -340,6 +393,9 @@
     "LOAD_IMP": -2.0636,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.498382,
    "weight_h": 0.0,
    "probability": null,
@@ -367,18 +423,22 @@
     "DG": 0
    },
    "reference_source": "BESS",
+   "grid_forming": [
+    "BESS-F1",
+    "BESS-F2"
+   ],
    "P_MW": {
-    "PV-01": 1.03165,
-    "PV-02": 1.03165,
-    "WT-01": 0.0761,
-    "ESS-PCS-01": 0.0843,
-    "ESS-PCS-02": 0.0843,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.904,
-    "LD-IMP-02": -0.904,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 1.03165,
+    "PV-F2": 1.03165,
+    "WT-F1": 0.0761,
+    "BESS-F1": 0.0843,
+    "BESS-F2": 0.0843,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.904,
+    "LOAD_IMP-F2": -0.904,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 2.0633,
@@ -389,6 +449,9 @@
     "LOAD_IMP": -1.808,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.444092,
    "weight_h": 0.0,
    "probability": null,
@@ -417,18 +480,22 @@
     "DG": 0
    },
    "reference_source": "BESS",
+   "grid_forming": [
+    "BESS-F1",
+    "BESS-F2"
+   ],
    "P_MW": {
-    "PV-01": 0.8934,
-    "PV-02": 0.8934,
-    "WT-01": 0.032,
-    "ESS-PCS-01": 0.2473,
-    "ESS-PCS-02": 0.2473,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.9067,
-    "LD-IMP-02": -0.9067,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.8934,
+    "PV-F2": 0.8934,
+    "WT-F1": 0.032,
+    "BESS-F1": 0.2473,
+    "BESS-F2": 0.2473,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.9067,
+    "LOAD_IMP-F2": -0.9067,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.7868,
@@ -439,6 +506,9 @@
     "LOAD_IMP": -1.8134,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.342671,
    "weight_h": 0.0,
    "probability": null,
@@ -466,18 +536,22 @@
     "DG": 1
    },
    "reference_source": "BESS",
+   "grid_forming": [
+    "BESS-F1",
+    "BESS-F2"
+   ],
    "P_MW": {
-    "PV-01": 0.5158,
-    "PV-02": 0.5158,
-    "WT-01": 0.0739,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 1.2735,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.9395,
-    "LD-IMP-02": -0.9395,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.5158,
+    "PV-F2": 0.5158,
+    "WT-F1": 0.0739,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 1.2735,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.9395,
+    "LOAD_IMP-F2": -0.9395,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.0316,
@@ -488,6 +562,15 @@
     "LOAD_IMP": -1.879,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": {
+    "min": 1.6,
+    "max": 2.4
+   },
+   "DG_loading": {
+    "min_mode": 0.7959375,
+    "max_mode": 0.530625
+   },
+   "DG_low_loading": false,
    "SOC": 0.3,
    "weight_h": 0.0,
    "probability": null,
@@ -513,18 +596,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.55055,
-    "PV-02": 0.55055,
-    "WT-01": 1.4138,
-    "ESS-PCS-01": -0.2547,
-    "ESS-PCS-02": -0.2547,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.75275,
-    "LD-IMP-02": -0.75275,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.55055,
+    "PV-F2": 0.55055,
+    "WT-F1": 1.4138,
+    "BESS-F1": -0.2547,
+    "BESS-F2": -0.2547,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.75275,
+    "LOAD_IMP-F2": -0.75275,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.1011,
@@ -535,6 +621,9 @@
     "LOAD_IMP": -1.5055,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.653413,
    "weight_h": 253.0,
    "probability": 1.0,
@@ -846,18 +935,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.65355,
-    "PV-02": 0.65355,
-    "WT-01": 0.5345,
-    "ESS-PCS-01": 0.12595,
-    "ESS-PCS-02": 0.12595,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.79675,
-    "LD-IMP-02": -0.79675,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.65355,
+    "PV-F2": 0.65355,
+    "WT-F1": 0.5345,
+    "BESS-F1": 0.12595,
+    "BESS-F2": 0.12595,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.79675,
+    "LOAD_IMP-F2": -0.79675,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.3071,
@@ -868,6 +960,9 @@
     "LOAD_IMP": -1.5935,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.562805,
    "weight_h": 218.0,
    "probability": 1.0,
@@ -1144,18 +1239,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.2291,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.5931,
-    "LD-IMP-01": -0.7611,
-    "LD-IMP-02": -0.7611,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.2291,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.5931,
+    "LOAD_IMP-F1": -0.7611,
+    "LOAD_IMP-F2": -0.7611,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -1166,6 +1264,9 @@
     "LOAD_IMP": -1.5222,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 2616.0,
    "probability": 1.0,
@@ -3840,18 +3941,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.59995,
-    "PV-02": 0.59995,
-    "WT-01": 1.4272,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": -0.4973,
-    "LD-IMP-01": -0.8149,
-    "LD-IMP-02": -0.8149,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.59995,
+    "PV-F2": 0.59995,
+    "WT-F1": 1.4272,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": -0.4973,
+    "LOAD_IMP-F1": -0.8149,
+    "LOAD_IMP-F2": -0.8149,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.1999,
@@ -3862,6 +3966,9 @@
     "LOAD_IMP": -1.6298,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.95,
    "weight_h": 48.0,
    "probability": 1.0,
@@ -3968,18 +4075,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 1.0,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.8205,
-    "LD-IMP-01": -0.76025,
-    "LD-IMP-02": -0.76025,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 1.0,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.8205,
+    "LOAD_IMP-F1": -0.76025,
+    "LOAD_IMP-F2": -0.76025,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -3990,6 +4100,9 @@
     "LOAD_IMP": -1.5205,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 989.0,
    "probability": 1.0,
@@ -5037,18 +5150,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.2353,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 2.0363,
-    "LD-IMP-01": -0.8858,
-    "LD-IMP-02": -0.8858,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.2353,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 2.0363,
+    "LOAD_IMP-F1": -0.8858,
+    "LOAD_IMP-F2": -0.8858,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -5059,6 +5175,9 @@
     "LOAD_IMP": -1.7716,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1249.0,
    "probability": 1.0,
@@ -6366,18 +6485,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.78925,
-    "PV-02": 0.78925,
-    "WT-01": 0.7008,
-    "ESS-PCS-01": -0.1392,
-    "ESS-PCS-02": -0.1392,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.75045,
-    "LD-IMP-02": -0.75045,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.78925,
+    "PV-F2": 0.78925,
+    "WT-F1": 0.7008,
+    "BESS-F1": -0.1392,
+    "BESS-F2": -0.1392,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.75045,
+    "LOAD_IMP-F2": -0.75045,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.5785,
@@ -6388,6 +6510,9 @@
     "LOAD_IMP": -1.5009,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.598871,
    "weight_h": 426.0,
    "probability": 1.0,
@@ -6872,18 +6997,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.6387,
-    "PV-02": 0.6387,
-    "WT-01": 0.2069,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.5166,
-    "LD-IMP-01": -0.75045,
-    "LD-IMP-02": -0.75045,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.6387,
+    "PV-F2": 0.6387,
+    "WT-F1": 0.2069,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.5166,
+    "LOAD_IMP-F1": -0.75045,
+    "LOAD_IMP-F2": -0.75045,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.2774,
@@ -6894,6 +7022,9 @@
     "LOAD_IMP": -1.5009,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1203.0,
    "probability": 1.0,
@@ -8155,18 +8286,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.3494,
-    "PV-02": 0.3494,
-    "WT-01": 0.1419,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.2304,
-    "LD-IMP-01": -0.78555,
-    "LD-IMP-02": -0.78555,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.3494,
+    "PV-F2": 0.3494,
+    "WT-F1": 0.1419,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.2304,
+    "LOAD_IMP-F1": -0.78555,
+    "LOAD_IMP-F2": -0.78555,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.6988,
@@ -8177,6 +8311,9 @@
     "LOAD_IMP": -1.5711,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 900.0,
    "probability": 1.0,
@@ -9135,18 +9272,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.2169,
-    "PV-02": 0.2169,
-    "WT-01": 0.8321,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.8052,
-    "LD-IMP-01": -0.78555,
-    "LD-IMP-02": -0.78555,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.2169,
+    "PV-F2": 0.2169,
+    "WT-F1": 0.8321,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.8052,
+    "LOAD_IMP-F1": -0.78555,
+    "LOAD_IMP-F2": -0.78555,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.4338,
@@ -9157,6 +9297,9 @@
     "LOAD_IMP": -1.5711,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 612.0,
    "probability": 1.0,
@@ -9827,18 +9970,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.1766,
-    "PV-02": 0.1766,
-    "WT-01": 1.2378,
-    "ESS-PCS-01": 0.2836,
-    "ESS-PCS-02": 0.2836,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.8291,
-    "LD-IMP-02": -0.8291,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.1766,
+    "PV-F2": 0.1766,
+    "WT-F1": 1.2378,
+    "BESS-F1": 0.2836,
+    "BESS-F2": 0.2836,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.8291,
+    "LOAD_IMP-F2": -0.8291,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.3532,
@@ -9849,6 +9995,9 @@
     "LOAD_IMP": -1.6582,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.649821,
    "weight_h": 246.0,
    "probability": 1.0,
@@ -10153,18 +10302,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.15625,
-    "PV-02": 0.15625,
-    "WT-01": 0.8115,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.0342,
-    "LD-IMP-01": -0.8291,
-    "LD-IMP-02": -0.8291,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.15625,
+    "PV-F2": 0.15625,
+    "WT-F1": 0.8115,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.0342,
+    "LOAD_IMP-F1": -0.8291,
+    "LOAD_IMP-F2": -0.8291,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.3125,
@@ -10175,6 +10327,9 @@
     "LOAD_IMP": -1.6582,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 643.0,
    "probability": null,
@@ -10876,18 +11031,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.4201,
-    "PV-02": 0.4201,
-    "WT-01": 0.1694,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.0136,
-    "LD-IMP-01": -0.7616,
-    "LD-IMP-02": -0.7616,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.4201,
+    "PV-F2": 0.4201,
+    "WT-F1": 0.1694,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.0136,
+    "LOAD_IMP-F1": -0.7616,
+    "LOAD_IMP-F2": -0.7616,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.8402,
@@ -10898,6 +11056,9 @@
     "LOAD_IMP": -1.5232,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1441.0,
    "probability": null,
@@ -12397,18 +12558,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.191,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 2.0646,
-    "LD-IMP-01": -0.8778,
-    "LD-IMP-02": -0.8778,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.191,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 2.0646,
+    "LOAD_IMP-F1": -0.8778,
+    "LOAD_IMP-F2": -0.8778,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -12419,6 +12583,9 @@
     "LOAD_IMP": -1.7556,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1345.0,
    "probability": null,
@@ -13822,18 +13989,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.8394,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.9724,
-    "LD-IMP-01": -0.7559,
-    "LD-IMP-02": -0.7559,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.8394,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.9724,
+    "LOAD_IMP-F1": -0.7559,
+    "LOAD_IMP-F2": -0.7559,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -13844,6 +14014,9 @@
     "LOAD_IMP": -1.5118,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1029.0,
    "probability": null,
@@ -14931,18 +15104,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.77,
-    "PV-02": 0.77,
-    "WT-01": 0.8126,
-    "ESS-PCS-01": -0.14955,
-    "ESS-PCS-02": -0.14955,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.77675,
-    "LD-IMP-02": -0.77675,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.77,
+    "PV-F2": 0.77,
+    "WT-F1": 0.8126,
+    "BESS-F1": -0.14955,
+    "BESS-F2": -0.14955,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.77675,
+    "LOAD_IMP-F2": -0.77675,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.54,
@@ -14953,6 +15129,9 @@
     "LOAD_IMP": -1.5535,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.596271,
    "weight_h": 403.0,
    "probability": null,
@@ -15414,18 +15593,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.7059,
-    "PV-02": 0.7059,
-    "WT-01": 0.3052,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.3599,
-    "LD-IMP-01": -0.78845,
-    "LD-IMP-02": -0.78845,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.7059,
+    "PV-F2": 0.7059,
+    "WT-F1": 0.3052,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.3599,
+    "LOAD_IMP-F1": -0.78845,
+    "LOAD_IMP-F2": -0.78845,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.4118,
@@ -15436,6 +15618,9 @@
     "LOAD_IMP": -1.5769,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1021.0,
    "probability": null,
@@ -16515,18 +16700,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.1759,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.6403,
-    "LD-IMP-01": -0.7581,
-    "LD-IMP-02": -0.7581,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.1759,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.6403,
+    "LOAD_IMP-F1": -0.7581,
+    "LOAD_IMP-F2": -0.7581,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -16537,6 +16725,9 @@
     "LOAD_IMP": -1.5162,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 2619.0,
    "probability": null,
@@ -19214,18 +19405,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.386,
-    "PV-02": 0.386,
-    "WT-01": 0.7536,
-    "ESS-PCS-01": 0.27275,
-    "ESS-PCS-02": 0.27275,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.78555,
-    "LD-IMP-02": -0.78555,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.386,
+    "PV-F2": 0.386,
+    "WT-F1": 0.7536,
+    "BESS-F1": 0.27275,
+    "BESS-F2": 0.27275,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.78555,
+    "LOAD_IMP-F2": -0.78555,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.772,
@@ -19236,6 +19430,9 @@
     "LOAD_IMP": -1.5711,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.542988,
    "weight_h": 259.0,
    "probability": null,
@@ -19553,18 +19750,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.6856,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.1376,
-    "LD-IMP-01": -0.7616,
-    "LD-IMP-02": -0.7616,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.6856,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.1376,
+    "LOAD_IMP-F1": -0.7616,
+    "LOAD_IMP-F2": -0.7616,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -19575,6 +19775,9 @@
     "LOAD_IMP": -1.5232,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1119.0,
    "probability": null,
@@ -20752,18 +20955,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.52235,
-    "PV-02": 0.52235,
-    "WT-01": 1.517,
-    "ESS-PCS-01": -0.2808,
-    "ESS-PCS-02": -0.2808,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.75005,
-    "LD-IMP-02": -0.75005,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.52235,
+    "PV-F2": 0.52235,
+    "WT-F1": 1.517,
+    "BESS-F1": -0.2808,
+    "BESS-F2": -0.2808,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.75005,
+    "LOAD_IMP-F2": -0.75005,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.0447,
@@ -20774,6 +20980,9 @@
     "LOAD_IMP": -1.5001,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.738319,
    "weight_h": 415.0,
    "probability": null,
@@ -21247,18 +21456,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.1557,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 1.6675,
-    "LD-IMP-01": -0.7616,
-    "LD-IMP-02": -0.7616,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.1557,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 1.6675,
+    "LOAD_IMP-F1": -0.7616,
+    "LOAD_IMP-F2": -0.7616,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -21269,6 +21481,9 @@
     "LOAD_IMP": -1.5232,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1841.0,
    "probability": null,
@@ -23168,18 +23383,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.61675,
-    "PV-02": 0.61675,
-    "WT-01": 0.4474,
-    "ESS-PCS-01": 0.1623,
-    "ESS-PCS-02": 0.1623,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.75275,
-    "LD-IMP-02": -0.75275,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.61675,
+    "PV-F2": 0.61675,
+    "WT-F1": 0.4474,
+    "BESS-F1": 0.1623,
+    "BESS-F2": 0.1623,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.75275,
+    "LOAD_IMP-F2": -0.75275,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.2335,
@@ -23190,6 +23408,9 @@
     "LOAD_IMP": -1.5055,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.551114,
    "weight_h": 259.0,
    "probability": null,
@@ -23507,18 +23728,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.69395,
-    "PV-02": 0.69395,
-    "WT-01": 1.2881,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": -0.6528,
-    "LD-IMP-01": -0.7616,
-    "LD-IMP-02": -0.7616,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.69395,
+    "PV-F2": 0.69395,
+    "WT-F1": 1.2881,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": -0.6528,
+    "LOAD_IMP-F1": -0.7616,
+    "LOAD_IMP-F2": -0.7616,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.3879,
@@ -23529,6 +23753,9 @@
     "LOAD_IMP": -1.5232,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.95,
    "weight_h": 142.0,
    "probability": null,
@@ -23729,18 +23956,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 1.3674,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.447,
-    "LD-IMP-01": -0.7572,
-    "LD-IMP-02": -0.7572,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 1.3674,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.447,
+    "LOAD_IMP-F1": -0.7572,
+    "LOAD_IMP-F2": -0.7572,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -23751,6 +23981,9 @@
     "LOAD_IMP": -1.5144,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 618.0,
    "probability": null,
@@ -24427,18 +24660,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.2283,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 2.0273,
-    "LD-IMP-01": -0.8778,
-    "LD-IMP-02": -0.8778,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.2283,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 2.0273,
+    "LOAD_IMP-F1": -0.8778,
+    "LOAD_IMP-F2": -0.8778,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -24449,6 +24685,9 @@
     "LOAD_IMP": -1.7556,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1169.0,
    "probability": null,
@@ -25676,18 +25915,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.19685,
-    "PV-02": 0.19685,
-    "WT-01": 1.1816,
-    "ESS-PCS-01": 0.29145,
-    "ESS-PCS-02": 0.29145,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.8291,
-    "LD-IMP-02": -0.8291,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.19685,
+    "PV-F2": 0.19685,
+    "WT-F1": 1.1816,
+    "BESS-F1": 0.29145,
+    "BESS-F2": 0.29145,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.8291,
+    "LOAD_IMP-F2": -0.8291,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.3937,
@@ -25698,6 +25940,9 @@
     "LOAD_IMP": -1.6582,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.643925,
    "weight_h": 445.0,
    "probability": null,
@@ -26201,18 +26446,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.8588,
-    "PV-02": 0.8588,
-    "WT-01": 0.6439,
-    "ESS-PCS-01": -0.1807,
-    "ESS-PCS-02": -0.1807,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.75005,
-    "LD-IMP-02": -0.75005,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.8588,
+    "PV-F2": 0.8588,
+    "WT-F1": 0.6439,
+    "BESS-F1": -0.1807,
+    "BESS-F2": -0.1807,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.75005,
+    "LOAD_IMP-F2": -0.75005,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.7176,
@@ -26223,6 +26471,9 @@
     "LOAD_IMP": -1.5001,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.606614,
    "weight_h": 549.0,
    "probability": null,
@@ -26830,18 +27081,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.58145,
-    "PV-02": 0.58145,
-    "WT-01": 0.2089,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.6514,
-    "LD-IMP-01": -0.7616,
-    "LD-IMP-02": -0.7616,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.58145,
+    "PV-F2": 0.58145,
+    "WT-F1": 0.2089,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.6514,
+    "LOAD_IMP-F1": -0.7616,
+    "LOAD_IMP-F2": -0.7616,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.1629,
@@ -26852,6 +27106,9 @@
     "LOAD_IMP": -1.5232,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 1634.0,
    "probability": null,
@@ -28544,18 +28801,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.1664,
-    "PV-02": 0.1664,
-    "WT-01": 0.9561,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 0.8693,
-    "LD-IMP-01": -0.8291,
-    "LD-IMP-02": -0.8291,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.1664,
+    "PV-F2": 0.1664,
+    "WT-F1": 0.9561,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.8693,
+    "LOAD_IMP-F1": -0.8291,
+    "LOAD_IMP-F2": -0.8291,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.3328,
@@ -28566,6 +28826,9 @@
     "LOAD_IMP": -1.6582,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 569.0,
    "probability": null,
@@ -29195,18 +29458,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.0282,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": 2.2718,
-    "LD-IMP-01": -0.9,
-    "LD-IMP-02": -0.9,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.0282,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 2.2718,
+    "LOAD_IMP-F1": -0.9,
+    "LOAD_IMP-F2": -0.9,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -29217,6 +29483,9 @@
     "LOAD_IMP": -1.8,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.5,
    "weight_h": 0.0,
    "probability": null,
@@ -29244,18 +29513,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.5248,
-    "PV-02": 0.5248,
-    "WT-01": 1.8655,
-    "ESS-PCS-01": -0.4571,
-    "ESS-PCS-02": -0.4571,
-    "DG-EQ": 0.0,
-    "PCC": 0.0,
-    "LD-IMP-01": -0.75045,
-    "LD-IMP-02": -0.75045,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.5248,
+    "PV-F2": 0.5248,
+    "WT-F1": 1.8655,
+    "BESS-F1": -0.4571,
+    "BESS-F2": -0.4571,
+    "DG-F1": 0.0,
+    "GRID-F1": 0.0,
+    "LOAD_IMP-F1": -0.75045,
+    "LOAD_IMP-F2": -0.75045,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 1.0496,
@@ -29266,6 +29538,9 @@
     "LOAD_IMP": -1.5009,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.839863,
    "weight_h": 0.0,
    "probability": null,
@@ -29293,18 +29568,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.3842,
-    "PV-02": 0.3842,
-    "WT-01": 1.6519,
-    "ESS-PCS-01": 0.0,
-    "ESS-PCS-02": 0.0,
-    "DG-EQ": 0.0,
-    "PCC": -0.3971,
-    "LD-IMP-01": -0.7616,
-    "LD-IMP-02": -0.7616,
-    "LD-NON-01": -0.3,
-    "LD-NON-02": -0.2
+    "PV-F1": 0.3842,
+    "PV-F2": 0.3842,
+    "WT-F1": 1.6519,
+    "BESS-F1": 0.0,
+    "BESS-F2": 0.0,
+    "DG-F1": 0.0,
+    "GRID-F1": -0.3971,
+    "LOAD_IMP-F1": -0.7616,
+    "LOAD_IMP-F2": -0.7616,
+    "LOAD_NON-F1": -0.3,
+    "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.7684,
@@ -29315,6 +29593,9 @@
     "LOAD_IMP": -1.5232,
     "LOAD_NON": -0.5
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.95,
    "weight_h": 0.0,
    "probability": null,
@@ -29343,18 +29624,21 @@
     "DG": 0
    },
    "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
    "P_MW": {
-    "PV-01": 0.0,
-    "PV-02": 0.0,
-    "WT-01": 0.0,
-    "ESS-PCS-01": -1.0,
-    "ESS-PCS-02": -1.0,
-    "DG-EQ": 0.0,
-    "PCC": 3.8649,
-    "LD-IMP-01": -0.78245,
-    "LD-IMP-02": -0.78245,
-    "LD-NON-01": -0.18,
-    "LD-NON-02": -0.12
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.0,
+    "BESS-F1": -1.0,
+    "BESS-F2": -1.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 3.8649,
+    "LOAD_IMP-F1": -0.78245,
+    "LOAD_IMP-F2": -0.78245,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -29365,6 +29649,9 @@
     "LOAD_IMP": -1.5649,
     "LOAD_NON": -0.3
    },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
    "SOC": 0.317708,
    "weight_h": 0.0,
    "probability": null,

@@ -2,70 +2,70 @@
  "schema": "sections.v1",
  "instances": [
   {
-   "instance_id": "PV-01",
+   "instance_id": "PV-F1",
    "type_id": "PV",
-   "rated_MW": 1.5,
-   "share": 0.5
+   "share": 0.5,
+   "rule": "equal"
   },
   {
-   "instance_id": "PV-02",
+   "instance_id": "PV-F2",
    "type_id": "PV",
-   "rated_MW": 1.5,
-   "share": 0.5
+   "share": 0.5,
+   "rule": "equal"
   },
   {
-   "instance_id": "WT-01",
+   "instance_id": "WT-F1",
    "type_id": "WT",
-   "rated_MW": 2.0,
-   "share": 1.0
+   "share": 1.0,
+   "rule": "equal"
   },
   {
-   "instance_id": "ESS-PCS-01",
+   "instance_id": "BESS-F1",
    "type_id": "BESS",
-   "rated_MW": 1.0,
-   "share": 0.5
+   "share": 0.5,
+   "rule": "equal"
   },
   {
-   "instance_id": "ESS-PCS-02",
+   "instance_id": "BESS-F2",
    "type_id": "BESS",
-   "rated_MW": 1.0,
-   "share": 0.5
+   "share": 0.5,
+   "rule": "equal"
   },
   {
-   "instance_id": "DG-EQ",
+   "instance_id": "DG-F1",
    "type_id": "DG",
-   "rated_MW": 2.4,
-   "share": 1.0
+   "share": 1.0,
+   "rule": "equal"
   },
   {
-   "instance_id": "PCC",
+   "instance_id": "GRID-F1",
    "type_id": "GRID",
-   "rated_MW": null,
-   "share": 1.0
+   "share": 1.0,
+   "rule": "equal"
   },
   {
-   "instance_id": "LD-IMP-01",
+   "instance_id": "LOAD_IMP-F1",
    "type_id": "LOAD_IMP",
-   "rated_MW": 1.1,
-   "share": 0.5
+   "share": 0.5,
+   "rule": "equal"
   },
   {
-   "instance_id": "LD-IMP-02",
+   "instance_id": "LOAD_IMP-F2",
    "type_id": "LOAD_IMP",
-   "rated_MW": 1.1,
-   "share": 0.5
+   "share": 0.5,
+   "rule": "equal"
   },
   {
-   "instance_id": "LD-NON-01",
+   "instance_id": "LOAD_NON-F1",
    "type_id": "LOAD_NON",
-   "rated_MW": 0.25,
-   "share": 0.6
+   "share": 0.6,
+   "rule": "weights"
   },
   {
-   "instance_id": "LD-NON-02",
+   "instance_id": "LOAD_NON-F2",
    "type_id": "LOAD_NON",
-   "rated_MW": 0.25,
-   "share": 0.4
+   "share": 0.4,
+   "rule": "weights"
   }
  ]
 }

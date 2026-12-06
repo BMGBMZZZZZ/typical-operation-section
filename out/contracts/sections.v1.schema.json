@@ -39,13 +39,14 @@
     },
     "instance": {
       "type": "object",
-      "required": ["instance_id", "type_id", "rated_MW", "share"],
+      "description": "馈线（功率分配表的一列）：share 为最终分配系数，同类之和 = 1",
+      "required": ["instance_id", "type_id", "share", "rule"],
       "additionalProperties": false,
       "properties": {
         "instance_id": {"type": "string", "minLength": 1},
         "type_id": {"$ref": "#/$defs/typeId"},
-        "rated_MW": {"type": ["number", "null"], "minimum": 0},
-        "share": {"type": "number", "minimum": 0, "maximum": 1}
+        "share": {"type": "number", "minimum": 0, "maximum": 1},
+        "rule": {"enum": ["equal", "weights"]}
       }
     },
     "instancesFile": {
@@ -60,8 +61,8 @@
     "section": {
       "type": "object",
       "required": ["section_id", "kind", "criteria", "group", "scenario", "scenario_class", "hour", "t_start_h",
-                   "dt_h", "state", "stratum", "grid_connected", "on", "reference_source", "P_MW", "P_type_MW",
-                   "SOC", "weight_h", "probability", "cluster"],
+                   "dt_h", "state", "stratum", "grid_connected", "on", "reference_source", "grid_forming", "P_MW", "P_type_MW",
+                   "DG_capacity_MW", "DG_loading", "DG_low_loading", "SOC", "weight_h", "probability", "cluster"],
       "additionalProperties": false,
       "properties": {
         "section_id": {"type": "string", "pattern": "^S[0-9]{3,}$"},
@@ -79,8 +80,22 @@
         "grid_connected": {"type": "boolean"},
         "on": {"$ref": "#/$defs/on"},
         "reference_source": {"enum": ["GRID", "BESS", "DG", null]},
+        "grid_forming": {"description": "构网馈线编号：G → GRID 馈线；I / B 且 ON_BESS = 1 → 储能馈线（默认全部）；否则柴发馈线",
+                         "type": "array", "uniqueItems": true, "items": {"type": "string"}},
         "P_MW": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number"}},
         "P_type_MW": {"$ref": "#/$defs/typeMW"},
+        "DG_capacity_MW": {
+          "description": "柴发最小 / 最大运行方式的投运容量（MW，项目级）；ON_DG = 0 时为 null",
+          "type": ["object", "null"], "required": ["min", "max"], "additionalProperties": false,
+          "properties": {"min": {"type": ["number", "null"], "minimum": 0}, "max": {"type": ["number", "null"], "minimum": 0}}
+        },
+        "DG_loading": {
+          "description": "负载率 P_DG / C（最小方式、最大方式）；ON_DG = 0 时为 null",
+          "type": ["object", "null"], "required": ["min_mode", "max_mode"], "additionalProperties": false,
+          "properties": {"min_mode": {"type": ["number", "null"], "minimum": 0}, "max_mode": {"type": ["number", "null"], "minimum": 0}}
+        },
+        "DG_low_loading": {"description": "最大方式负载率 < low_loading 为 true（只标注）；ON_DG = 0 时为 null",
+                           "type": ["boolean", "null"]},
         "SOC": {"type": "number", "minimum": 0, "maximum": 1},
         "weight_h": {"type": "number", "minimum": 0},
         "probability": {"type": ["number", "null"], "minimum": 0},
@@ -112,6 +127,9 @@
         {"if": {"properties": {"kind": {"const": "mode"}}},
          "then": {"properties": {"hour": {"type": "null"}, "cluster": {"type": "null"}, "weight_h": {"const": 0},
                                  "criteria": {"minItems": 1, "items": {"$ref": "#/$defs/modeCriterion"}}}}},
+        {"if": {"properties": {"on": {"properties": {"DG": {"const": 0}}}}},
+         "then": {"properties": {"DG_capacity_MW": {"type": "null"}, "DG_loading": {"type": "null"},
+                                 "DG_low_loading": {"type": "null"}}}},
         {"if": {"properties": {"state": {"const": "G"}}},
          "then": {"properties": {"grid_connected": {"const": true}, "reference_source": {"const": "GRID"}}},
          "else": {"properties": {"grid_connected": {"const": false}, "reference_source": {"enum": ["BESS", "DG", null]}}}}
@@ -128,7 +146,7 @@
     },
     "manifest": {
       "type": "object",
-      "required": ["schema", "source", "instances_sha256", "params", "sign", "counts", "validation", "weight_check",
+      "required": ["schema", "source", "allocation_sha256", "params", "dg", "sign", "counts", "validation", "weight_check",
                    "coverage", "extremes", "input_checks", "warnings", "code_version"],
       "additionalProperties": false,
       "properties": {
@@ -162,7 +180,7 @@
               }}}
           }
         },
-        "instances_sha256": {"$ref": "#/$defs/sha256"},
+        "allocation_sha256": {"$ref": "#/$defs/sha256"},
         "params": {
           "type": "object",
           "required": ["short_stratum_share", "energy_err_max", "ldc_nrmse_max", "warn_total", "k_max",
@@ -175,6 +193,25 @@
             "active_eps_mw": {"type": "number"}, "tie_eps_mw": {"type": "number"},
             "extreme_criteria": {"type": "array", "items": {"$ref": "#/$defs/extremeCriterion"},
                                  "minItems": 6, "maxItems": 6}
+          }
+        },
+        "dg": {
+          "description": "柴发最小 / 最大运行方式（项目级）。C_min = min(ceil(P_DG_max / rho_max / unit_MW) × unit_MW, C_max)，C_max = 装机",
+          "type": "object",
+          "required": ["P_DG_max_MW", "unit_MW", "rho_max", "C_min_MW", "C_max_MW", "low_loading", "feeders"],
+          "additionalProperties": false,
+          "properties": {
+            "P_DG_max_MW": {"type": "number", "minimum": 0},
+            "unit_MW": {"type": ["number", "null"], "exclusiveMinimum": 0},
+            "rho_max": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "C_min_MW": {"type": ["number", "null"], "minimum": 0},
+            "C_max_MW": {"type": ["number", "null"], "minimum": 0},
+            "low_loading": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+            "feeders": {"type": "array", "items": {
+              "type": "object", "required": ["instance_id", "share", "C_min_MW", "C_max_MW"],
+              "additionalProperties": false,
+              "properties": {"instance_id": {"type": "string"}, "share": {"type": "number", "minimum": 0, "maximum": 1},
+                             "C_min_MW": {"type": ["number", "null"]}, "C_max_MW": {"type": ["number", "null"]}}}}
           }
         },
         "sign": {"type": "string"},
