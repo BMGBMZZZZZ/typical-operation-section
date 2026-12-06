@@ -39,13 +39,14 @@
     },
     "instance": {
       "type": "object",
-      "required": ["instance_id", "type_id", "rated_MW", "share"],
+      "description": "馈线（功率分配表的一列）：share 为最终分配系数，同类之和 = 1",
+      "required": ["instance_id", "type_id", "share", "rule"],
       "additionalProperties": false,
       "properties": {
         "instance_id": {"type": "string", "minLength": 1},
         "type_id": {"$ref": "#/$defs/typeId"},
-        "rated_MW": {"type": ["number", "null"], "minimum": 0},
-        "share": {"type": "number", "minimum": 0, "maximum": 1}
+        "share": {"type": "number", "minimum": 0, "maximum": 1},
+        "rule": {"enum": ["equal", "weights"]}
       }
     },
     "instancesFile": {
@@ -128,7 +129,7 @@
     },
     "manifest": {
       "type": "object",
-      "required": ["schema", "source", "instances_sha256", "params", "sign", "counts", "validation", "weight_check",
+      "required": ["schema", "source", "allocation_sha256", "params", "sign", "counts", "validation", "weight_check",
                    "coverage", "extremes", "input_checks", "warnings", "code_version"],
       "additionalProperties": false,
       "properties": {
@@ -162,7 +163,7 @@
               }}}
           }
         },
-        "instances_sha256": {"$ref": "#/$defs/sha256"},
+        "allocation_sha256": {"$ref": "#/$defs/sha256"},
         "params": {
           "type": "object",
           "required": ["short_stratum_share", "energy_err_max", "ldc_nrmse_max", "warn_total", "k_max",

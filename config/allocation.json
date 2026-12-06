@@ -1,0 +1,13 @@
+{
+  "schema": "allocation.v1",
+  "note": "与 fsm-mg 示例 batch_p_curves.json 对应的功率分配表（合成数据，不能用于工程结论）。馈线编号未给 names，自动生成 <类型>-F1…Fn。柴发为等效机组（n = 1），容量参数默认取第 1 步 registry.DG。",
+  "types": {
+    "PV":       {"n": 2, "rule": "equal"},
+    "WT":       {"n": 1},
+    "BESS":     {"n": 2, "rule": "equal", "grid_forming": "all"},
+    "DG":       {"n": 1, "rho_max": 1.0, "low_loading": 0.3},
+    "GRID":     {"n": 1},
+    "LOAD_IMP": {"n": 2, "rule": "equal"},
+    "LOAD_NON": {"n": 2, "rule": "weights", "weights": [0.6, 0.4]}
+  }
+}

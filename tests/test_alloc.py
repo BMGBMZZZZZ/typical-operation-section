@@ -1,91 +1,125 @@
-"""M2 分摊：类型 → 实例。"""
-import json
+"""M2 功率分配表 allocation.v1：类型 → 馈线（N-0）。"""
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from conftest import REGISTRY
-from tos.alloc import AllocError, load_instances
+from conftest import alloc_raw, write_alloc
+from tos.alloc import AllocError, load_allocation, parse_allocation, type_active_from_batch
 from tos.inputs import TYPES
 
-
-def _write(tmp_path, insts):
-    p = tmp_path / "instances.json"
-    p.write_text(json.dumps({"schema": "instances.v1", "instances": insts}))
-    return p
+ALL_ACTIVE = {t: True for t in TYPES}
+DG_IDLE = {t: t != "DG" for t in TYPES}
 
 
-BASE = [
-    {"instance_id": "PV-01", "type_id": "PV", "rated_MW": 1.0},
-    {"instance_id": "PV-02", "type_id": "PV", "rated_MW": 2.0},
-    {"instance_id": "WT-01", "type_id": "WT", "rated_MW": 2.0},
-    {"instance_id": "B1", "type_id": "BESS", "rated_MW": 1.0},
-    {"instance_id": "B2", "type_id": "BESS", "rated_MW": 1.0},
-    {"instance_id": "DG", "type_id": "DG", "rated_MW": 2.4},
-    {"instance_id": "PCC", "type_id": "GRID"},
-    {"instance_id": "L1", "type_id": "LOAD_IMP", "rated_MW": 2.2},
-    {"instance_id": "N1", "type_id": "LOAD_NON", "rated_MW": 0.25, "share": 0.7},
-    {"instance_id": "N2", "type_id": "LOAD_NON", "rated_MW": 0.25, "share": 0.3},
-]
+def test_equal_default_and_auto_ids():
+    al = parse_allocation(alloc_raw(PV={"n": 3}, WT={"n": 1, "rule": "equal"}))
+    pv = al.by_type("PV")
+    assert [f.instance_id for f in pv] == ["PV-F1", "PV-F2", "PV-F3"]
+    assert all(f.share == pytest.approx(1 / 3) and f.rule == "equal" for f in pv)
+    assert al.ids("GRID") == ["GRID-F1"] and al.by_type("GRID")[0].share == 1.0
+    assert al.grid_forming_bess == ["BESS-F1"]                     # 默认 all
+    assert al.dg == {"rho_max": 1.0, "low_loading": 0.3, "unit_MW": None}
 
 
-def test_rated_ratio_and_share_override(tmp_path):
-    al = load_instances(_write(tmp_path, BASE), REGISTRY)
-    s = {i.instance_id: i.share for i in al.instances}
-    assert s["PV-01"] == pytest.approx(1 / 3) and s["PV-02"] == pytest.approx(2 / 3)
-    assert s["PCC"] == 1.0                      # 单实例，不给 rated 也可
-    assert s["N1"] == 0.7 and s["N2"] == 0.3    # share 覆盖容量比例
-    assert not al.warnings                      # 各类额定之和与 registry 一致
+def test_weights_and_names():
+    al = parse_allocation({**alloc_raw(LOAD_NON={"n": 2, "rule": "weights", "weights": [0.6, 0.4]},
+                                       PV={"n": 2}),
+                           "names": {"PV": ["PV-A", "PV-B"], "LOAD_NON": ["N1", "N2"]}})
+    s = {f.instance_id: (f.share, f.rule) for f in al.feeders}
+    assert s["N1"] == (0.6, "weights") and s["N2"] == (0.4, "weights")
+    assert al.ids("PV") == ["PV-A", "PV-B"]
+    out = al.allocate(np.array([2.0, 1.0, 0.5, 0.0, -0.5, -2.0, -1.0]))
+    assert out["N1"] == pytest.approx(-0.6) and out["N2"] == pytest.approx(-0.4)
+    assert out["PV-A"] == out["PV-B"] == 1.0
 
 
-def test_conservation_random(tmp_path):
-    """分摊守恒：同类实例 ΣP = 类型 P（1e-9）。"""
-    al = load_instances(_write(tmp_path, BASE), REGISTRY)
+def test_n_zero_only_when_type_idle():
+    raw = alloc_raw(DG={"n": 0})
+    al = parse_allocation(raw, DG_IDLE)
+    assert al.ids("DG") == [] and any("DG" in w and "n = 0" in w for w in al.warnings)
+    out = al.allocate(np.array([1.0, 0, 0, 0, 1.0, -2.0, 0]))
+    assert not any(k.startswith("DG") for k in out)
+    with pytest.raises(AllocError, match="不恒为 0"):
+        parse_allocation(raw, ALL_ACTIVE)
+    with pytest.raises(AllocError, match="不恒为 0"):          # 未给 type_active：按有功率处理
+        parse_allocation(raw)
+    with pytest.raises(AllocError, match="n = 0"):            # 数据与配置矛盾时 allocate 报错
+        al.allocate(np.array([1.0, 0, 0, 0.5, 0.5, -2.0, 0]))
+
+
+def test_conservation_and_sign_random():
+    """守恒：同类馈线 ΣP = 类型 P（1e-9）；符号与类型一致。"""
+    al = parse_allocation({**alloc_raw(PV={"n": 3}, BESS={"n": 2},
+                                       LOAD_IMP={"n": 4, "rule": "weights", "weights": [0.1, 0.2, 0.3, 0.4]},
+                                       LOAD_NON={"n": 2, "rule": "weights", "weights": [1.0, 0.0]})})
     rng = np.random.default_rng(3)
-    for _ in range(200):
-        P = rng.normal(0, 2, 7)
+    for _ in range(300):
+        P = rng.normal(0, 2, 7) * 1.37
         out = al.allocate(P)
         for k, t in enumerate(TYPES):
-            tot = sum(out[i.instance_id] for i in al.by_type(t))
-            assert abs(tot - P[k]) <= 1e-9
-        # 符号不变：实例与类型同号
-        assert out["PV-02"] * P[0] >= 0
+            vals = [out[f] for f in al.ids(t)]
+            assert abs(sum(vals) - P[k]) <= 1e-9
+            assert all(v * P[k] >= 0 or abs(v) <= 1e-12 for v in vals)
 
 
-def test_errors(tmp_path):
-    bad = [dict(x) for x in BASE]
-    bad[8]["share"] = 0.5                       # 0.5 + 0.3 ≠ 1
-    with pytest.raises(AllocError, match="share 之和"):
-        load_instances(_write(tmp_path, bad))
-    bad = [dict(x) for x in BASE]
-    del bad[9]["share"]                          # 部分给 share
-    with pytest.raises(AllocError, match="全部给"):
-        load_instances(_write(tmp_path, bad))
-    bad = [x for x in BASE if x["type_id"] != "DG"]
-    with pytest.raises(AllocError, match="DG"):
-        load_instances(_write(tmp_path, bad))
-    # DG 全年 P 恒为 0 时允许缺实例，只告警
-    al = load_instances(_write(tmp_path, bad), type_active={t: t != "DG" for t in TYPES})
-    assert any("DG" in w for w in al.warnings)
-    bad = BASE + [{"instance_id": "PV-01", "type_id": "PV", "rated_MW": 1}]
-    with pytest.raises(AllocError, match="重复"):
-        load_instances(_write(tmp_path, bad))
+@pytest.mark.parametrize("raw, msg", [
+    ({"types": {}}, "schema"),
+    ({"schema": "allocation.v1", "types": {"PV": {"n": 1}}}, "缺少类型"),
+    (alloc_raw(XX={"n": 1}), "未知类型"),
+    (alloc_raw(PV={"n": -1}), "非负整数"),
+    (alloc_raw(PV={"n": 1.5}), "非负整数"),
+    (alloc_raw(PV={"n": True}), "非负整数"),
+    (alloc_raw(PV={"n": 2, "rule": "prio"}), "rule"),
+    (alloc_raw(PV={"n": 2, "rule": "weights", "weights": [1.0]}), "长度"),
+    (alloc_raw(PV={"n": 2, "rule": "weights"}), "长度"),
+    (alloc_raw(PV={"n": 2, "rule": "weights", "weights": [0.7, 0.4]}), "之和"),
+    (alloc_raw(PV={"n": 2, "rule": "weights", "weights": [1.2, -0.2]}), "≥ 0"),
+    (alloc_raw(PV={"n": 2, "weights": [0.5, 0.5]}), "rule 不是 weights"),
+    (alloc_raw(PV={"n": 1, "share": 1}), "未知键"),
+    (alloc_raw(PV={"n": 1, "grid_forming": "all"}), "未知键"),
+    (alloc_raw(DG={"n": 3}), "0–2"),
+    (alloc_raw(DG={"n": 1, "rho_max": 1.2}), "rho_max"),
+    (alloc_raw(DG={"n": 1, "low_loading": 1.0}), "low_loading"),
+    (alloc_raw(DG={"n": 1, "unit_MW": 0}), "unit_MW"),
+    ({**alloc_raw(PV={"n": 2}), "names": {"PV": ["A"]}}, "names.PV"),
+    ({**alloc_raw(PV={"n": 2}), "names": {"PV": ["A", ""]}}, "names.PV"),
+    ({**alloc_raw(PV={"n": 2}), "names": {"PV": ["A", "A"]}}, "重复"),
+    ({**alloc_raw(), "names": {"PV": ["WT-F1"]}}, "重复"),             # 与自动编号冲突：全局唯一
+    ({**alloc_raw(), "names": {"XX": ["A"]}}, "names 有未知类型"),
+    ({**alloc_raw(), "foo": 1}, "未知键"),
+    (alloc_raw(BESS={"n": 2, "grid_forming": ["PV-F1"]}), "不是储能馈线"),
+    (alloc_raw(BESS={"n": 2, "grid_forming": []}), "grid_forming"),
+    (alloc_raw(BESS={"n": 2, "grid_forming": "some"}), "grid_forming"),
+])
+def test_errors(raw, msg):
+    with pytest.raises(AllocError, match=msg):
+        parse_allocation(raw, ALL_ACTIVE)
 
 
-def test_registry_mismatch_warns(tmp_path):
-    insts = [dict(x) for x in BASE]
-    insts[0]["rated_MW"] = 5.0
-    al = load_instances(_write(tmp_path, insts), REGISTRY)
-    assert any("PV" in w and "registry" in w for w in al.warnings)
+def test_load_file_and_sha(tmp_path):
+    p = write_alloc(tmp_path / "a.json", alloc_raw())
+    al = load_allocation(p, ALL_ACTIVE)
+    assert len(al.sha256) == 64 and len(al.feeders) == 7
+    (tmp_path / "bad.json").write_text("{")
+    with pytest.raises(AllocError, match="读取"):
+        load_allocation(tmp_path / "bad.json")
 
 
 def test_repo_config_matches_m5(m5_batch_dir):
-    from pathlib import Path
+    """仓库示例分配表：PV 2、WT 1、BESS 2、DG 1、GRID 1、LOAD_IMP 2、LOAD_NON 2（0.6 / 0.4）。"""
     from tos.inputs import load_batch
+    root = Path(__file__).parents[1]
     bi = load_batch(m5_batch_dir)
-    al = load_instances(Path(__file__).parents[1] / "config" / "instances.json", bi.registry)
+    al = load_allocation(root / "config" / "allocation.json", type_active_from_batch(bi))
     assert not al.warnings
+    assert {t: len(al.by_type(t)) for t in TYPES} == \
+        {"PV": 2, "WT": 1, "BESS": 2, "DG": 1, "GRID": 1, "LOAD_IMP": 2, "LOAD_NON": 2}
+    assert [f.share for f in al.by_type("LOAD_NON")] == [0.6, 0.4]
+    assert al.grid_forming_bess == ["BESS-F1", "BESS-F2"]
     for g in bi.groups:
         for row in g.P[:50]:
             out = al.allocate(row)
             assert abs(sum(out.values()) - row.sum()) < 1e-9
+    # 格式示例也能通过校验
+    load_allocation(root / "config" / "allocation.example.json", ALL_ACTIVE)

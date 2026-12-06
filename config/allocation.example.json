@@ -1,0 +1,14 @@
+{
+  "schema": "allocation.v1",
+  "note": "功率分配表格式示例（docs/contracts/allocation-input.md）。n = 馈线数（DG 为等效机组数 0–2）；rule = equal（默认）/ weights；names 可选，长度 = n、全局唯一，不给时自动生成 <类型>-F1…Fn。",
+  "types": {
+    "PV":       {"n": 2, "rule": "equal"},
+    "WT":       {"n": 1},
+    "BESS":     {"n": 2, "rule": "equal", "grid_forming": "all"},
+    "DG":       {"n": 1, "rho_max": 1.0, "low_loading": 0.3},
+    "GRID":     {"n": 1},
+    "LOAD_IMP": {"n": 4, "rule": "equal"},
+    "LOAD_NON": {"n": 2, "rule": "weights", "weights": [0.6, 0.4]}
+  },
+  "names": {"PV": ["PV-F1", "PV-F2"]}
+}

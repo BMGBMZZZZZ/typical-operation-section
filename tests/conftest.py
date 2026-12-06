@@ -153,3 +153,16 @@ def m5_batch_dir(tmp_path_factory) -> Path:
     with gzip.open(DATA / "p_curves.csv.gz", "rb") as fi, open(d / "p_curves.csv", "wb") as fo:
         shutil.copyfileobj(fi, fo)
     return d
+
+
+def alloc_raw(**over) -> dict:
+    """allocation.v1 原始配置：默认每类 1 条馈线（equal），over 覆盖某类的 spec。"""
+    types = {t: {"n": 1} for t in ("PV", "WT", "BESS", "DG", "GRID", "LOAD_IMP", "LOAD_NON")}
+    for t, spec in over.items():
+        types[t] = spec
+    return {"schema": "allocation.v1", "types": types}
+
+
+def write_alloc(path: Path, raw: dict) -> Path:
+    path.write_text(json.dumps(raw, ensure_ascii=False))
+    return path

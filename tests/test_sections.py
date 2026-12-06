@@ -3,16 +3,14 @@
 import numpy as np
 import pytest
 
-from conftest import make_batch, set_hours, year_data
-from tos.alloc import load_instances
+from conftest import alloc_raw, make_batch, set_hours, year_data
+from tos.alloc import parse_allocation
 from tos.extremes import net_load
 from tos.inputs import IDX, ON_TYPES, load_batch
 from tos.params import DEFAULTS, EXTREME_CRITERIA
 from tos.sections import build_sections, reference_source
 
 FAST = {**DEFAULTS, "energy_err_max": 0.3, "ldc_nrmse_max": 0.3, "k_max": 6}
-INST = {"instances": [{"instance_id": t, "type_id": t} for t in
-                      ("PV", "WT", "BESS", "DG", "GRID", "LOAD_IMP", "LOAD_NON")]}
 
 ISL = {"P_PV": 0.5, "P_WT": 0.3, "P_BESS": 1.0, "P_DG": 0.0, "P_GRID": 0.0,
        "P_LOAD_IMP": -1.5, "P_LOAD_NON": -0.3}
@@ -21,11 +19,8 @@ ISL_DG = {"P_PV": 0.2, "P_WT": 0.1, "P_BESS": 0.5, "P_DG": 1.2, "P_GRID": 0.0,
 
 
 @pytest.fixture
-def inst(tmp_path):
-    import json
-    p = tmp_path / "inst.json"
-    p.write_text(json.dumps(INST))
-    return load_instances(p)
+def inst():
+    return parse_allocation(alloc_raw())
 
 
 def _scenario(tmp_path):

@@ -46,7 +46,7 @@ def build_manifest(bi: BatchInput, alloc: Allocation, params: dict, res: Result)
                         "hours": int(len(g.hours))}
                        for g in sorted(bi.groups, key=lambda x: x.order)],
         },
-        "instances_sha256": alloc.sha256,
+        "allocation_sha256": alloc.sha256,
         "params": params_for_manifest(params),
         "sign": SIGN,
         "counts": res.counts(),

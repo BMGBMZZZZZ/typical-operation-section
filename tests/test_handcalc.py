@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from tos.alloc import load_instances
+from tos.alloc import load_allocation, type_active_from_batch
 from tos.extremes import select_extremes
 from tos.inputs import load_batch
 from tos.params import load_params
@@ -46,7 +46,7 @@ def test_m5_end_to_end(m5_batch_dir, tmp_path):
     p = load_params(root / "config" / "params.json")
     assert p["energy_err_basis"] == "load"
     bi = load_batch(m5_batch_dir, p["row_sum_tol_mw"])
-    al = load_instances(root / "config" / "instances.json", bi.registry)
+    al = load_allocation(root / "config" / "allocation.json", type_active_from_batch(bi))
     res = build_sections(bi, al, p)
     c = res.counts()
     assert (c["extreme"], c["cluster"], c["mode"], c["total"]) == (10, 30, 4, 44)
