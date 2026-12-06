@@ -74,3 +74,23 @@ def test_section_fields_null_and_low_loading():
     assert s["DG_low_loading"] is False
     s = section_dg(0.72, 1, dg)      # 0.72 / 2.4 = 0.3，不低于门槛
     assert s["DG_low_loading"] is False
+
+
+def test_min_one_unit_when_online(tmp_path):
+    """ON_DG = 1 出现过但 P_DG 恒为 0（热备用）：最小方式至少 1 台；从未在线时不取下限。"""
+    assert capacity(0.0, 0.8, 1.0, 2.4, online=True)[:3] == (0.8, 2.4, 1)
+    assert capacity(0.0, 0.8, 1.0, 2.4, online=False)[:3] == (0.0, 2.4, 0)
+    assert capacity(1.6, 0.8, 1.0, 2.4, online=True)[:3] == (1.6, 2.4, 2)    # 下限不影响示例
+
+    from conftest import make_batch, set_hours, year_data
+    y = year_data(5)
+    set_hours(y, range(100, 110), "I", (1, 1, 1, 1), {"P_PV": 0.5, "P_BESS": 1.5,
+                                                      "P_LOAD_IMP": -1.7, "P_LOAD_NON": -0.3})
+    bi = load_batch(make_batch(tmp_path / "b", [{"name": "TMY", "scenario_class": "year",
+                                                 "probability": 1.0, "data": y}]))
+    al = parse_allocation(alloc_raw(), type_active_from_batch(bi))
+    dg, warn = build_dg(bi, al)
+    assert dg["P_DG_max_MW"] == 0.0 and dg["C_min_MW"] == 0.8 and dg["C_max_MW"] == 2.4
+    assert any("恒为 0" in w and "1 台" in w for w in warn)
+    s = section_dg(0.0, 1, dg)
+    assert s["DG_loading"] == {"min_mode": 0.0, "max_mode": 0.0} and s["DG_low_loading"] is True

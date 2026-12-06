@@ -196,7 +196,7 @@
           }
         },
         "dg": {
-          "description": "柴发最小 / 最大运行方式（项目级）。C_min = min(ceil(P_DG_max / rho_max / unit_MW) × unit_MW, C_max)，C_max = 装机",
+          "description": "柴发最小 / 最大运行方式（项目级）。C_min = min(max(ceil(P_DG_max / rho_max / unit_MW), 1) × unit_MW, C_max)（出现过 ON_DG = 1 时至少 1 台），C_max = 装机",
           "type": "object",
           "required": ["P_DG_max_MW", "unit_MW", "rho_max", "C_min_MW", "C_max_MW", "low_loading", "feeders"],
           "additionalProperties": false,

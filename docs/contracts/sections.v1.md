@@ -1,6 +1,6 @@
 # 输出契约 sections.v1
 
-> 版本 v0.7（与 `tos` v0.7.0 的实际输出一致）。✏️ 本次：断面成为**功率分配表**——`P_MW` 的键为馈线编号（N-0，由 `config/allocation.json` 生成，见 [allocation-input.md](allocation-input.md)）；`instances.json` 改为馈线表（`instance_id`、`type_id`、`share`、`rule`，删除 `rated_MW`）；断面新增 `grid_forming`、`DG_capacity_MW`、`DG_loading`、`DG_low_loading`；manifest `instances_sha256` 改为 `allocation_sha256`，新增 `dg` 块；`sections.csv` 新增 `grid_forming`、`DG_C_min_MW`、`DG_C_max_MW`、`DG_low_loading` 列。断面选取（极值 / 聚类 / 方式补充）、权重、校核不变，示例 44 张与 v0.6 逐项相同。v0.6：`params.energy_err_basis` 默认 `load`；`validation[]` 增加 `energy_err_own`。v0.5：字段与程序输出逐项对齐；极值兼 medoid 的断面记 `kind = cluster`。
+> 版本 v0.7（与 `tos` v0.7.1 的实际输出一致）。v0.7.1：柴发 C_min 在出现过 ON_DG = 1 时至少 1 台。✏️ 本次：断面成为**功率分配表**——`P_MW` 的键为馈线编号（N-0，由 `config/allocation.json` 生成，见 [allocation-input.md](allocation-input.md)）；`instances.json` 改为馈线表（`instance_id`、`type_id`、`share`、`rule`，删除 `rated_MW`）；断面新增 `grid_forming`、`DG_capacity_MW`、`DG_loading`、`DG_low_loading`；manifest `instances_sha256` 改为 `allocation_sha256`，新增 `dg` 块；`sections.csv` 新增 `grid_forming`、`DG_C_min_MW`、`DG_C_max_MW`、`DG_low_loading` 列。断面选取（极值 / 聚类 / 方式补充）、权重、校核不变，示例 44 张与 v0.6 逐项相同。v0.6：`params.energy_err_basis` 默认 `load`；`validation[]` 增加 `energy_err_own`。v0.5：字段与程序输出逐项对齐；极值兼 medoid 的断面记 `kind = cluster`。
 >
 > 机器可读定义：`tos/schemas/sections.v1.schema.json`（JSON Schema 2020-12），运行时复制到 `out/contracts/sections.v1.schema.json`。根对象把三个 JSON 文件合并校验：`{manifest, instances, sections}`；单个文件可用 `$defs/manifest`、`$defs/instancesFile`、`$defs/sectionsFile` 校验。
 
@@ -50,14 +50,14 @@
                 "hour": 3956, "value_MW": 4.0}],
   "input_checks": {"max_abs_row_sum_mw": 1.0e-6, "row_sum_tol_mw": 4e-6},
   "warnings": [],
-  "code_version": "tos 0.7.0 @ <git commit>"
+  "code_version": "tos 0.7.1 @ <git commit>"
 }
 ```
 
 | 字段 | 说明 |
 |---|---|
 | `allocation_sha256` | 所用功率分配表 `allocation.json` 的 SHA-256 |
-| `dg` | 柴发最小 / 最大运行方式（项目级）：`P_DG_max_MW`（全部组参与本步的小时与方式代表段中 P_DG 的最大值）、`unit_MW`（单台，默认 registry）、`rho_max`、`C_min_MW` = min(⌈P_DG_max ÷ rho_max ÷ unit_MW⌉ × unit_MW, 装机)、`C_max_MW` = 装机、`low_loading`（**假设值**）；`feeders[]`：各等效机按 `share` 拆分的 `C_min_MW`、`C_max_MW`。无 registry 数据时容量为 null |
+| `dg` | 柴发最小 / 最大运行方式（项目级）：`P_DG_max_MW`（全部组参与本步的小时与方式代表段中 P_DG 的最大值）、`unit_MW`（单台，默认 registry）、`rho_max`、`C_min_MW` = min(max(⌈P_DG_max ÷ rho_max ÷ unit_MW⌉, 1) × unit_MW, 装机)（出现过 ON_DG = 1 时至少 1 台）、`C_max_MW` = 装机、`low_loading`（**假设值**）；`feeders[]`：各等效机按 `share` 拆分的 `C_min_MW`、`C_max_MW`。无 registry 数据时容量为 null |
 | `params` | 全部门槛与容差。`short_stratum_share`、`energy_err_max`、`ldc_nrmse_max`、`warn_total`、`k_max` 为**假设值** |
 | `counts.extreme_criteria_sections` | `criteria` 非空的小时断面数（含极值兼 medoid 的 cluster 断面），即“技术判定用”的断面数 |
 | `validation[]` | 每个聚类层一条。`energy_err` 为逐类电量误差（按 `energy_err_basis` 的分母，默认 `load` = 层内负荷电量），`energy_err_max` 为其最大值，参与判定；`energy_err_own` 为各类按自身 Σ\|P\| 的误差，只记录不判定；`passed` = 两项门槛都满足；`reason`：null / `k_max`（到上限仍不达标）/ `saturated`（再加代表点无收益）/ `no_candidate`（层内全是 MIXED 小时） |
