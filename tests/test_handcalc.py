@@ -1,0 +1,64 @@
+"""手算验算（fsm-mg v0.22 示例 batch_p_curves.json 的批算产物，合成数据）。
+
+手算过程见 README“手算验算”一节：直接读 p_curves.csv 的 TMY 列，在 STATE = G、MIXED = 0、
+ON = (1,1,1,0) 的 8760 h 中逐判据找最大值，并列取最早小时。
+"""
+import json
+from pathlib import Path
+
+import pytest
+
+from tos.alloc import load_instances
+from tos.extremes import select_extremes
+from tos.inputs import load_batch
+from tos.params import load_params
+from tos.sections import build_sections
+
+# 手算结果：判据 → (hour, 取值 MW)
+HAND_TMY_G = {
+    "max_import": (4171, 2.6125),          # P_GRID = 2.6125（无风无光、储能停）
+    "max_export": (3181, -1.0),            # P_GRID = -1.0（上网限值，7 h 并列，取最早）
+    "max_net_load": (4171, 2.6125),        # -(-2.1125 - 0.5) - 0 - 0
+    "min_net_load": (4068, -1.3237),       # -(-1.7099 - 0.5) - 1.886 - 1.6476
+    "max_bess_discharge": (3690, 1.6827),  # P_BESS = 1.6827（小时平均；段值 2.0 被摊薄）
+    "max_bess_charge": (4068, -1.3237),    # P_BESS = -1.3237
+}
+
+
+def test_tmy_g_six_extremes_match_hand(m5_batch_dir):
+    bi = load_batch(m5_batch_dir)
+    tmy = bi.group("TMY")
+    picks, table, empty = select_extremes([tmy])
+    got = {r["criterion"]: (r["hour"], r["value_MW"]) for r in table if r["stratum"] == "G|1|1|1|0"}
+    assert set(got) == set(HAND_TMY_G)
+    for c, (h, v) in HAND_TMY_G.items():
+        assert got[c][0] == h, c
+        assert got[c][1] == pytest.approx(v, abs=1e-9), c
+    # 6 个判据落在 4 个小时；同一小时只出一张，criteria 合并
+    assert {k[1]: sorted(p["criteria"]) for k, p in picks.items()} == {
+        4171: ["max_import", "max_net_load"], 3181: ["max_export"],
+        4068: ["max_bess_charge", "min_net_load"], 3690: ["max_bess_discharge"]}
+
+
+def test_m5_end_to_end_load_basis(m5_batch_dir, tmp_path):
+    """全流程（电量误差口径 load，约 1 min）：断面数、覆盖、权重守恒、合并后的极值。"""
+    root = Path(__file__).parents[1]
+    p = load_params(root / "config" / "params.json")
+    p["energy_err_basis"] = "load"
+    bi = load_batch(m5_batch_dir, p["row_sum_tol_mw"])
+    al = load_instances(root / "config" / "instances.json", bi.registry)
+    res = build_sections(bi, al, p)
+    c = res.counts()
+    assert (c["extreme"], c["mode"]) == (10, 4)
+    assert all(v["passed"] for v in res.validation)
+    assert res.coverage["modes_covered"] == res.coverage["modes_total"] == 9
+    assert {(x["group"], x["n_sections"]) for x in res.coverage["supplemented"]} == \
+        {("TMY+low_re3d", 3), ("WORST_EVENT", 1)}
+    for wc in res.weight_check:
+        assert wc["weight_sum_h"] == wc["hours_clustered"] == 8760
+    ext = {(r["stratum"], r["criterion"]): (r["group"], r["hour"]) for r in res.extremes_table}
+    # 全部组合并后：G 层下网最大来自 MAX_IMPORT_EVENT（并网点限值 4.0 MW）
+    assert ext[("G|1|1|1|0", "max_import")] == ("MAX_IMPORT_EVENT", 3956)
+    assert ext[("G|1|1|1|0", "max_export")] == ("TMY", 3181)
+    # 孤网层没有 P_GRID 判据
+    assert not any(k[0].startswith("I|") and k[1] in ("max_import", "max_export") for k in ext)

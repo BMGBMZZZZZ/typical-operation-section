@@ -1,8 +1,15 @@
 # typical-operation-section
 
-> 版本 v0.5-M3（编码中）。✏️ 本次：M3 分层与断面（`tos/extremes.py`、`tos/cluster.py`、`tos/sections.py`；k-medoids 用平方欧氏距离 + 储能方向隔离特征；电量误差口径参数 `energy_err_basis`）；M2 分摊（`tos/alloc.py`，示例实例表 `config/instances.json`）；M1 读入与检查（`tos/inputs.py`）；参数配置 `config/params.json`（门槛为假设值）；行和容差定为 4e-6（fsm-mg §9.5 读回误差上限，1e-6 在示例数据上会误报）；方式覆盖按（组, 方式）判定。
+> 版本 v0.5（首个可运行版本）。✏️ 本次：实现 M1–M4（`tos/` 包、命令行、JSON Schema、测试）；行和容差定为 4×10⁻⁶ MW（1e-6 在 fsm-mg 示例数据上会误报）；方式覆盖按（组, 方式）判定；极值兼 medoid 的断面记 `kind = cluster`；k-medoids 改用平方欧氏距离并加储能方向隔离特征；新增参数 `energy_err_basis`（电量误差口径，**待定**，见“待确认”）。
 
-**结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算产出的场景合并有功表 `p_curves`（模板、场景、最恶劣事件都已由第 1 步选好），把 8760 h 的结果压缩成一组**带权重、物理自洽**的典型运行断面，交给第 3 步做批量潮流和短路扫描。每个断面只描述三件事：各元件实例注入多少有功、哪些电源在线、谁维持电压和频率。母线、开关、无功、等效机组容量全部归第 3 步起负责。
+**结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算的场景合并有功表 `p_curves`（模板、场景、最恶劣事件已由第 1 步选好），压缩成一组**带权重、物理自洽**的典型运行断面 `sections.v1`，交给第 3 步做批量潮流和短路扫描。每个断面只描述三件事：各元件实例注入多少有功、哪些电源在线、谁维持电压和频率。母线、开关、无功、等效机组容量全部归第 3 步起负责。
+
+用 fsm-mg v0.22 示例数据（合成数据，**不能用于工程结论**）跑出的结果：
+
+| 电量误差口径 | 极值 | 聚类 | 方式补充 | 合计 | 耗时 |
+|---|---|---|---|---|---|
+| `per_type`（默认，framework §2.7 原规则） | 10 | 96（TMY / P90_re / P10_re 的 k = 35 / 25 / 36） | 4 | **110**（超过 100，报警） | 约 4 min |
+| `load`（按层内负荷电量归一） | 10 | 30（k = 11 / 8 / 11） | 4 | **44** | 约 1 min |
 
 ## 在 8 步工作流中的位置
 
@@ -14,65 +21,127 @@ flowchart LR
   S5 -. "发现漏掉的越限 → 回补极值判据" .-> S2
 ```
 
+## 用法
+
+```bash
+pip install numpy jsonschema   # jsonschema ≥ 4.18 只用于 check
+```
+
+在 fsm-mg 仓库生成输入（先 `python examples/m5_batch/make_weather.py`）：
+
+```bash
+python -m fsm_mg batch examples/m5_batch/batch_p_curves.json --out <batch_dir>
+```
+
+在本仓库运行（`run` 结束时自动执行 `check`）：
+
+```bash
+python -m tos run --batch-dir <batch_dir> --instances config/instances.json --out out/ --params config/params.json
+```
+
+```bash
+python -m tos check out/
+```
+
+退出码：0 = 通过；1 = 输出校核不通过；2 = 输入不可用（第 1 步自检不通过、缺字段、行和超差、实例表错误）。
+
+测试（约 1 min，含示例数据全流程）：
+
+```bash
+python -m pytest -q
+```
+
 ## 处理流程
 
 ```mermaid
 flowchart LR
-  IN["输入<br/>p_curves.csv<br/>batch_summary.json<br/>p_curves_modes.csv<br/>p_curves_mode_reps.csv"] --> CHK["读入与检查<br/>第 1 步自检不合格即停"]
-  CHK --> ALLOC["类型总量 → 元件实例<br/>按 config/instances.json 分摊"]
-  ALLOC --> STRAT["分层<br/>STATE + ON 标志<br/>D 态排除；MIXED 小时不作代表点"]
-  STRAT --> EXT["① 极值<br/>全部组合并后每层 6 张"]
-  STRAT --> CL["② 聚类<br/>仅 year 组、时长 ≥ 1% 的层<br/>k-medoids，k 从 1 增加"]
-  EXT --> MERGE["合并去重"]
+  IN["输入<br/>p_curves.csv<br/>batch_summary.json<br/>p_curves_modes.csv<br/>p_curves_mode_reps.csv"] --> CHK["M1 读入与检查<br/>checks.passed = false 即停<br/>行和 ≤ 4e-6"]
+  CHK --> ALLOC["M2 类型 → 元件实例<br/>config/instances.json"]
+  ALLOC --> STRAT["M3 分层<br/>STATE + ON 标志<br/>D 态排除；MIXED 不作代表点"]
+  STRAT --> EXT["① 极值<br/>全部组合并后每层 6 判据"]
+  STRAT --> CL["② 聚类<br/>仅 year 组、时长 ≥ 1% 的层<br/>k-medoids，k 从 1 增加到达标"]
+  EXT --> MERGE["合并去重<br/>同一（组, 小时）一张"]
   CL --> MERGE
-  MERGE --> MODE["③ 方式补充<br/>p_curves_modes 中未覆盖的运行方式<br/>按 mode_reps 每行补 1 张（≤ 4 张）"]
-  MODE --> VAL{"校核<br/>电量误差 ≤ 2%<br/>LDC NRMSE ≤ 5%"}
-  VAL -- "不达标：该层 k + 1" --> CL
-  VAL -- "达标" --> OUT["输出 sections.v1<br/>总数 > 100 报警"]
+  MERGE --> MODE["③ 方式补充<br/>按（组, 方式）判定覆盖<br/>未覆盖取 mode_reps 全部行"]
+  MODE --> OUT["M4 输出 sections.v1 + 校核<br/>总数 > 100 报警"]
 ```
 
-详细规则见 [docs/framework.md](docs/framework.md)。
+详细规则见 [docs/framework.md](docs/framework.md)，输出字段见 [docs/contracts/sections.v1.md](docs/contracts/sections.v1.md)，给第 3 步的说明见 [docs/handoff-to-step3.md](docs/handoff-to-step3.md)。
 
-## 输入与输出
+## 三类断面的用法（供第 3 步）
 
-| | 内容 | 说明 |
-|---|---|---|
-| 输入 | 第 1 步批算的 `p_curves.csv`、`batch_summary.json`（p_curves 块）、`p_curves_modes.csv`、✏️ `p_curves_mode_reps.csv` | 读法见 [docs/contracts/p-curves-input.md](docs/contracts/p-curves-input.md)；对第 1 步的需求见 [docs/step1-request.md](docs/step1-request.md)（✏️ 已在 fsm-mg v0.22 落地） |
-| 输入 | 元件实例表 `config/instances.json` | 示例见 [config/instances.example.json](config/instances.example.json) |
-| 输出 | `sections.v1`（manifest + instances + sections） | 字段见 [docs/contracts/sections.v1.md](docs/contracts/sections.v1.md)；给第 3 步的说明见 [docs/handoff-to-step3.md](docs/handoff-to-step3.md) |
+| 类别 | 内容 | 用途 | 权重 |
+|---|---|---|---|
+| 极值 `extreme` | 每个“状态 + 投运”层按 6 个判据取的最严小时：下网最大、上网最大、净负荷最大 / 最小、储能放电 / 充电最大 | 技术判定：热稳定、电压、开关组合下的越限 | 0，不参与期望值 |
+| 聚类 `cluster` | year 组每层 k-medoids 的代表小时（真实小时） | 方案经济比较：每个 year 组单独算，**年值 = Σ（断面结果 × weight_h）**；TMY 为期望口径，其他年级场景逐一校核，不跨场景加权 | 簇内小时数 |
+| 方式补充 `mode` | 第 1 步原始段（可能不足 1 h），保证每个（组, 方式）至少一张 | 小时平均后消失的短时运行方式（如储能单独带孤网的桥接段、复网后满充下网），供第 6 步定最小短路方式 | 0 |
 
-## 已确定的决策
+- **取用规则**：算年值时对**全部**断面求 Σ（结果 × weight_h），极值和方式补充的权重为 0，不影响结果；做技术判定时取 `criteria` 非空的断面，**不要按 `kind` 筛**（极值小时同时是 medoid 时记 `kind = cluster`，`criteria` 照常列出极值判据）。
+- window 组（压力窗口、最恶劣事件、下网峰值事件）只提供极值（和方式补充）；全年时长 < 1% 的层只有极值；D 态不出断面。
+- `probability` 原样写出（事件组为 null），不用于跨场景加权。
 
-| 项目 | 决定 |
-|---|---|
-| 方法 | 先抽典型断面，再做后续批量计算；全量时序潮流放在第 5 步兜底 |
-| 输入 | 只读第 1 步的 p_curves 产物；模板、场景、最恶劣事件由第 1 步选定，本步不重复 |
-| 步长 | 1 h（p_curves 为小时平均，电量守恒） |
-| 分摊 | 类型总量 → **元件实例**（最小可挂接单元），默认按额定容量比例，可逐个覆盖；实例挂哪条母线由第 3 步各拓扑方案定义 |
-| 分层 | 第 1 层状态 + 各电源投运标志；D 态不出断面；状态有切换的小时（MIXED）不作代表点 |
-| 断面类型 | 极值、聚类、方式补充三类；取消事件断面。✏️ 方式补充取 `p_curves_mode_reps.csv` 的代表段（放电 / 充电 / 下网 / 上网最大） |
-| 短时层 | 全年时长 < 1% 的层只取极值，不聚类（不再丢弃） |
-| 聚类 | k-medoids，代表点为真实小时，权重 = 簇内小时数；只对 year 组 |
-| 场景权重 | 不做跨场景概率加权；probability 原样写出（✏️ 事件组为 null） |
-| 弃电分摊 | 次序在第 1 步 batch 的 `p_curves.curtail_split` 按项目设定，本步只记录 |
-| 符号 | 正 = 向系统发出，负 = 从系统吸收（与 p_curves 一致） |
-| 数量 | 不设硬上限，由误差门槛决定；参考 30–80 个，超过 100 个报警 |
-| 无功、多台构网电源、仿真引擎 | 不在本步处理，第 2 步只交契约 |
-| 柴发在线台数、第 2 层状态码 | 🆕 第 1 步不提供（fsm-mg 问题 22b），由本步处理；是否进分层键待定（framework §3 第 9 条） |
+## 本步不包含（属于第 3 步）
+
+实例挂哪条母线、开关分合、Q / cosφ、平衡节点设置、等效机组容量（装机取则短路偏大，按 P 反推则偏小）、网损。
+
+## 已知局限
+
+- 小时平均会摊薄小时内的峰值（例：TMY 储能放电最大小时值 1.6827 MW，段值 2.0 MW）；需要段级峰值时看方式补充断面，或由第 5 步时序潮流兜底。
+- 断面不含时序耦合（SOC 演变、爬坡），由第 5 步兜底。
+- 极值判据可能漏掉起约束作用的时刻。验收标准：**第 5 步没有发现第 2 步漏掉的越限**；发现漏项时回本步补判据，而不是加大聚类数。
+- 极值并列只取一张（例：TMY 上网被 1.0 MW 限值卡住的 7 个小时只取最早的 h3181），同值不同风光组合的其他小时不出断面。
+- 容量比例分摊等于同类实例同时率为 1，馈线级结果偏保守。
+- 分层键只有第 1 层状态和投运标志，没有柴发在线台数和第 2 层状态码（如 `G_N1`）：同一孤网层的最小 / 最大短路方式不分（framework §3 第 9 条，待定）。
+- year 组中时长 < 1% 的层只取极值、权重为 0，年值不含这些小时（manifest `weight_check.hours_short_strata` 给出小时数，非 0 时告警）。
+- 门槛（1%、2%、5%、100、k_max 40）为**假设值**（行业惯例取值，不是标准条文），见 `config/params.json`。
+- 示例数据为合成数据，不能用于工程结论。
+
+## 手算验算（TMY 组 G 层 6 个极值）
+
+数据：fsm-mg v0.22（main `32b258c`）`examples/m5_batch/batch_p_curves.json` 的批算产物（`tests/data/m5_batch/`）。
+
+1. 打开 `p_curves.csv`，只看 `TMY__*` 列。TMY 全年 8760 h 均为 `STATE = G`、`MIXED = 0`、`ON = (1,1,1,0)`，即全部属于 G 层 `G|1|1|1|0`，候选 8760 h。
+2. 净负荷 = −(P_LOAD_IMP + P_LOAD_NON) − P_PV − P_WT（MW）。
+3. 逐判据求最大（或最小），并列（差 ≤ 1e-9 MW）取最早的小时：
+
+| 判据 | 小时 | 该小时数据（MW） | 取值 |
+|---|---|---|---|
+| 下网最大 `max_import` | 4171 | PV 0，WT 0，BESS 0，GRID 2.6125，LOAD_IMP −2.1125，LOAD_NON −0.5 | P_GRID = 2.6125 |
+| 上网最大 `max_export` | 3181 | PV 1.749669，WT 1.335931，BESS 0，GRID −1.0，LOAD_IMP −1.5856，LOAD_NON −0.5 | P_GRID = −1.0（上网限值；7 h 并列，取最早） |
+| 净负荷最大 `max_net_load` | 4171 | 同上 | −(−2.1125 − 0.5) − 0 − 0 = 2.6125 |
+| 净负荷最小 `min_net_load` | 4068 | PV 1.886，WT 1.6476，BESS −1.3237，GRID 0，LOAD_IMP −1.7099，LOAD_NON −0.5 | −(−1.7099 − 0.5) − 1.886 − 1.6476 = −1.3237 |
+| 放电最大 `max_bess_discharge` | 3690 | PV 0，WT 0.5119，BESS 1.6827，GRID 0.2543，LOAD_IMP −1.9489，LOAD_NON −0.5 | P_BESS = 1.6827 |
+| 充电最大 `max_bess_charge` | 4068 | 同 `min_net_load` | P_BESS = −1.3237 |
+
+4. 6 个判据落在 4 个小时（4171、3181、4068、3690），合并后出 4 张断面，`criteria` 分别为 `[max_import, max_net_load]`、`[max_export]`、`[min_net_load, max_bess_charge]`、`[max_bess_discharge]`。每行 7 个 P 之和：h4171 为 0 + 0 + 0 + 0 + 2.6125 − 2.1125 − 0.5 = 0。
+5. `tests/test_handcalc.py` 把上表写成断言，与程序（只给 TMY 组时）逐项比对，全部一致。全部组合并后，G 层的下网最大改由 `MAX_IMPORT_EVENT` h3956（4.0 MW，并网点限值）给出，净负荷最小和充电最大改由 `P10_re` h3466（−1.636 MW）给出，这是“跨组合并后再取极值”的预期结果。
+
+## 待确认
+
+- **电量误差口径 `energy_err_basis`**：按 framework §2.7 原规则（`per_type`，各类 P 分别除以该类自身 Σ|P|），储能这种稀疏变量（示例 TMY 只有 13% 的小时在充放电，年吞吐 427 MWh）要 k ≈ 35 才达到 2%，三个 year 组合计约 100 张聚类断面。按层内负荷电量归一（`load`）只要 k ≈ 10。目前默认仍为 `per_type`，等确认。
 
 ## 目录
 
 ```
-README.md                          本文件：结论、流程、决策
+README.md                          本文件：结论、用法、三类断面用法、局限、手算验算
 CLAUDE.md                          给后续编码会话的约定
+config/params.json                 门槛（假设值）与容差
+config/instances.json              与 fsm-mg 示例对应的元件实例表
+config/instances.example.json      实例表格式示例
+tos/                               代码：inputs（M1）、alloc（M2）、extremes / cluster / sections（M3）、output / check / cli（M4）
+tos/schemas/sections.v1.schema.json  输出 JSON Schema 2020-12（运行时复制到 out/contracts/）
+tests/                             单元测试、手算验算；tests/data/m5_batch/ 为 fsm-mg 示例批算产物
+out/                               示例输出（fsm-mg 示例数据，per_type 口径）
 docs/framework.md                  详细规则、难点与失效模式、决策记录
 docs/contracts/p-curves-input.md   第 2 步如何读第 1 步的 p_curves 产物
-docs/contracts/sections.v1.md      第 2 步输出契约
-docs/step1-request.md              对第 1 步的补充需求（已在 fsm-mg v0.22 落地，留作记录）
+docs/contracts/sections.v1.md      输出契约
 docs/handoff-to-step3.md           交给第 3 步的成果说明
-config/instances.example.json      元件实例分摊配置示例
+docs/step1-request.md              对第 1 步的补充需求（已在 fsm-mg v0.22 落地，留作记录）
 ```
 
-## 状态
+## 版本
 
-v0.5-M3：M1 读入与检查、M2 分摊、M3 分层与断面已实现。v0.4：思路框架与契约草案。✏️ 第 1 步的 p_curves 扩展已在 fsm-mg v0.22 落地（main），可在编码会话中实现本步。
+| 版本 | 内容 |
+|---|---|
+| v0.1–v0.4 | 思路框架与契约草案（见 docs/framework.md §5） |
+| v0.5 | M1–M4 实现：读入与检查、分摊、分层与三类断面、输出与校核；示例全流程通过 schema 与语义校核 |

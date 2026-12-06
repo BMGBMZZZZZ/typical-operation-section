@@ -94,9 +94,9 @@
             "P_type_range_MW": {
               "type": "object",
               "required": ["PV", "WT", "BESS", "DG", "GRID", "LOAD_IMP", "LOAD_NON"],
-              "additionalProperties": false,
-              "patternProperties": {"": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}],
-                                         "minItems": 2, "maxItems": 2}}
+              "propertyNames": {"$ref": "#/$defs/typeId"},
+              "additionalProperties": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}],
+                                       "minItems": 2, "maxItems": 2}
             }
           }
         }

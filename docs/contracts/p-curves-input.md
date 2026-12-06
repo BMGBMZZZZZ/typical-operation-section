@@ -84,7 +84,7 @@ python -m fsm_mg batch <含 p_curves 块的 batch.json> --out <dir>
 ## 约定
 
 - 符号（采用 p_curves 口径）：**正 = 向系统发出，负 = 从系统吸收**。P_BESS 放电为正，P_GRID 下网为正、上网为负，负荷为负。单位 MW、h。
-- `p_curves.csv` 每行 1 h，权重即小时数；7 列之和 ≈ 0（fsm-mg 自检 `max_abs_row_sum_mw` < 1e-6）。
+- `p_curves.csv` 每行 1 h，权重即小时数；7 列之和 ≈ 0（fsm-mg 自检 `max_abs_row_sum_mw` < 1e-6 是写出前的值；CSV 每格 6 位小数，读回后 ≤ 4×10⁻⁶，第 2 步按 4×10⁻⁶ 校核）。
 - 弃电在第 1 步按 batch 的 `p_curves.curtail_split` 分摊到 PV / WT（fsm-mg 问题 14 移交的“次序”在这里按项目设定），第 2 步只记录，不重分摊。
 - ✏️ `probability`：TMY 为 1.0，其余场景组为用户填写值或 null，**事件组为 null**；不跨场景加权（fsm-mg 问题 10），null 不当作 1.0。
 - ✏️ **window 组只用 `windows_h` 内的小时**。window 组（压力窗口场景、`WORST_EVENT`、`MAX_IMPORT_EVENT`）的 8760 h 列在窗口外与其基准组逐小时相同；聚类、计小时数时若读整年，窗口外的小时会被重复计入。
