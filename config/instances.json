@@ -1,0 +1,17 @@
+{
+  "schema": "instances.v1",
+  "note": "与 fsm-mg 示例 batch_p_curves.json 的 registry 对应的实例表（合成数据，不能用于工程结论）。柴发在 p_curves 中是“等效一台”，这里也只设一个等效实例；按台拆分需要在线台数，第 1 步不提供。",
+  "instances": [
+    {"instance_id": "PV-01", "type_id": "PV", "rated_MW": 1.5},
+    {"instance_id": "PV-02", "type_id": "PV", "rated_MW": 1.5},
+    {"instance_id": "WT-01", "type_id": "WT", "rated_MW": 2.0},
+    {"instance_id": "ESS-PCS-01", "type_id": "BESS", "rated_MW": 1.0},
+    {"instance_id": "ESS-PCS-02", "type_id": "BESS", "rated_MW": 1.0},
+    {"instance_id": "DG-EQ", "type_id": "DG", "rated_MW": 2.4},
+    {"instance_id": "LD-IMP-01", "type_id": "LOAD_IMP", "rated_MW": 1.1},
+    {"instance_id": "LD-IMP-02", "type_id": "LOAD_IMP", "rated_MW": 1.1},
+    {"instance_id": "LD-NON-01", "type_id": "LOAD_NON", "rated_MW": 0.25, "share": 0.6},
+    {"instance_id": "LD-NON-02", "type_id": "LOAD_NON", "rated_MW": 0.25, "share": 0.4},
+    {"instance_id": "PCC", "type_id": "GRID"}
+  ]
+}
