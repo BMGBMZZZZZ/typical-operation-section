@@ -1,8 +1,8 @@
 # typical-operation-section
 
-> 版本 v0.7（草案，代码待改）。✏️ 本次：第 2 步定位收敛为**功率分配表**——工程师在 `config/allocation.json` 填各类馈线数与规则（默认均分），本步输出 N-0 下逐条馈线的有功；网络元件 N-1 / N-2 归第 3 步，负荷不做 n-1 / n-2；柴发按容量给最小 / 最大运行方式；孤网储能馈线默认全部构网；第 2 层状态码不进本步；更正“按比例分摊偏保守”。规格见 [docs/contracts/allocation-input.md](docs/contracts/allocation-input.md)。v0.6.1：已知局限补充方案比选的适用前提（各方案共用同一实例表）。v0.6：电量误差口径确认取 `load`（按层内负荷电量归一），设为默认，示例断面由 110 张降到 44 张；manifest 逐层校核新增 `energy_err_own`（各类按自身电量的误差，只记录不判定）；已知局限补充“稀疏变量电量误差”。v0.5：实现 M1–M4；行和容差 4×10⁻⁶ MW；方式覆盖按（组, 方式）判定；极值兼 medoid 记 `kind = cluster`；k-medoids 用平方欧氏距离 + 储能方向隔离特征。
+> 版本 v0.7（`tos` v0.7.0）。✏️ 本次：第 2 步定位收敛为**功率分配表**并实现——工程师在 `config/allocation.json`（allocation.v1）填各类馈线数与规则（默认均分），本步输出 N-0 下逐条馈线的有功（`P_MW` 键为馈线编号，`instances.json` 改为馈线表）；断面新增构网馈线 `grid_forming`（孤网储能馈线默认全部构网）与柴发最小 / 最大运行方式容量 `DG_capacity_MW`、负载率 `DG_loading`、低负载标注 `DG_low_loading`；manifest 新增 `dg`、`allocation_sha256`；命令行 `--instances` 改为 `--allocation`。网络元件 N-1 / N-2 归第 3 步，负荷不做 n-1 / n-2，储能 PCS 馈线 N-1 预留；第 2 层状态码不进本步；更正“按比例分摊偏保守”。断面选取不变：示例 44 张与 v0.6 逐项相同。规格见 [docs/contracts/allocation-input.md](docs/contracts/allocation-input.md)。v0.6.1：已知局限补充方案比选的适用前提（各方案共用同一分配表）。v0.6：电量误差口径确认取 `load`（按层内负荷电量归一），设为默认，示例断面由 110 张降到 44 张；manifest 逐层校核新增 `energy_err_own`。v0.5：实现 M1–M4；行和容差 4×10⁻⁶ MW；方式覆盖按（组, 方式）判定；极值兼 medoid 记 `kind = cluster`；k-medoids 用平方欧氏距离 + 储能方向隔离特征。
 
-**结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算的场景合并有功表 `p_curves`（模板、场景、最恶劣事件已由第 1 步选好），压缩成一组**带权重、物理自洽**的典型运行断面 `sections.v1`，交给第 3 步做批量潮流和短路扫描。每个断面只描述三件事：各元件实例注入多少有功、哪些电源在线、谁维持电压和频率。母线、开关、无功、等效机组容量全部归第 3 步起负责。
+**结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算的场景合并有功表 `p_curves`（模板、场景、最恶劣事件已由第 1 步选好），压缩成一组**带权重、物理自洽**的典型运行断面 `sections.v1`，交给第 3 步做批量潮流和短路扫描。每个断面是一行**功率分配表**：N-0 下各条馈线注入多少有功、哪些电源在线、哪些馈线构网（维持电压和频率），以及柴发最小 / 最大运行方式容量。母线、开关、无功全部归第 3 步起负责。
 
 用 fsm-mg v0.22 示例数据（合成数据，**不能用于工程结论**）跑出的结果：
 
@@ -10,6 +10,8 @@
 |---|---|---|---|---|---|
 | ✏️ `load`（默认，v0.6 确认：按层内负荷电量归一） | 10 | 30（k = 11 / 8 / 11） | 4 | **44** | 约 1 min |
 | `per_type`（v0.5 及以前：各类按自身电量归一，可在参数中切回） | 10 | 96（k = 35 / 25 / 36） | 4 | 110（超过 100，报警） | 约 4 min |
+
+✏️ 示例功率分配表（`config/allocation.json`）：PV 2、WT 1、BESS 2、DG 1、GRID 1、LOAD_IMP 2、LOAD_NON 2（0.6 / 0.4），共 11 条馈线。柴发：P_DG,max = 1.6 MW，单台 0.8 MW × 3 台 → **C_min = 1.6 MW、C_max = 2.4 MW**；ON_DG = 1 的断面 3 张（S005、S006、S010），S005（P_DG = 0.0224 MW）标注低负载。孤网断面 `grid_forming = [BESS-F1, BESS-F2]`。
 
 ## 在 8 步工作流中的位置
 
@@ -36,16 +38,18 @@ python -m fsm_mg batch examples/m5_batch/batch_p_curves.json --out <batch_dir>
 在本仓库运行（`run` 结束时自动执行 `check`）：
 
 ```bash
-python -m tos run --batch-dir <batch_dir> --instances config/instances.json --out out/ --params config/params.json
+python -m tos run --batch-dir <batch_dir> --allocation config/allocation.json --out out/ --params config/params.json
 ```
 
 ```bash
 python -m tos check out/
 ```
 
-退出码：0 = 通过；1 = 输出校核不通过；2 = 输入不可用（第 1 步自检不通过、缺字段、行和超差、实例表错误）。
+退出码：0 = 通过；1 = 输出校核不通过；2 = 输入不可用（第 1 步自检不通过、缺字段、行和超差、分配表错误）。
 
-测试（约 1 min，含示例数据全流程）：
+不重跑 fsm-mg 时，可用仓库自带的示例批算产物：把 `tests/data/m5_batch/` 复制到临时目录，将 `p_curves.csv.gz` 解压为 `p_curves.csv`，作为 `<batch_dir>`。
+
+测试（约 2 min，含示例数据全流程与 v0.6 回归比对）：
 
 ```bash
 python -m pytest -q
@@ -56,14 +60,15 @@ python -m pytest -q
 ```mermaid
 flowchart LR
   IN["输入<br/>p_curves.csv<br/>batch_summary.json<br/>p_curves_modes.csv<br/>p_curves_mode_reps.csv"] --> CHK["M1 读入与检查<br/>checks.passed = false 即停<br/>行和 ≤ 4e-6"]
-  CHK --> ALLOC["M2 类型 → 元件实例<br/>config/instances.json"]
+  CHK --> ALLOC["M2 功率分配表<br/>类型 → 馈线（N-0）<br/>config/allocation.json"]
   ALLOC --> STRAT["M3 分层<br/>STATE + ON 标志<br/>D 态排除；MIXED 不作代表点"]
   STRAT --> EXT["① 极值<br/>全部组合并后每层 6 判据"]
   STRAT --> CL["② 聚类<br/>仅 year 组、时长 ≥ 1% 的层<br/>k-medoids，k 从 1 增加到达标"]
   EXT --> MERGE["合并去重<br/>同一（组, 小时）一张"]
   CL --> MERGE
   MERGE --> MODE["③ 方式补充<br/>按（组, 方式）判定覆盖<br/>未覆盖取 mode_reps 全部行"]
-  MODE --> OUT["M4 输出 sections.v1 + 校核<br/>总数 > 100 报警"]
+  MODE --> DG["构网馈线 grid_forming<br/>柴发 C_min / C_max"]
+  DG --> OUT["M4 输出 sections.v1 + 校核<br/>总数 > 100 报警"]
 ```
 
 详细规则见 [docs/framework.md](docs/framework.md)，输出字段见 [docs/contracts/sections.v1.md](docs/contracts/sections.v1.md)，给第 3 步的说明见 [docs/handoff-to-step3.md](docs/handoff-to-step3.md)。
@@ -82,7 +87,7 @@ flowchart LR
 
 ## 本步不包含（属于第 3 步）
 
-实例挂哪条母线、开关分合、Q / cosφ、平衡节点设置、等效机组容量（装机取则短路偏大，按 P 反推则偏小）、网损。
+馈线挂哪条母线、开关分合、Q / cosφ、多台构网电源的下垂 / 虚拟同步参数、网损、网络元件 N-1 / N-2（用同一张分配表切换拓扑）、柴发等效机阻抗（以 `DG_capacity_MW` 为基准）。
 
 ## 已知局限
 
@@ -90,11 +95,11 @@ flowchart LR
 - 断面不含时序耦合（SOC 演变、爬坡），由第 5 步兜底。
 - 极值判据可能漏掉起约束作用的时刻。验收标准：**第 5 步没有发现第 2 步漏掉的越限**；发现漏项时回本步补判据，而不是加大聚类数。
 - 极值并列只取一张（例：TMY 上网被 1.0 MW 限值卡住的 7 个小时只取最早的 h3181），同值不同风光组合的其他小时不出断面。
-- ✏️ 均分 / 按容量比例分摊对主变、母线等公共元件正确；对**单条馈线可能偏低**（各馈线峰值不同时），单条馈线热稳定宜按额定另做包络校核（v0.6 以前写的“偏保守”只对公共元件成立）。
-- 柴发不按台数分层，按容量给最小 / 最大运行方式（v0.7，待实现），理想情况不考虑柴发故障；第 2 层状态码（如 `G_N1`）是能量层事件假设，不代表网架状态，不进本步。
-- ✏️ **稀疏变量的电量误差**：电量误差按全年负荷电量归一（`load`）判定 ≤ 2%。按各类自身电量算，示例中储能误差 6.7%–14.6%、光伏约 5%，下网 ≤ 1.2%、负荷 ≤ 1.1%（manifest `validation[].energy_err_own`）。用聚类断面算储能吞吐、储能损耗或光伏发电量相关的年值时误差偏大，应改用第 1 步的全年结果或第 5 步时序计算。该误差只在加权求和的年度量中出现，不影响单个断面的潮流 / 短路结果和技术判定。方案比选的前提：各方案风光储容量相同、由同等数量的馈线分担（共用同一 `instances.json`），误差对各方案同向、比较差值时大部分抵消；实例表不同的方案须在第 5 步核对排序。
+- 均分 / 按容量比例分摊对主变、母线等公共元件正确；对**单条馈线可能偏低**（各馈线峰值不同时），单条馈线热稳定宜按额定另做包络校核（v0.6 以前写的“偏保守”只对公共元件成立）。
+- ✏️ 柴发不按台数分层，按容量给最小 / 最大运行方式（v0.7），理想情况不考虑柴发故障（“1 台故障”事件中最大方式偏大）；最小方式为项目级值，出力小的断面偏大（已确认接受）；第 2 层状态码（如 `G_N1`）是能量层事件假设，不代表网架状态，不进本步。
+- **稀疏变量的电量误差**：电量误差按全年负荷电量归一（`load`）判定 ≤ 2%。按各类自身电量算，示例中储能误差 6.7%–14.6%、光伏约 5%，下网 ≤ 1.2%、负荷 ≤ 1.1%（manifest `validation[].energy_err_own`）。用聚类断面算储能吞吐、储能损耗或光伏发电量相关的年值时误差偏大，应改用第 1 步的全年结果或第 5 步时序计算。该误差只在加权求和的年度量中出现，不影响单个断面的潮流 / 短路结果和技术判定。方案比选的前提：各方案风光储容量相同、由同等数量的馈线分担（共用同一 `allocation.json`），误差对各方案同向、比较差值时大部分抵消；分配表不同的方案须在第 5 步核对排序。
 - year 组中时长 < 1% 的层只取极值、权重为 0，年值不含这些小时（manifest `weight_check.hours_short_strata` 给出小时数，非 0 时告警）。
-- 门槛（1%、2%、5%、100、k_max 40）为**假设值**（行业惯例取值，不是标准条文），见 `config/params.json`。
+- 门槛（1%、2%、5%、100、k_max 40）为**假设值**（行业惯例取值，不是标准条文），见 `config/params.json`；柴发低负载门槛 `low_loading` 0.3 为假设值（以厂家数据为准），见 `config/allocation.json`。
 - 示例数据为合成数据，不能用于工程结论。
 
 ## 手算验算（TMY 组 G 层 6 个极值）
@@ -117,20 +122,25 @@ flowchart LR
 4. 6 个判据落在 4 个小时（4171、3181、4068、3690），合并后出 4 张断面，`criteria` 分别为 `[max_import, max_net_load]`、`[max_export]`、`[min_net_load, max_bess_charge]`、`[max_bess_discharge]`。每行 7 个 P 之和：h4171 为 0 + 0 + 0 + 0 + 2.6125 − 2.1125 − 0.5 = 0。
 5. `tests/test_handcalc.py` 把上表写成断言，与程序（只给 TMY 组时）逐项比对，全部一致。全部组合并后，G 层的下网最大改由 `MAX_IMPORT_EVENT` h3956（4.0 MW，并网点限值）给出，净负荷最小和充电最大改由 `P10_re` h3466（−1.636 MW）给出，这是“跨组合并后再取极值”的预期结果。
 
+### 柴发容量手算（`tests/test_dg.py`）
+
+registry.DG：单台 0.8 MW × 3 台 = 2.4 MW。P_DG 只在 WORST_EVENT、MAX_IMPORT_EVENT 的孤网小时（`I|1|1|1|1`）非零，全部组参与本步的小时与方式代表段中最大 P_DG,max = 1.6 MW。ρ_max = 1.0：C_min = min(⌈1.6 ÷ 1.0 ÷ 0.8⌉ × 0.8, 2.4) = 2 × 0.8 = 1.6 MW；C_max = 2.4 MW。S006（P_DG = 1.6）负载率 1.0 / 0.667；S005（P_DG = 0.0224）最大方式负载率 0.0093 < 0.3，标注低负载。
+
 ## 目录
 
 ```
 README.md                          本文件：结论、用法、三类断面用法、局限、手算验算
 CLAUDE.md                          给后续编码会话的约定
 config/params.json                 门槛（假设值）与容差
-config/instances.json              与 fsm-mg 示例对应的元件实例表
-config/instances.example.json      实例表格式示例
-tos/                               代码：inputs（M1）、alloc（M2）、extremes / cluster / sections（M3）、output / check / cli（M4）
+config/allocation.json             与 fsm-mg 示例对应的功率分配表（allocation.v1）
+config/allocation.example.json     分配表格式示例（与 allocation-input.md 一致）
+tos/                               代码：inputs（M1）、alloc（M2 分配表）、extremes / cluster / sections（M3）、dg（柴发容量）、output / check / cli（M4）
 tos/schemas/sections.v1.schema.json  输出 JSON Schema 2020-12（运行时复制到 out/contracts/）
-tests/                             单元测试、手算验算；tests/data/m5_batch/ 为 fsm-mg 示例批算产物
-out/                               示例输出（fsm-mg 示例数据，load 口径，44 张）
+tests/                             单元测试、手算验算；tests/data/m5_batch/ 为 fsm-mg 示例批算产物；tests/data/v06_section_keys.json 为 v0.6 断面选取键（回归比对）
+out/                               示例输出（fsm-mg 示例数据，load 口径，44 张，11 条馈线）
 docs/framework.md                  详细规则、难点与失效模式、决策记录
 docs/contracts/p-curves-input.md   第 2 步如何读第 1 步的 p_curves 产物
+docs/contracts/allocation-input.md 功率分配表 allocation.v1（输入）与柴发容量规则
 docs/contracts/sections.v1.md      输出契约
 docs/handoff-to-step3.md           交给第 3 步的成果说明
 docs/step1-request.md              对第 1 步的补充需求（已在 fsm-mg v0.22 落地，留作记录）
@@ -144,4 +154,4 @@ docs/step1-request.md              对第 1 步的补充需求（已在 fsm-mg v
 | v0.5 | M1–M4 实现：读入与检查、分摊、分层与三类断面、输出与校核；示例全流程通过 schema 与语义校核 |
 | v0.6 | 电量误差口径确认取 `load`（默认）；manifest 增加 `energy_err_own` |
 | v0.6.1 | 文档：方案比选的适用前提（共用同一实例表） |
-| v0.7（草案） | 文档：功率分配表 allocation.v1、N-1 分工、柴发最小 / 最大容量、孤网构网馈线；代码待改 |
+| v0.7 | 功率分配表 allocation.v1（`--allocation`，馈线表，只出 N-0）；构网馈线 `grid_forming`；柴发最小 / 最大运行方式（`DG_capacity_MW`、`DG_loading`、`DG_low_loading`、manifest `dg`）；check 增加馈线 / 构网 / 柴发校核；断面选取与 v0.6 逐项相同 |
