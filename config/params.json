@@ -1,0 +1,21 @@
+{
+  "_note": "第 2 步参数。标“假设值”的是行业惯例取值，不是标准条文，可按项目调整；其余为数值容差。",
+  "short_stratum_share": 0.01,
+  "_short_stratum_share": "假设值：某层在所属 year 组中的时长占比 < 此值时只取极值、不聚类",
+  "energy_err_max": 0.02,
+  "_energy_err_max": "假设值：聚类电量误差门槛（各类 P 分别计算，取最大）",
+  "ldc_nrmse_max": 0.05,
+  "_ldc_nrmse_max": "假设值：净负荷持续曲线 NRMSE 门槛（按原始曲线极差归一化）",
+  "warn_total": 100,
+  "_warn_total": "假设值：断面总数超过此值报警（不中止）",
+  "k_max": 40,
+  "_k_max": "假设值：每层聚类数上限；到上限仍不达标写告警，不中止",
+  "energy_err_basis": "load",
+  "_energy_err_basis": "电量误差的分母（v0.6 确认取 load）：load = 层内负荷电量 Σ|P_LOAD_IMP + P_LOAD_NON|，各类 P 统一按系统规模归一；per_type = 该类自身 Σ|P|（v0.5 及以前的规则，储能等稀疏变量会使 k 大增）",
+  "row_sum_tol_mw": 4e-6,
+  "_row_sum_tol_mw": "容差：每小时 / 每断面 7 个 P 之和 |·| 上限（MW）。fsm-mg §9.5：CSV 每格 6 位小数，读回后 ≤ 4e-6",
+  "active_eps_mw": 1e-9,
+  "_active_eps_mw": "容差：极值判据“生效”门槛（MW），同 fsm-mg §9.5.1",
+  "tie_eps_mw": 1e-9,
+  "_tie_eps_mw": "容差：极值并列判定（MW），并列取较早的组和小时"
+}

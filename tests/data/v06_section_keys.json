@@ -1,0 +1,313 @@
+{
+"_note": "v0.6 示例输出 out/sections.json（提交 eeddeec）的断面选取键，用于 v0.7 回归比对",
+"sections": [
+{
+"section_id": "S001",
+"kind": "extreme",
+"group": "TMY",
+"hour": 3181,
+"t_start_h": 3181.0
+},
+{
+"section_id": "S002",
+"kind": "extreme",
+"group": "TMY",
+"hour": 4171,
+"t_start_h": 4171.0
+},
+{
+"section_id": "S003",
+"kind": "extreme",
+"group": "P10_re",
+"hour": 3466,
+"t_start_h": 3466.0
+},
+{
+"section_id": "S004",
+"kind": "extreme",
+"group": "P10_re",
+"hour": 3618,
+"t_start_h": 3618.0
+},
+{
+"section_id": "S005",
+"kind": "extreme",
+"group": "WORST_EVENT",
+"hour": 4217,
+"t_start_h": 4217.0
+},
+{
+"section_id": "S006",
+"kind": "extreme",
+"group": "WORST_EVENT",
+"hour": 4218,
+"t_start_h": 4218.0
+},
+{
+"section_id": "S007",
+"kind": "extreme",
+"group": "MAX_IMPORT_EVENT",
+"hour": 3956,
+"t_start_h": 3956.0
+},
+{
+"section_id": "S008",
+"kind": "extreme",
+"group": "MAX_IMPORT_EVENT",
+"hour": 3948,
+"t_start_h": 3948.0
+},
+{
+"section_id": "S009",
+"kind": "extreme",
+"group": "MAX_IMPORT_EVENT",
+"hour": 3950,
+"t_start_h": 3950.0
+},
+{
+"section_id": "S010",
+"kind": "extreme",
+"group": "MAX_IMPORT_EVENT",
+"hour": 3952,
+"t_start_h": 3952.0
+},
+{
+"section_id": "S011",
+"kind": "cluster",
+"group": "TMY",
+"hour": 38,
+"t_start_h": 38.0
+},
+{
+"section_id": "S012",
+"kind": "cluster",
+"group": "TMY",
+"hour": 3087,
+"t_start_h": 3087.0
+},
+{
+"section_id": "S013",
+"kind": "cluster",
+"group": "TMY",
+"hour": 3126,
+"t_start_h": 3126.0
+},
+{
+"section_id": "S014",
+"kind": "cluster",
+"group": "TMY",
+"hour": 3207,
+"t_start_h": 3207.0
+},
+{
+"section_id": "S015",
+"kind": "cluster",
+"group": "TMY",
+"hour": 5234,
+"t_start_h": 5234.0
+},
+{
+"section_id": "S016",
+"kind": "cluster",
+"group": "TMY",
+"hour": 5396,
+"t_start_h": 5396.0
+},
+{
+"section_id": "S017",
+"kind": "cluster",
+"group": "TMY",
+"hour": 6421,
+"t_start_h": 6421.0
+},
+{
+"section_id": "S018",
+"kind": "cluster",
+"group": "TMY",
+"hour": 7141,
+"t_start_h": 7141.0
+},
+{
+"section_id": "S019",
+"kind": "cluster",
+"group": "TMY",
+"hour": 7168,
+"t_start_h": 7168.0
+},
+{
+"section_id": "S020",
+"kind": "cluster",
+"group": "TMY",
+"hour": 7288,
+"t_start_h": 7288.0
+},
+{
+"section_id": "S021",
+"kind": "cluster",
+"group": "TMY",
+"hour": 8321,
+"t_start_h": 8321.0
+},
+{
+"section_id": "S022",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 89,
+"t_start_h": 89.0
+},
+{
+"section_id": "S023",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 1383,
+"t_start_h": 1383.0
+},
+{
+"section_id": "S024",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 1436,
+"t_start_h": 1436.0
+},
+{
+"section_id": "S025",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 2958,
+"t_start_h": 2958.0
+},
+{
+"section_id": "S026",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 3084,
+"t_start_h": 3084.0
+},
+{
+"section_id": "S027",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 5245,
+"t_start_h": 5245.0
+},
+{
+"section_id": "S028",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 5261,
+"t_start_h": 5261.0
+},
+{
+"section_id": "S029",
+"kind": "cluster",
+"group": "P90_re",
+"hour": 6712,
+"t_start_h": 6712.0
+},
+{
+"section_id": "S030",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 143,
+"t_start_h": 143.0
+},
+{
+"section_id": "S031",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 1020,
+"t_start_h": 1020.0
+},
+{
+"section_id": "S032",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 1151,
+"t_start_h": 1151.0
+},
+{
+"section_id": "S033",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 1190,
+"t_start_h": 1190.0
+},
+{
+"section_id": "S034",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 1983,
+"t_start_h": 1983.0
+},
+{
+"section_id": "S035",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 2977,
+"t_start_h": 2977.0
+},
+{
+"section_id": "S036",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 5706,
+"t_start_h": 5706.0
+},
+{
+"section_id": "S037",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 6137,
+"t_start_h": 6137.0
+},
+{
+"section_id": "S038",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 6156,
+"t_start_h": 6156.0
+},
+{
+"section_id": "S039",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 6735,
+"t_start_h": 6735.0
+},
+{
+"section_id": "S040",
+"kind": "cluster",
+"group": "P10_re",
+"hour": 8177,
+"t_start_h": 8177.0
+},
+{
+"section_id": "S041",
+"kind": "mode",
+"group": "TMY+low_re3d",
+"hour": null,
+"t_start_h": 235.0
+},
+{
+"section_id": "S042",
+"kind": "mode",
+"group": "TMY+low_re3d",
+"hour": null,
+"t_start_h": 277.0
+},
+{
+"section_id": "S043",
+"kind": "mode",
+"group": "TMY+low_re3d",
+"hour": null,
+"t_start_h": 279.318241
+},
+{
+"section_id": "S044",
+"kind": "mode",
+"group": "WORST_EVENT",
+"hour": null,
+"t_start_h": 4225.083333
+}
+]
+}

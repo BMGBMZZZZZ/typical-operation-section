@@ -1,0 +1,71 @@
+{
+ "schema": "sections.v1",
+ "instances": [
+  {
+   "instance_id": "PV-F1",
+   "type_id": "PV",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "PV-F2",
+   "type_id": "PV",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "WT-F1",
+   "type_id": "WT",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS-F1",
+   "type_id": "BESS",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS-F2",
+   "type_id": "BESS",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "DG-F1",
+   "type_id": "DG",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "GRID-F1",
+   "type_id": "GRID",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_IMP-F1",
+   "type_id": "LOAD_IMP",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_IMP-F2",
+   "type_id": "LOAD_IMP",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_NON-F1",
+   "type_id": "LOAD_NON",
+   "share": 0.6,
+   "rule": "weights"
+  },
+  {
+   "instance_id": "LOAD_NON-F2",
+   "type_id": "LOAD_NON",
+   "share": 0.4,
+   "rule": "weights"
+  }
+ ]
+}
