@@ -1,6 +1,6 @@
 # typical-operation-section
 
-> 版本 v0.5-M2（编码中）。✏️ 本次：M2 分摊（`tos/alloc.py`，示例实例表 `config/instances.json`）；M1 读入与检查（`tos/inputs.py`）；参数配置 `config/params.json`（门槛为假设值）；行和容差定为 4e-6（fsm-mg §9.5 读回误差上限，1e-6 在示例数据上会误报）；方式覆盖按（组, 方式）判定。
+> 版本 v0.5-M3（编码中）。✏️ 本次：M3 分层与断面（`tos/extremes.py`、`tos/cluster.py`、`tos/sections.py`；k-medoids 用平方欧氏距离 + 储能方向隔离特征；电量误差口径参数 `energy_err_basis`）；M2 分摊（`tos/alloc.py`，示例实例表 `config/instances.json`）；M1 读入与检查（`tos/inputs.py`）；参数配置 `config/params.json`（门槛为假设值）；行和容差定为 4e-6（fsm-mg §9.5 读回误差上限，1e-6 在示例数据上会误报）；方式覆盖按（组, 方式）判定。
 
 **结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算产出的场景合并有功表 `p_curves`（模板、场景、最恶劣事件都已由第 1 步选好），把 8760 h 的结果压缩成一组**带权重、物理自洽**的典型运行断面，交给第 3 步做批量潮流和短路扫描。每个断面只描述三件事：各元件实例注入多少有功、哪些电源在线、谁维持电压和频率。母线、开关、无功、等效机组容量全部归第 3 步起负责。
 
@@ -75,4 +75,4 @@ config/instances.example.json      元件实例分摊配置示例
 
 ## 状态
 
-v0.5-M2：M1 读入与检查、M2 分摊已实现。v0.4：思路框架与契约草案。✏️ 第 1 步的 p_curves 扩展已在 fsm-mg v0.22 落地（main），可在编码会话中实现本步。
+v0.5-M3：M1 读入与检查、M2 分摊、M3 分层与断面已实现。v0.4：思路框架与契约草案。✏️ 第 1 步的 p_curves 扩展已在 fsm-mg v0.22 落地（main），可在编码会话中实现本步。

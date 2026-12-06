@@ -68,9 +68,11 @@ def _fmt(v) -> str:
 
 
 def make_batch(tmp: Path, groups: list[dict], *, checks_passed: bool = True,
-               reps: list[dict] | None = None) -> Path:
+               reps: list[dict] | None = None, extra_modes: list[dict] | None = None,
+               extra_reps: list[dict] | None = None) -> Path:
     """groups: [{name, scenario_class, windows_h, probability, base_group, data}]；
-    modes / reps 由逐小时数据自动推出（时段 = 小时，dt_h = 1），也可直接给 reps。"""
+    modes / reps 由逐小时数据自动推出（时段 = 小时，dt_h = 1），也可直接给 reps；
+    extra_modes / extra_reps：追加只在原始段中出现、小时平均后消失的方式。"""
     tmp.mkdir(parents=True, exist_ok=True)
     header = ["hour"]
     for g in groups:
@@ -110,6 +112,8 @@ def make_batch(tmp: Path, groups: list[dict], *, checks_passed: bool = True,
                                   **{f"on_{t}": key[i + 1] for i, t in enumerate(ON_TYPES)},
                                   "rep_kind": ";".join(kinds), "t_start_h": float(best), "dt_h": 1.0,
                                   **{c: d[c][best] for c in P_COLS}, "SOC": d["SOC"][best], "below_min_dt": 0})
+    modes += extra_modes or []
+    auto_reps += extra_reps or []
     mode_cols = ["group", "state"] + [f"on_{t}" for t in ON_TYPES] + ["duration_h", "n_segments"]
     with open(tmp / "p_curves_modes.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=mode_cols)

@@ -10,6 +10,8 @@
   "_warn_total": "假设值：断面总数超过此值报警（不中止）",
   "k_max": 40,
   "_k_max": "假设值：每层聚类数上限；到上限仍不达标写告警，不中止",
+  "energy_err_basis": "per_type",
+  "_energy_err_basis": "电量误差的分母：per_type = 该类自身 Σ|P|（framework §2.7 原规则）；load = 层内负荷电量 Σ|P_LOAD_IMP + P_LOAD_NON|",
   "row_sum_tol_mw": 4e-6,
   "_row_sum_tol_mw": "容差：每小时 / 每断面 7 个 P 之和 |·| 上限（MW）。fsm-mg §9.5：CSV 每格 6 位小数，读回后 ≤ 4e-6",
   "active_eps_mw": 1e-9,

@@ -11,6 +11,7 @@ DEFAULTS: dict = {
     "ldc_nrmse_max": 0.05,        # 假设值
     "warn_total": 100,            # 假设值
     "k_max": 40,                  # 假设值
+    "energy_err_basis": "per_type",  # 电量误差分母：per_type = 该类 Σ|P|；load = 层内负荷电量
     "row_sum_tol_mw": 4e-6,       # 容差（fsm-mg §9.5 读回误差上限）
     "active_eps_mw": 1e-9,        # 容差
     "tie_eps_mw": 1e-9,           # 容差
@@ -51,6 +52,8 @@ def _validate(p: dict) -> None:
     for k in ("warn_total", "k_max"):
         if int(p[k]) != p[k] or p[k] < 1:
             raise ParamError(f"{k} 应为正整数：{p[k]}")
+    if p["energy_err_basis"] not in ("per_type", "load"):
+        raise ParamError(f"energy_err_basis 应为 per_type / load：{p['energy_err_basis']}")
     for k in ("row_sum_tol_mw", "active_eps_mw", "tie_eps_mw"):
         if not (float(p[k]) >= 0):
             raise ParamError(f"{k} 应 ≥ 0：{p[k]}")
