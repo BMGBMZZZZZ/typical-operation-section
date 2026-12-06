@@ -24,4 +24,5 @@
 ## 代码（v0.6）
 - `tos/inputs.py`（M1）、`tos/alloc.py`（M2）、`tos/extremes.py` / `tos/cluster.py` / `tos/sections.py`（M3）、`tos/output.py` / `tos/check.py` / `tos/cli.py`（M4）；schema 在 `tos/schemas/`。
 - 参数在 `config/params.json`；`energy_err_basis` 已确认取 `load`（v0.6）。
+- v0.7（草案）：输入改为功率分配表 `config/allocation.json`（`docs/contracts/allocation-input.md`），只出 N-0；柴发最小 / 最大容量；代码待改，先以文档为准。
 - 测试 `python -m pytest -q`（约 1 min）；`tests/data/m5_batch/` 为 fsm-mg v0.22 示例批算产物（合成数据）。

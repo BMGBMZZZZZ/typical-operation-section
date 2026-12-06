@@ -1,8 +1,19 @@
 # 输出契约 sections.v1
 
-> 版本 v0.6（与 `tos` v0.6.0 的实际输出一致）。✏️ 本次：`params.energy_err_basis` 默认 `load`；`validation[]` 增加 `energy_err_own`；示例数值更新。v0.5：删除“草案”；字段与程序输出逐项对齐；manifest 增加 `weight_check`、`extremes`、`input_checks`、`counts.extreme_criteria_sections`，`params` 增加 `k_max`、`energy_err_basis`、容差；`validation` 增加 `hours_mixed`、`energy_err`（逐类）、`reason`；`coverage` 增加 `rule`、`supplemented`、`uncovered`；`source.groups[]` 增加 `scenario`、`base_group`、`windows_h`、`hours`；`instances.json`、`sections.json` 外层加 `schema` 字段；极值兼 medoid 的断面记 `kind = cluster`。
+> 版本 v0.6（与 `tos` v0.6.0 的实际输出一致）；🆕 v0.7 计划变更见下一节。✏️ 本次：`params.energy_err_basis` 默认 `load`；`validation[]` 增加 `energy_err_own`；示例数值更新。v0.5：删除“草案”；字段与程序输出逐项对齐；manifest 增加 `weight_check`、`extremes`、`input_checks`、`counts.extreme_criteria_sections`，`params` 增加 `k_max`、`energy_err_basis`、容差；`validation` 增加 `hours_mixed`、`energy_err`（逐类）、`reason`；`coverage` 增加 `rule`、`supplemented`、`uncovered`；`source.groups[]` 增加 `scenario`、`base_group`、`windows_h`、`hours`；`instances.json`、`sections.json` 外层加 `schema` 字段；极值兼 medoid 的断面记 `kind = cluster`。
 >
 > 机器可读定义：`tos/schemas/sections.v1.schema.json`（JSON Schema 2020-12），运行时复制到 `out/contracts/sections.v1.schema.json`。根对象把三个 JSON 文件合并校验：`{manifest, instances, sections}`；单个文件可用 `$defs/manifest`、`$defs/instancesFile`、`$defs/sectionsFile` 校验。
+
+## 🆕 v0.7 计划变更（待实现，下文字段表仍为 v0.6 实际输出）
+
+| 位置 | 变更 |
+|---|---|
+| 输入 | `config/instances.json` 改为 `config/allocation.json`（allocation.v1：各类馈线数 n + 规则，见 [allocation-input.md](allocation-input.md)） |
+| `instances.json` | 改为馈线表：`instance_id`（馈线编号，如 `PV-F1`）、`type_id`、`share`（最终分配系数）、`rule`；`rated_MW` 删除（馈线额定在拓扑层标注） |
+| `sections.json` 每个断面 | `P_MW` 的键改为馈线编号（N-0）；新增 `grid_forming`（构网馈线编号列表：G → GRID 馈线；I / B 且 ON_BESS = 1 → 储能馈线，默认全部；否则柴发馈线）；新增 `DG_capacity_MW`（`{min, max}`，ON_DG = 0 为 null）、`DG_loading`（`{min_mode, max_mode}`）、`DG_low_loading`（最大方式负载率 < 门槛为 true） |
+| `manifest.json` | `instances_sha256` 改为 `allocation_sha256`；新增 `dg`：`P_DG_max_MW`、`unit_MW`、`rho_max`、`C_min_MW`、`C_max_MW`、`low_loading` |
+| `sections.csv` | 馈线列 `P__<馈线编号>`；新增 `grid_forming`、`DG_C_min_MW`、`DG_C_max_MW`、`DG_low_loading` 列 |
+| 不变 | 断面选取（极值 / 聚类 / 方式补充）、权重、校核、其余字段 |
 
 ## 目录 `out/`
 
