@@ -1,8 +1,8 @@
 # 输入：第 1 步的场景合并有功表 p_curves（第 2 步读法）
 
-> 版本 v0.3.1（只改本文件，对齐 fsm-mg v0.22）。标注只针对本版：🆕 = 新增，✏️ = 修改。
+> 版本 v0.4（对齐 fsm-mg v0.22）。标注只针对本版：🆕 = 新增，✏️ = 修改。
 > 第 2 步**只读第 1 步批算的 p_curves 产物**，不再读逐场景交付包。模板、场景、最恶劣事件的选择都由第 1 步完成，第 2 步不重复。
-> ✏️ v0.3 中“待第 1 步补”的字段已在 fsm-mg v0.22 全部落地（fsm-mg `docs/step1-design.md` §9.5、§9.5.1，例 43）；格式以 fsm-mg 文档为准。v0.22 目前在 fsm-mg 分支 `claude/compassionate-sagan-6xlhrq`，合入 main 前联调请用该分支。
+> ✏️ v0.3 中“待第 1 步补”的字段已在 fsm-mg v0.22 全部落地（fsm-mg `docs/step1-design.md` §9.5、§9.5.1，例 43）；格式以 fsm-mg 文档为准（main 分支）。
 > ✏️ 本版要点：新增第四个文件 `p_curves_mode_reps.csv`，方式补充断面改从它取；事件组 `probability` 固定为 null；window 组只用 `windows_h` 内的小时；自检不通过的产物不得使用。
 
 ## 产出方式（在 fsm-mg 仓库中）

@@ -1,25 +1,25 @@
 # 第 2 步 典型运行断面提取：详细规则
 
-> 版本 v0.3。✏️ 本次：输入改为第 1 步的 p_curves 产物（不再读逐场景交付包、不再按模板分组）；取消事件断面，新增“方式补充断面”；时长 < 1% 的层改为只取极值；符号改为“发出为正、吸收为负”。门槛数值标“假设值”的是行业惯例取值，不是标准条文，可调整。
+> 版本 v0.4。✏️ 本次：对齐 fsm-mg v0.22 的实际产物——输入增加 `p_curves_mode_reps.csv`，方式补充断面改从它取（每种方式按放电 / 充电 / 下网 / 上网最大各一段）；第 1 步自检 P1–P8；柴发在线台数与第 2 层状态码由本步处理（fsm-mg 问题 22b，细分规则待定）。门槛数值标“假设值”的是行业惯例取值，不是标准条文，可调整。
 
 ## 1 问题定义
 
-- **输入**：第 1 步批算的 `p_curves.csv`、`batch_summary.json` 的 `p_curves` 块、`p_curves_modes.csv`（见 [contracts/p-curves-input.md](contracts/p-curves-input.md)）。模板只有一个，场景组和最恶劣事件组由第 1 步选好。元件以类型为粒度：PV、WT、BESS、DG、GRID、LOAD_IMP、LOAD_NON。
-- **输出**：一组典型运行断面 `sections.v1`。极值和聚类断面都是 p_curves 中真实存在的某组某小时；方式补充断面是 `p_curves_modes.csv` 中的代表时段。
+- **输入**：第 1 步批算的 `p_curves.csv`、`batch_summary.json` 的 `p_curves` 块、`p_curves_modes.csv`、✏️ `p_curves_mode_reps.csv`（见 [contracts/p-curves-input.md](contracts/p-curves-input.md)）。模板只有一个，场景组和最恶劣事件组由第 1 步选好。元件以类型为粒度：PV、WT、BESS、DG、GRID、LOAD_IMP、LOAD_NON。
+- **输出**：一组典型运行断面 `sections.v1`。极值和聚类断面都是 p_curves 中真实存在的某组某小时；方式补充断面是 ✏️ `p_curves_mode_reps.csv` 中的代表时段（第 1 步原始段，不是小时）。
 - **目的**：让第 3、4 步在“主接线方案 × 开关组合 × N-1”上批量算潮流和短路时算得动，并把能量层和网络层的接口定死。
 - **不做**：模板 / 场景 / 事件的再选择、母线归属、开关状态、无功、等效机组容量、平衡节点处理、潮流计算。
 
 ## 2 处理步骤
 
 ### 2.1 读入与检查
-1. 读 `batch_summary.json` 的 `p_curves` 块：`checks` 任一不通过即停止；确认 `registry`、`groups[]` 字段齐全。
-2. 读 `p_curves.csv`，按组拆成 8760 行 × 13 列（7 个 P + STATE、MIXED、4 个 ON、SOC）。
+1. 读 `batch_summary.json` 的 `p_curves` 块：✏️ `checks.passed` 为 false（P1–P8 任一不通过）即停止；确认 `registry`、`groups[]` 字段齐全，`reps_file` 存在。
+2. 读 `p_curves.csv`，按组拆成 8760 行 × ✏️ 14 列（7 个 P + STATE、MIXED、4 个 ON、SOC）。
 3. 每行核对 7 个 P 之和 |·| ≤ 1e-6。
 
 ### 2.2 分组
 - `scenario_class = year`：全年 8760 h 参与分层、极值、聚类。
 - `scenario_class = window`（压力窗口场景、`WORST_EVENT`、`MAX_IMPORT_EVENT`）：只取 `windows_h` 内的小时，只参与极值。
-- `probability` 原样写出，不跨场景加权；null 不当作 1.0。
+- `probability` 原样写出，不跨场景加权；null 不当作 1.0。✏️ 事件组（`WORST_EVENT`、`MAX_IMPORT_EVENT`）由第 1 步固定为 null。
 
 ### 2.3 分摊：类型总量 → 元件实例
 - 配置 `config/instances.json`：每个实例给 `instance_id`、`type_id`（上面 7 类之一）、`rated_MW`，可选 `share`。
@@ -40,9 +40,11 @@
 | ① 极值 extreme | 全部组（year 全年 + window 窗口内）合并后，每层按 6 个判据各取 1 小时：P_GRID 最大（下网）、P_GRID 最小（上网）、净负荷最大、净负荷最小、P_BESS 最大（放电）、P_BESS 最小（充电）。净负荷 = −(P_LOAD_IMP + P_LOAD_NON) − P_PV − P_WT。不适用的判据跳过（如孤网层的 P_GRID），同值取较早的组和小时 |
 | ② 聚类 cluster | 只对 year 组、时长 ≥ 1% 的层，每组每层单独做 k-medoids。特征：7 个 P 各除以 registry 中的额定值，加 SOC。k 从 1 开始，按 §2.7 逐层加 1。代表点 = medoid（真实小时）；权重 = 簇内小时数（含 MIXED 小时，按最近 medoid 归属） |
 
-### 2.6 方式补充 mode
-- 读 `p_curves_modes.csv`，排除 state = D。
-- 对每种（state, on_*）组合：若 §2.5 已有断面落在该层，跳过；否则用该行代表时段生成一张断面，kind = `mode`，权重 0。
+### 2.6 方式补充 mode ✏️
+- 方式清单取 `p_curves_modes.csv`（每组每种方式一行），排除 state = D。
+- 对每种（组, state, on_*）组合：若 §2.5 已有断面落在该层，跳过；否则取 `p_curves_mode_reps.csv` 中该方式的**全部行**，每行生成一张断面，kind = `mode`，权重 0，`criteria` = 该行 `rep_kind` 拆分后的列表（`BESS_DIS_MAX` / `BESS_CH_MAX` / `IMPORT_MAX` / `EXPORT_MAX` / `IDLE`），`t_start_h`、`dt_h` 取该行。一种方式最多 4 张；行数少于 4 表示该方式没有相应方向的功率，不是缺数据。
+- **不用** `p_curves_modes.csv` 的 `rep_*`（只为兼容保留，并列规则与新表不同）。
+- 代表段可能是秒级段（只在它本身是该方向极值时出现，如 SOC 到限前的充电段）。本步不过滤，`dt_h` 原样写入断面；需要排除时由第 1 步 batch 的 `p_curves.rep_min_dt_h` 控制，该值写入 manifest。`below_min_dt = 1` 的行照常取用，并写入 `warnings`。
 - 目的：保留小时平均后消失的短时运行方式（如储能单独带孤网的桥接段），它们决定第 6 步的最小短路方式。
 
 ### 2.7 合并去重与校核
@@ -62,7 +64,8 @@
 6. **P 相同不等于断面相同**：投运不同，短路水平就不同，所以 ON 标志是分层键。
 7. **等效柴发容量由第 3 步定**：按装机取，短路偏大；按 P 反推最少台数，偏小。
 8. **window 组不参与聚类**：窗口外与基准组逐小时相同，重复聚类会重复计权。
-9. **时序耦合不在本步处理**（SOC 演变、爬坡），由第 5 步时序潮流兜底；第 5 步发现漏掉的越限时，回本步补极值判据，而不是加大聚类数。
+9. ✏️ **方式 ≠ 短路方式**：方式键只有“哪类电源在线”，没有柴发在线台数和第 2 层状态码（如 `G_N1` = 主变或进线 N-1）。同一方式内在线台数不同，孤网短路电流差别很大；`G_N1` 小时需换 N-1 拓扑。第 1 步不进 p_curves（fsm-mg 问题 22b），由本步处理。**待定**：是否在 §2.4 分层键中加在线台数与第 2 层码；数据须向第 1 步提列需求（引擎已有）或从交付包 `ext__dg_units_on`、`state` 取。
+10. **时序耦合不在本步处理**（SOC 演变、爬坡），由第 5 步时序潮流兜底；第 5 步发现漏掉的越限时，回本步补极值判据，而不是加大聚类数。
 
 ## 4 验证方法
 
@@ -71,7 +74,7 @@
 | 分摊守恒 | 同类实例 ΣP = 类型 P |
 | 物理自洽 | 每个断面类型级 7 个 P 之和 \|·\| ≤ 1e-6 |
 | 权重守恒 | 每个 year 组：聚类权重之和 = 参与聚类各层的总小时数 |
-| 方式覆盖 | p_curves_modes.csv 中每种非 D 组合至少对应一张断面 |
+| 方式覆盖 | p_curves_modes.csv 中每种非 D 组合至少对应一张断面；✏️ 未被 §2.5 覆盖的方式，断面数 = `p_curves_mode_reps.csv` 中该方式的行数 |
 | 代表性 | §2.7 两项误差，逐层写入 manifest |
 | 手算验算 | 用 fsm-mg `examples/m5_batch/batch_p_curves.json` 的产物：手工挑出 TMY 组 G 层的 6 个极值小时，与程序结果逐项比对 |
 | 下游兜底 | 第 5 步时序潮流没有发现本步漏掉的越限 |
@@ -84,3 +87,4 @@
 | 仓库 v0.1 | 对齐 fsm-mg 交付包：按模板分组；事件组合按 window；D 态不出断面 |
 | 仓库 v0.2 | 对齐 fsm-mg v0.21：probability 不跨场景加权；弃电次序；铭牌额定值 |
 | 仓库 v0.3 | 输入改为 p_curves 产物（模板、场景、事件由第 1 步选定）；取消事件断面，新增方式补充断面；< 1% 层只取极值；符号改为“发出为正、吸收为负”；弃电次序在第 1 步 batch 的 `p_curves.curtail_split` 设定 |
+| 仓库 v0.4 | 对齐 fsm-mg v0.22：输入增加 `p_curves_mode_reps.csv`，方式补充断面改从它取（每行一张，`criteria` = `rep_kind`）；自检 P1–P8；事件组 probability 为 null；柴发在线台数与第 2 层码移交本步，细分规则待定 |

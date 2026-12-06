@@ -4,11 +4,11 @@
 1. `README.md`：结论、流程、已定决策。
 2. `docs/framework.md`：详细规则与门槛、难点、验证方法。
 3. `docs/contracts/p-curves-input.md`（输入）和 `docs/contracts/sections.v1.md`（输出）。
-4. `docs/step1-request.md`：对第 1 步的补充需求（判断第 1 步是否已落地）。
+4. `docs/step1-request.md`：对第 1 步的补充需求（已在 fsm-mg v0.22 落地，留作记录）。
 
 ## 上游
 - 第 1 步仓库：https://github.com/BMGBMZZZZZ/fsm-mg （main 分支，Python 版）。只读，不在本仓库会话里修改它。
-- 输入只用第 1 步批算的 p_curves 产物：`p_curves.csv`、`batch_summary.json` 的 `p_curves` 块、`p_curves_modes.csv`。格式以 fsm-mg `docs/step1-design.md` §9.5 为准。
+- 输入只用第 1 步批算的 p_curves 产物：`p_curves.csv`、`batch_summary.json` 的 `p_curves` 块、`p_curves_modes.csv`、`p_curves_mode_reps.csv`（fsm-mg v0.22 起）。格式以 fsm-mg `docs/step1-design.md` §9.5、§9.5.1 为准。方式补充断面取 `p_curves_mode_reps.csv`，不用 `p_curves_modes.csv` 的 `rep_*`。
 - 不读逐场景交付包 balance-output.v1、`envelope.csv`、`combos.csv`、批算 `sections.json`。
 - 联调数据：在 fsm-mg 仓库运行 `python -m fsm_mg batch examples/m5_batch/batch_p_curves.json --out <dir>` 生成。
 - 需要第 1 步改输出时，写成问题清单交给用户，不自行改上游。

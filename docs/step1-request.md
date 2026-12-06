@@ -1,6 +1,12 @@
 # 对第 1 步（fsm-mg）的补充需求：p_curves 扩展
 
 > 版本 v0.3。第 2 步改为只读 p_curves 产物后，需要第 1 步补以下内容。可直接作为 fsm-mg 编码会话的提示词（见末尾）。
+>
+> **状态（v0.4）：已在 fsm-mg v0.22 落地**（fsm-mg `docs/step1-design.md` §9.5.1，例 43）。下文保留原文作记录，实现与原文的差异以 fsm-mg 文档和 [contracts/p-curves-input.md](contracts/p-curves-input.md) 为准：
+> - ON_* 落实为“STATE 下累计占时最长的投运组合”，保证 ON_* 属于 STATE 本身；`n_segments` 为引擎段数，不是连续区间数。
+> - fsm-mg 问题 21：新增 `p_curves_mode_reps.csv`（每种方式按放电 / 充电 / 下网 / 上网最大各一段，并列先比时长，可选门槛 `p_curves.rep_min_dt_h`）；`p_curves_modes.csv` 的 `rep_*` 按原文规则保留，只为兼容。
+> - fsm-mg 问题 22：事件组 `probability` 固定为 null；柴发在线台数与第 2 层状态码不进 p_curves，由第 2 步处理。
+> - 自检扩为 P1–P8。
 
 ## 为什么要补
 

@@ -1,6 +1,6 @@
 # 输出契约 sections.v1（草案）
 
-> 版本 v0.3 草案。✏️ 本次：去掉事件断面字段，新增 kind = mode；来源改为 p_curves 的组和小时；符号改为“发出为正、吸收为负”。字段名在编码时可能微调；定稿后补 `contracts/sections.v1.schema.json`（JSON Schema 2020-12）。
+> 版本 v0.4 草案。✏️ 本次：方式补充断面取自 `p_curves_mode_reps.csv`（`criteria` 记 `rep_kind`）；`source` 加 `mode_reps_sha256` 与 `rep_min_dt_h`；事件组 probability 为 null（对齐 fsm-mg v0.22）。
 
 ## 目录 `out/`
 
@@ -16,8 +16,9 @@
 ```jsonc
 {
   "schema": "sections.v1",
-  "source": {"batch_summary_sha256": "...", "p_curves_sha256": "...", "modes_sha256": "...",
+  "source": {"batch_summary_sha256": "...", "p_curves_sha256": "...", "modes_sha256": "...", "mode_reps_sha256": "...",
              "template": "reserve_first__load_following", "curtail_split": "pro_rata",
+             "rep_min_dt_h": null,
              "groups": [{"name": "TMY", "scenario_class": "year", "probability": 1.0}]},
   "instances_sha256": "...",
   "params": {"short_stratum_share": 0.01, "energy_err_max": 0.02, "ldc_nrmse_max": 0.05,
@@ -39,10 +40,10 @@
 |---|---|
 | `section_id` | 唯一编号，如 `S001` |
 | `kind` | `extreme` / `cluster` / `mode` |
-| `criteria` | 极值判据列表（kind = extreme 时非空） |
+| `criteria` | kind = extreme：极值判据列表；✏️ kind = mode：`p_curves_mode_reps.csv` 该行的 `rep_kind` 拆分后的列表（`BESS_DIS_MAX` / `BESS_CH_MAX` / `IMPORT_MAX` / `EXPORT_MAX` / `IDLE`）；kind = cluster 为空 |
 | `group`、`scenario`、`scenario_class` | 来源组 |
 | `hour` | p_curves 中的小时（0…8759）；kind = mode 时为 null |
-| `t_start_h`、`dt_h` | kind = mode 时为代表时段；其余为 hour 与 1 |
+| `t_start_h`、`dt_h` | kind = mode 时为代表段（✏️ 取自 `p_curves_mode_reps.csv`，可能是秒级段）；其余为 hour 与 1 |
 | `state`、`stratum` | 第 1 层状态与分层键 |
 | `grid_connected` | state = G 为 true |
 | `on` | `{PV, WT, BESS, DG: 0/1}` |
@@ -51,7 +52,7 @@
 | `P_type_MW` | `{PV, WT, BESS, DG, GRID, LOAD_IMP, LOAD_NON: MW}` |
 | `SOC` | 全站 SOC |
 | `weight_h` | 聚类 = 簇内小时数；极值、方式补充 = 0（极值同时是 medoid 时记簇权重） |
-| `probability` | 来源组的值原样写出，可能为 null，不用于跨场景加权 |
+| `probability` | 来源组的值原样写出，可能为 null（✏️ 事件组恒为 null），不用于跨场景加权 |
 | `cluster` | kind = cluster 时：`members`、`P_type_range_MW`（簇内各类型最小、最大值） |
 
 ## 约定
