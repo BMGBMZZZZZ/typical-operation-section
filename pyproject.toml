@@ -1,0 +1,23 @@
+[project]
+name = "typical-operation-section"
+version = "0.5.0"
+description = "工作流第 2 步：典型运行断面提取（读 fsm-mg p_curves，输出 sections.v1）"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema>=4.18"]
+check = ["jsonschema>=4.18"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tos", "tos.schemas"]
+
+[tool.setuptools.package-data]
+"tos.schemas" = ["*.schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
