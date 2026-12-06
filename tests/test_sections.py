@@ -192,3 +192,20 @@ def test_reference_source():
     assert reference_source("I", on(0, 1)) == "DG"
     assert reference_source("B", on(1, 0)) == "BESS"
     assert reference_source("I", on(0, 0)) is None
+
+
+def test_dg_fields_in_sections(built):
+    """合成场景：P_DG 只在 EV 组孤网小时出现，最大 1.2 MW → C_min = ⌈1.5⌉ × 0.8 = 1.6，C_max = 2.4。"""
+    bi, res = built
+    assert (res.dg["P_DG_max_MW"], res.dg["C_min_MW"], res.dg["C_max_MW"]) == (1.2, 1.6, 2.4)
+    on_dg = [s for s in res.sections if s["on"]["DG"] == 1]
+    assert on_dg
+    for s in res.sections:
+        if s["on"]["DG"] == 0:
+            assert s["DG_capacity_MW"] is None and s["DG_loading"] is None and s["DG_low_loading"] is None
+        else:
+            assert s["DG_capacity_MW"] == {"min": 1.6, "max": 2.4}
+            p = s["P_type_MW"]["DG"]
+            assert s["DG_loading"]["min_mode"] == pytest.approx(p / 1.6)
+            assert s["DG_loading"]["max_mode"] == pytest.approx(p / 2.4)
+            assert s["DG_low_loading"] == (p / 2.4 < 0.3)

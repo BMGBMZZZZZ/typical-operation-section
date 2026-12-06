@@ -48,6 +48,7 @@ def build_manifest(bi: BatchInput, alloc: Allocation, params: dict, res: Result)
         },
         "allocation_sha256": alloc.sha256,
         "params": params_for_manifest(params),
+        "dg": res.dg,
         "sign": SIGN,
         "counts": res.counts(),
         "validation": res.validation,

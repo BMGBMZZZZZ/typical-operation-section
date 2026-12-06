@@ -16,6 +16,7 @@ import numpy as np
 
 from .alloc import Allocation
 from .cluster import cluster_stratum, metrics
+from .dg import build_dg, section_dg
 from .extremes import select_extremes
 from .inputs import ON_TYPES, TYPES, BatchInput, Group
 from .params import EXTREME_CRITERIA
@@ -30,6 +31,7 @@ class Result:
     coverage: dict
     extremes_table: list[dict]
     weight_check: list[dict]
+    dg: dict = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     def counts(self) -> dict:
@@ -55,6 +57,8 @@ def reference_source(state: str, on: dict) -> str | None:
 def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) -> Result:
     warnings: list[str] = []
     groups = sorted(bi.groups, key=lambda g: g.order)
+    dg, dg_warn = build_dg(bi, alloc)
+    warnings += dg_warn
 
     # ---------- ① 极值 ----------
     picks, ext_table, empty = select_extremes(groups, params["active_eps_mw"], params["tie_eps_mw"])
@@ -136,7 +140,7 @@ def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) ->
             recs[(gname, hour)] = {"kind": "extreme", "criteria": list(p["criteria"]), "group": g, "i": i,
                                    "weight_h": 0.0, "cluster": None}
 
-    sections = [_hour_section(r, alloc) for r in recs.values()]
+    sections = [_hour_section(r, alloc, dg) for r in recs.values()]
 
     # ---------- ③ 方式补充（按（组, 方式）判定覆盖） ----------
     covered = {(s["group"], s["stratum"]) for s in sections}
@@ -151,7 +155,7 @@ def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) ->
             continue
         rows = [r for r in bi.reps if (r["group"], r["stratum"]) == key]
         for r in rows:
-            sections.append(_mode_section(r, gmap[r["group"]], alloc))
+            sections.append(_mode_section(r, gmap[r["group"]], alloc, dg))
         supplemented.append({"group": m["group"], "stratum": m["stratum"], "n_sections": len(rows)})
     covered_after = {(s["group"], s["stratum"]) for s in sections}
     uncovered = [{"group": m["group"], "stratum": m["stratum"]} for m in bi.modes
@@ -179,16 +183,17 @@ def build_sections(bi: BatchInput, alloc: Allocation, params: dict, log=None) ->
     if len(out) > params["warn_total"]:
         warnings.append(f"断面总数 {len(out)} 超过 {params['warn_total']}（报警，不中止）")
     return Result(sections=out, validation=validation, coverage=coverage, extremes_table=ext_table,
-                  weight_check=weight_check, warnings=warnings)
+                  weight_check=weight_check, dg=dg, warnings=warnings)
 
 
 def _r(v, nd: int = 9):
     return None if v is None else round(float(v), nd)
 
 
-def _common(g: Group, state: str, on_vals, P: np.ndarray, soc: float, alloc: Allocation) -> dict:
+def _common(g: Group, state: str, on_vals, P: np.ndarray, soc: float, alloc: Allocation, dg: dict) -> dict:
     on = {t: int(v) for t, v in zip(ON_TYPES, on_vals)}
     return {
+        **section_dg(float(P[TYPES.index("DG")]), on["DG"], dg),
         "group": g.name, "scenario": g.scenario, "scenario_class": g.scenario_class,
         "state": str(state), "stratum": "|".join([str(state)] + [str(on[t]) for t in ON_TYPES]),
         "grid_connected": state == "G", "on": on, "reference_source": reference_source(state, on),
@@ -198,18 +203,18 @@ def _common(g: Group, state: str, on_vals, P: np.ndarray, soc: float, alloc: All
     }
 
 
-def _hour_section(r: dict, alloc: Allocation) -> dict:
+def _hour_section(r: dict, alloc: Allocation, dg: dict) -> dict:
     g, i = r["group"], r["i"]
     hour = int(g.hours[i])
-    base = _common(g, g.state[i], g.on[i], g.P[i], float(g.soc[i]), alloc)
+    base = _common(g, g.state[i], g.on[i], g.P[i], float(g.soc[i]), alloc, dg)
     crit = [c for c in EXTREME_CRITERIA if c in r["criteria"]]
     return {"kind": r["kind"], "criteria": crit, **_src(base), "hour": hour,
             "t_start_h": float(hour), "dt_h": 1.0, **_state(base),
             "weight_h": r["weight_h"], "probability": base["probability"], "cluster": r["cluster"]}
 
 
-def _mode_section(rep: dict, g: Group, alloc: Allocation) -> dict:
-    base = _common(g, rep["state"], rep["on"], rep["P"], rep["SOC"], alloc)
+def _mode_section(rep: dict, g: Group, alloc: Allocation, dg: dict) -> dict:
+    base = _common(g, rep["state"], rep["on"], rep["P"], rep["SOC"], alloc, dg)
     return {"kind": "mode", "criteria": list(rep["criteria"]), **_src(base), "hour": None,
             "t_start_h": rep["t_start_h"], "dt_h": rep["dt_h"], **_state(base),
             "weight_h": 0.0, "probability": base["probability"], "cluster": None}
@@ -221,4 +226,4 @@ def _src(b: dict) -> dict:
 
 def _state(b: dict) -> dict:
     return {k: b[k] for k in ("state", "stratum", "grid_connected", "on", "reference_source",
-                              "P_MW", "P_type_MW", "SOC")}
+                              "P_MW", "P_type_MW", "DG_capacity_MW", "DG_loading", "DG_low_loading", "SOC")}
