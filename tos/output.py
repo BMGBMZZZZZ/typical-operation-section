@@ -1,5 +1,5 @@
-"""M4 输出：写 sections.v1（manifest.json、instances.json、sections.json、sections.csv、
-contracts/sections.v1.schema.json）。"""
+"""M4 输出：写 sections.v1（manifest.json、instances.json（馈线表）、sections.json（功率分配表）、
+sections.csv、contracts/sections.v1.schema.json）。"""
 from __future__ import annotations
 
 import csv
@@ -65,9 +65,9 @@ def build_manifest(bi: BatchInput, alloc: Allocation, params: dict, res: Result)
 def csv_columns(alloc: Allocation) -> list[str]:
     return (["section_id", "kind", "criteria", "group", "scenario", "scenario_class", "hour", "t_start_h",
              "dt_h", "state", "stratum", "grid_connected"] + [f"ON_{t}" for t in ON_TYPES] +
-            ["reference_source"] + [f"P_{t}" for t in TYPES] +
-            [f"P__{i.instance_id}" for i in alloc.instances] +
-            ["SOC", "weight_h", "probability", "n_members"])
+            ["reference_source", "grid_forming"] + [f"P_{t}" for t in TYPES] +
+            [f"P__{f.instance_id}" for f in alloc.feeders] +
+            ["DG_C_min_MW", "DG_C_max_MW", "DG_low_loading", "SOC", "weight_h", "probability", "n_members"])
 
 
 def section_csv_row(s: dict, alloc: Allocation) -> dict:
@@ -81,12 +81,17 @@ def section_csv_row(s: dict, alloc: Allocation) -> dict:
                                 "t_start_h", "dt_h", "state", "stratum", "grid_connected",
                                 "reference_source", "SOC", "weight_h", "probability")}
     row["criteria"] = ";".join(s["criteria"])
+    row["grid_forming"] = ";".join(s["grid_forming"])
+    cap = s["DG_capacity_MW"] or {}
+    row["DG_C_min_MW"] = v(cap.get("min"))
+    row["DG_C_max_MW"] = v(cap.get("max"))
+    row["DG_low_loading"] = v(s["DG_low_loading"])
     for t in ON_TYPES:
         row[f"ON_{t}"] = s["on"][t]
     for t in TYPES:
         row[f"P_{t}"] = s["P_type_MW"][t]
-    for i in alloc.instances:
-        row[f"P__{i.instance_id}"] = s["P_MW"][i.instance_id]
+    for f in alloc.feeders:
+        row[f"P__{f.instance_id}"] = s["P_MW"][f.instance_id]
     row["n_members"] = len(s["cluster"]["members"]) if s["cluster"] else ""
     return row
 

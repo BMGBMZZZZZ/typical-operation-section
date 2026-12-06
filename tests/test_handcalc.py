@@ -41,7 +41,8 @@ def test_tmy_g_six_extremes_match_hand(m5_batch_dir):
 
 
 def test_m5_end_to_end(m5_batch_dir, tmp_path):
-    """全流程（仓库默认参数，电量误差口径 load，约 1 min）：断面数、覆盖、权重守恒、合并后的极值。"""
+    """全流程（仓库默认参数，电量误差口径 load，约 1 min）：断面数、覆盖、权重守恒、合并后的极值；
+    v0.7 回归：断面选取与 v0.6 示例输出逐项相同；柴发容量；写出后 check 通过。"""
     root = Path(__file__).parents[1]
     p = load_params(root / "config" / "params.json")
     assert p["energy_err_basis"] == "load"
@@ -66,3 +67,18 @@ def test_m5_end_to_end(m5_batch_dir, tmp_path):
     assert ext[("G|1|1|1|0", "max_export")] == ("TMY", 3181)
     # 孤网层没有 P_GRID 判据
     assert not any(k[0].startswith("I|") and k[1] in ("max_import", "max_export") for k in ext)
+
+    # v0.7 回归：44 张断面的 section_id、kind、group、hour、t_start_h 与 v0.6 out/sections.json 逐项相同
+    v06 = json.loads((Path(__file__).parent / "data" / "v06_section_keys.json").read_text())["sections"]
+    keys = ("section_id", "kind", "group", "hour", "t_start_h")
+    assert [{k: s[k] for k in keys} for s in res.sections] == v06
+    # 柴发：P_DG,max = 1.6 → C_min = 1.6（2 台）、C_max = 2.4（3 台）
+    assert (res.dg["P_DG_max_MW"], res.dg["C_min_MW"], res.dg["C_max_MW"]) == (1.6, 1.6, 2.4)
+    for s in res.sections:
+        if s["state"] != "G":
+            assert s["grid_forming"] == ["BESS-F1", "BESS-F2"]       # 示例孤网时储能均在线
+        assert abs(sum(s["P_MW"].values()) - sum(s["P_type_MW"].values())) <= 1e-9
+    from tos.check import check_dir
+    from tos.output import write_outputs
+    write_outputs(tmp_path / "out", bi, al, p, res)
+    assert check_dir(tmp_path / "out") == []
