@@ -1,11 +1,11 @@
 {
  "schema": "sections.v1",
  "source": {
-  "batch_summary_sha256": "f4459bfd9389bd2c6e020cf48b66b5abfd25198bd67b8b4414ced8cd38a2a77d",
-  "p_curves_sha256": "fc49f5fe20c4d6b1df0fc745e276ebc092f9570a4ebb4ddda9959023c08f0fa5",
-  "modes_sha256": "6ccbf404abe89cd35fab998ec171c754bb5d1f598ff7a9e7b1ffec97cba090c3",
-  "mode_reps_sha256": "6405cf6cb41b92aaf6b8a9165fb5bd5c166640a99dbd3550a5e244d1685699d0",
-  "p_columns_sha256": "b3efb399e10a40fdb48a0ac1d5c04da8eafc5f7902c16e6598b43149e9a12bb6",
+  "batch_summary_sha256": "974af192598ab72dd16de0ccf200d231546c7b7b9e3b9c2204183fe14a784d25",
+  "p_curves_sha256": "b022d58b0cad649121ccd0be68855679577fe79811f7a8f51d71df5c327f4e8d",
+  "modes_sha256": "43bb9cd3b6f2af6ac3191ff2a6ef981113291798bac43b62197e60ab8afedb1a",
+  "mode_reps_sha256": "b4a05ea072cbc17c155d3fcc9139276c7c427335fd267617f672d12448fc37be",
+  "p_columns_sha256": "039562223f2eddf63d14f55358de62a71bddd9eaa1ebb9cd27d3cfca5c272c41",
   "template": "reserve_first__load_following",
   "curtail_split": "pro_rata",
   "rep_min_dt_h": null,
@@ -53,13 +53,13 @@
    },
    {
     "name": "WORST_EVENT",
-    "scenario": "P90_re",
+    "scenario": "TMY",
     "scenario_class": "window",
-    "base_group": "P90_re",
+    "base_group": "TMY",
     "windows_h": [
      [
-      4217.0,
-      4227.0
+      4167.0,
+      4177.0
      ]
     ],
     "probability": null,
@@ -119,11 +119,11 @@
  },
  "sign": "+ delivers into the system, - absorbs; P_BESS discharge +, P_GRID import +, loads -",
  "counts": {
-  "extreme": 10,
+  "extreme": 9,
   "cluster": 30,
-  "mode": 4,
+  "mode": 5,
   "total": 44,
-  "extreme_criteria_sections": 10
+  "extreme_criteria_sections": 9
  },
  "validation": [
   {
@@ -242,8 +242,8 @@
  ],
  "coverage": {
   "rule": "per (group, mode)",
-  "modes_total": 9,
-  "modes_covered": 9,
+  "modes_total": 10,
+  "modes_covered": 10,
   "supplemented": [
    {
     "group": "TMY+low_re3d",
@@ -253,7 +253,7 @@
    {
     "group": "WORST_EVENT",
     "stratum": "G|1|1|1|0",
-    "n_sections": 1
+    "n_sections": 2
    }
   ],
   "uncovered": []
@@ -304,9 +304,9 @@
   {
    "stratum": "I|1|1|1|0",
    "criterion": "max_net_load",
-   "group": "MAX_IMPORT_EVENT",
-   "hour": 3950,
-   "value_MW": 0.4946
+   "group": "WORST_EVENT",
+   "hour": 4167,
+   "value_MW": 0.8883
   },
   {
    "stratum": "I|1|1|1|0",
@@ -318,16 +318,16 @@
   {
    "stratum": "I|1|1|1|0",
    "criterion": "max_bess_discharge",
-   "group": "MAX_IMPORT_EVENT",
-   "hour": 3950,
-   "value_MW": 0.4946
+   "group": "WORST_EVENT",
+   "hour": 4167,
+   "value_MW": 0.8883
   },
   {
    "stratum": "I|1|1|1|1",
    "criterion": "max_net_load",
    "group": "WORST_EVENT",
-   "hour": 4218,
-   "value_MW": 2.5314
+   "hour": 4170,
+   "value_MW": 2.5682
   },
   {
    "stratum": "I|1|1|1|1",
@@ -340,8 +340,8 @@
    "stratum": "I|1|1|1|1",
    "criterion": "max_bess_discharge",
    "group": "WORST_EVENT",
-   "hour": 4217,
-   "value_MW": 2.0
+   "hour": 4170,
+   "value_MW": 0.9682
   }
  ],
  "input_checks": {
@@ -349,5 +349,5 @@
   "row_sum_tol_mw": 4e-06
  },
  "warnings": [],
- "code_version": "tos 0.7.1 @ 083ffcf47b07"
+ "code_version": "tos 0.7.1 @ dac69f46313c"
 }
