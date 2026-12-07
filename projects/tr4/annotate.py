@@ -17,6 +17,7 @@
   - 柴发台数假设：最小 / 最大运行方式 = C_min / C_max ÷ 单台 1.0 MW（1.25 MVA，PF 0.8）；
   - 数据来源：组、第 1 步原组名与目录、小时 / 时段、代表类型（criteria）、代表小时数 weight_h；
   - 标注：Q1 改写（并网柴发小出力并入储能）、短时段（dt_h < 1）、柴发零负载在线、低负载；
+  - 给 --element-p（split_motor.py 输出）时：标注电动机停机的断面；
   - 给 --feeder-map（topology_map.py 输出）时：光伏逆变器、储能 PCS 单台有功负载率（|P| ÷ 额定 MVA，
     未计无功），超过 1.0 标注；超过 --overload-max（默认 1.10，用户确认“超额定 ≤ 10% 合理”）报错。
 适用范围：只用于 TR4；SOC、P 均为 tos 输出原值。
@@ -50,6 +51,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--feeder-map")
     ap.add_argument("--overload-max", type=float, default=1.10)
+    ap.add_argument("--element-p", help="split_motor.py 输出；给出时标注电动机停机")
     a = ap.parse_args(argv)
     tos_out, inp = Path(a.tos_out), Path(a.input)
     man = json.loads((tos_out / "manifest.json").read_text(encoding="utf-8"))
@@ -67,6 +69,10 @@ def main(argv=None) -> int:
             rating = {r["feeder"]: (r["type"], float(r["rating"])) for r in csv.DictReader(f)
                       if r["role"].find("standby") < 0 and r["type"] in ("PV", "BESS")}
 
+    elp = {}
+    if a.element_p:
+        with open(a.element_p, newline="", encoding="utf-8") as f:
+            elp = {r["section_id"]: r for r in csv.DictReader(f)}
     rows, bad = [], []
     for s in secs:
         g = gmeta[s["group"]]
@@ -85,6 +91,11 @@ def main(argv=None) -> int:
             n_rw = len(rw & set(s["cluster"]["members"]))
             if n_rw:
                 notes.append(f"簇内 {n_rw} h 经 Q1 改写")
+        if s["section_id"] in elp:
+            e = elp[s["section_id"]]
+            off = [m for m in ("MOTOR_I", "MOTOR_II") if m in e and float(e[m]) == 0]
+            if off:
+                notes.append(f"{'、'.join(off)} 停机（{e['operation_state']}）")
         if s["dt_h"] < 1:
             notes.append(f"短时段 {s['dt_h'] * 60:.1f} min")
         if s["on"]["DG"] and p["DG"] == 0:
@@ -137,7 +148,7 @@ def main(argv=None) -> int:
         f"由 `annotate.py` 从 tos 输出生成（{man['code_version']}；适配输入 p_columns_sha256 "
         f"`{man['source']['p_columns_sha256'][:12]}…`）。单位 MW；正 = 向系统发出（储能放电、下网为正，负荷为负）。"
         f"柴发台数 = 容量 ÷ 单台 {unit:g} MW（{unit_mva} MVA，PF 0.8）；C_min = {man['dg']['C_min_MW']:g} MW，"
-        f"C_max = {man['dg']['C_max_MW']:g} MW。馈线级功率见 `sections.csv` / `sections.json`。",
+        f"C_max = {man['dg']['C_max_MW']:g} MW。元件级功率（电动机已按代表小时实际值拆出）见 `tr4_element_P.csv`。",
         "",
         "| 断面 | 类别 | 判据 / 代表类型 | 组（第 1 步来源） | 时刻 | dt h | 层 | PV 实际 / 可发 | BESS | DG | GRID | 重要 | 非重要 | SOC | 柴发台数 min / max | 权重 h | 备注 |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",

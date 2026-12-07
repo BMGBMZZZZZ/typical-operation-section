@@ -10,8 +10,8 @@
     BMGBMZZZZZ/cases projects/tr4/topology-study/topologies，T1–T4）。
     --standby 主用=备用：一用一备的元件（柴发、PCC）。分配表只挂主用，备用元件在对照表中单列；
     第 3 步在备用运行的方式下把主用的功率整体移到备用元件。
-    --merged 被并入元件=馈线：功率并入该馈线的元件（例：电动机并入同段重要负荷）。断面中不单独给功率，
-    须与馈线同一母线；第 3 步该元件 P 取 0（或从馈线中拆出），避免重复计入。
+    --merged 被并入元件=馈线：功率并入该馈线的元件（例：电动机并入同段重要负荷）。tos 断面中不单独给功率，
+    须与馈线同一母线；由 split_motor.py 按代表小时实际值从馈线中拆出（元件级功率表）。
     --nameplate 馈线=值:单位：覆盖对照表中的额定（例：并入电动机后的重要负荷 5.5 MVA）。
 输出：
     feeder_map.csv：每条馈线一行——类型、拓扑元件类别、各拓扑的并网母线、额定（MVA；负荷为 MW）。
@@ -114,7 +114,7 @@ def main(argv=None) -> int:
     for m, fd in merged.items():
         e = els[T0].get(m, {})
         rows.append({"feeder": m, "type": next(t for t, nm, _ in feeders if nm == fd), "share": "",
-                     "role": f"merged into {fd} (P = 0 in sections)", "element_kind": e.get("kind"),
+                     "role": f"merged into {fd} (split by split_motor.py)", "element_kind": e.get("kind"),
                      **{f"bus_{T}": els[T].get(m, {}).get("bus") for T in tops},
                      "rating": e.get("rating"), "rating_unit": e.get("unit")})
     with open(a.out, "w", newline="", encoding="utf-8") as f:

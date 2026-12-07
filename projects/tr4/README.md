@@ -1,6 +1,8 @@
-# TR4 微电网：第 2 步典型运行断面（标准 case v0.4）
+# TR4 微电网：第 2 步典型运行断面（标准 case v0.5）
 
-> ✏️ 本次（v0.4）：**电动机并入重要负荷**（用户确认）——重要负荷由 4 回改为 10 kV 两段各一回 `LOAD_I_IMPORTANT` / `LOAD_II_IMPORTANT`，均分；MOTOR_I/II 不再单独分功率（断面中 P = 0，第 3 步避免重复计入）；单台电动机按 3.35 MVA，每回额定 3.0 + 3.35 = 6.35 MVA。停产时段的馈线偏差消失，分段检修的段间偏差（约 1.2 MW）仍在（§4.5）。只改分配表与 `topology_map.py`（新增 `--merged`、`--nameplate`）；42 张断面除馈线列外逐项不变，新重要负荷馈线 = 原电动机 + 重要负载馈线（差 ≤ 1e-9 MW）。
+> ✏️ 本次（v0.5）：**电动机回路拆出**（方案 B，用户确认）——`tos` 仍按 v0.4 出 2 回重要负荷（程序与 `sections.json` 不变）；新增后处理 `split_motor.py`，按每张断面代表小时的第 1 步负荷源数据（`TR4_load_8760_v0_2.csv`，fsm-mg `92ee7fc`，已交付数据，**不重跑第 1 步**）把 MOTOR_I/II 实际功率拆出，重要负载其余部分Ⅰ/Ⅱ段均分，输出元件级功率表 `out/tr4_element_P.csv`（T1–T4 全部 18 个源 / 荷元件）。代表点上的电动机偏差消除：**S002**（分段检修，MOTOR_I 停）、S018（停产，两台停）。更正 v0.3.1“检修小时未被选为代表点”的说法——S002 就在检修时段。
+>
+> v0.4：**电动机并入重要负荷**（用户确认）——重要负荷由 4 回改为 10 kV 两段各一回 `LOAD_I_IMPORTANT` / `LOAD_II_IMPORTANT`，均分；MOTOR_I/II 不再单独分功率（断面中 P = 0，第 3 步避免重复计入）；单台电动机按 3.35 MVA，每回额定 3.0 + 3.35 = 6.35 MVA。停产时段的馈线偏差消失，分段检修的段间偏差（约 1.2 MW）仍在（§4.5）。只改分配表与 `topology_map.py`（新增 `--merged`、`--nameplate`）；42 张断面除馈线列外逐项不变，新重要负荷馈线 = 原电动机 + 重要负载馈线（差 ≤ 1e-9 MW）。
 >
 > v0.3：**馈线与项目拓扑对应**——分配表的馈线编号改为拓扑元件编号（BMGBMZZZZZ/cases `projects/tr4/topology-study` T1–T4，四套编号相同），PV、BESS 各 4 回，重要负荷按铭牌比例，柴发挂 GEN_A（GEN_B 备用），外网挂 GRID_35_MINE（GRID_35_NEW 备用）；新增 `topology_map.py`（馈线 → 拓扑元件 / 母线对照与核对）和断面表的逆变器 / PCS 负载率。只改参数，程序和输入数据不变；42 张断面除馈线列外逐项不变（§4.7）。v0.2.1：增加合理性复核（§5.1），结论“相对合理”，数据与断面不变。v0.2：补“孤网 + 光伏满发 + 储能已满”断面——适配输入新增子窗口组 `ISL_DAY_CURT_Y0001`（2026-09-27 11:00–17:00），由方式补充出 S042（可发 104 MW、实际 15 MW、弃光 89 MW）；原 41 张断面逐项不变，共 **42 张**（极值 7、聚类 26、方式补充 9）。v0.1 首版：两份第 1 步交付合并为一个标准输入，并网柴发小出力改为储能补缺（Q1 = A），柴发按 27 × 1.25 MVA 聚合登记（Q2），Y0010 作独立年组（Q3 = A）；用现有 `tos` 0.7.1 跑通，41 张断面，check 通过。
 
@@ -23,7 +25,11 @@ python projects/tr4/topology_map.py --allocation projects/tr4/allocation.json --
 ```
 
 ```bash
-python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/input --profiles Y0001=projects/tr4/source/profiles_y1.csv Y0010=projects/tr4/source/profiles_y10.csv --feeder-map projects/tr4/out/feeder_map.csv --out projects/tr4/out/tr4_sections
+python projects/tr4/split_motor.py --tos-out projects/tr4/out --load projects/tr4/source/TR4_load_8760_v0_2.csv --feeder-map projects/tr4/out/feeder_map.csv --motor MOTOR_I=P_motor_1_kw MOTOR_II=P_motor_2_kw --out projects/tr4/out/tr4_element_P.csv
+```
+
+```bash
+python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/input --profiles Y0001=projects/tr4/source/profiles_y1.csv Y0010=projects/tr4/source/profiles_y10.csv --feeder-map projects/tr4/out/feeder_map.csv --element-p projects/tr4/out/tr4_element_P.csv --out projects/tr4/out/tr4_sections
 ```
 
 退出码都为 0；`tos run` 约 1 min，结束时自动执行 check。重新生成 `out/` 须用已提交的代码（manifest `code_version` 不带 `-dirty`），覆盖写入。
@@ -36,6 +42,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | `source/delivery_day/` | 第 1 步补充交付（4 个文件，原样）：9 月白天离网事件（fsm-mg tr4 README §9.5） |
 | `source/profiles_y1.csv`、`profiles_y10.csv` | 第 1 步光伏输入曲线（`pv_mw` = 可发功率，已按 104 MW 削峰），只用于断面表注明可发功率 |
 | ✏️ `source/topology/` | 项目拓扑（原样）：T1–T4 的 `network.json`、`modes.csv` 与 `index.json`，取自 BMGBMZZZZZ/cases 分支 `claude/friendly-keller-iu0mbm` 提交 `ae237e1`（拓扑比选 v1.6）；network.json 哈希与 index.json 一致 |
+| ✏️ `source/TR4_load_8760_v0_2.csv` | 第 1 步负荷源数据（原样，fsm-mg `92ee7fc` `projects/tr4/source/`，sha256 `68d2781b…d9ed`）：逐小时总负荷、两台电动机功率、`operation_state`；只用于拆电动机。与适配输入逐小时核对：各组 8760 h 的负荷合计全部一致 |
 | `source/SHA256SUMS` | 上述原件的 sha256 |
 | `adapt_config.json` | 适配参数（上游版本、改名、✏️ 子窗口组、Q1 开关、柴发聚合参数） |
 | `adapt.py` | 转换脚本：两份交付 → tos 标准输入（输入、输出、处理、假设见文件头） |
@@ -44,8 +51,10 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | ✏️ `topology_map.py` | 核对分配表馈线编号与 T1–T4 拓扑元件一致、无遗漏，输出 `out/feeder_map.csv`（各馈线在四套拓扑中的并网母线与额定） |
 | `out/` | tos 输出 sections.v1（manifest、instances、sections.json / .csv、schema） |
 | `annotate.py` | 断面表注释脚本，不改 tos 输出 |
+| ✏️ `split_motor.py` | 电动机拆分脚本：tos 断面 + 负荷源数据 → 元件级功率表（输入、输出、假设、校核见文件头） |
+| ✏️ `out/tr4_element_P.csv` | **元件级功率表（第 3 步取用口径）**：每张断面一行，T1–T4 全部 18 个源 / 荷元件各一列（MW），含代表小时与 `operation_state` |
 | `out/tr4_sections.md` / `.csv` | **TR4 断面表**：各元件 P、SOC、光伏可发 / 实际、柴发台数假设、来源、权重、✏️ 逆变器 / PCS 单台负载率、备注 |
-| ✏️ `out/feeder_map.csv` | 馈线 → 拓扑元件 / 母线对照（第 3 步把 `sections.csv` 的 `P__<馈线>` 列直接赋给同名元件） |
+| ✏️ `out/feeder_map.csv` | 馈线 → 拓扑元件 / 母线对照（✏️ v0.5 起第 3 步取 `tr4_element_P.csv`，列名 = 元件编号） |
 
 ## 3 上游与版本核对
 
@@ -141,14 +150,14 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | LOAD_IMP | 2 | ✏️ LOAD_I_IMPORTANT、LOAD_II_IMPORTANT（各含同段电动机 MOTOR_I / MOTOR_II） | 均分 | 用户确认 v0.4：电动机并入同段重要负荷，单台电动机按 3.35 MVA（拓扑：2.5 MW 机械、η 0.91、cos φ 0.82 → 2.747 MW / 3.35 MVA），重要负载 3.0 MVA（2.7 MW）；每回额定 6.35 MVA（算术和，偏保守；矢量和约 6.33 MVA），两段合计 12.7 MVA。有功每回 5.447 MW、合计 10.894 MW，与第 1 步重要负荷额定 10.9 MW 一致；断面中单回最大 5.445 MW。MOTOR_I/II 断面中 P = 0，只作并入标记（feeder_map 中 role = merged） |
 | LOAD_NON | 2 | LOAD_I_GENERAL、LOAD_II_GENERAL | 均分 | 2 × 6.3 MW = 12.6 MW，与第 1 步非重要负荷额定一致 |
 
-⚠ 程序只支持固定比例，负荷源数据中电动机出力变化的小时按固定比例分到馈线会偏离实际（v0.3.1 核实；✏️ v0.4 并入后更新）：
+程序只支持固定比例，电动机出力变化的小时按固定比例分会偏离实际（v0.3.1 核实）。✏️ v0.5 起元件级功率由 `split_motor.py` 按代表小时实际值拆分，代表点上无偏差：
 
 | 时段（负荷源数据 `operation_state`） | 电动机实际 | 偏差 | 影响范围 |
 |---|---|---|---|
-| 停产 `production_shutdown` 240 h | 两台都停（0） | ✏️ v0.4 无偏差：两段对称，每回 = 重要负载实际值（例 S018：每回 1.5 MW） | — |
-| 分段检修 `section_maintenance` 120 h | 一台停、另一台运行约 2.4 MW（各 60 h） | 两回均分，停机侧多分约 1.2 MW、运行侧少分约 1.2 MW；**10 kV Ⅰ/Ⅱ段、主变Ⅰ/Ⅱ各偏差最大 1.2 MW**（约 5% 主变额定），两段之和不变（v0.4 并入后不变） | 重要负荷馈线 + 10 kV 分段母线 / 主变 / 站间线路；PCC 与全站总量不受影响 |
+| 停产 `production_shutdown` 240 h | 两台都停（0） | ✏️ v0.5 无偏差：MOTOR_I/II = 0，重要负载各 1.5 MW（S018） | — |
+| 分段检修 `section_maintenance` 120 h | 一台停、另一台运行约 2.4 MW（各 60 h） | ✏️ v0.5 无偏差：S002（227 h）MOTOR_I = 0、MOTOR_II = 2.375 MW，重要负载各 1.444 MW；10 kV Ⅰ段 / Ⅱ段负荷 = 1.44 + 3.15 / 3.82 + 3.15 MW（非重要各 3.15 MW），段间相差 2.4 MW，与实际一致。（v0.4 的 `sections.json` 两回均分，段间偏差约 1.2 MW，不要直接取用） | — |
 
-这些小时都在聚类簇中（例：S012、S021、S026、S030 各含 39–43 h 检修小时），没有被选为代表点，所以断面本身不出现分段不对称。主变 N-0 负载率不受约束（单台约 12 MW 对 25 MVA），影响有限；如需校核“分段检修时一段重、一段轻”，由第 3 步对 10 kV 分段另加一个包络工况（例：一段 = 电动机 2.4 + 重要 2.7 + 非重要 6.3 MW，另一段去掉电动机）。
+✏️ 更正（v0.5）：v0.3.1 说“检修小时都没有被选为代表点”有误，**S002（光伏满发极值）就落在分段检修时段**；其余检修 / 停产小时在聚类簇中（例 S012、S021、S026、S030 各含 39–43 h 检修小时），由簇代表点（medoid）代表，簇内其他小时的电动机状态不单独出断面。最重的分段不对称（一段电动机 2.4 + 重要 2.7 + 非重要 6.3 MW、另一段停电动机）不在断面中，如需校核由第 3 步另加包络工况。电动机起动校核的起动前状态可取 S002（MOTOR_I 停）、S018（两台停），或在任一断面中把电动机置停。
 
 ### 4.6 ✏️ 子窗口组：孤网 + 光伏满发 + 储能已满（v0.2，用户确认）
 
@@ -174,7 +183,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | 各段平衡 | 光伏、储能在新能源站Ⅰ/Ⅱ段各一半；负荷在负荷站 10 kVⅠ/Ⅱ段各一半（铭牌对称）；柴发只在Ⅰ段。T4 离网分岛（T4-M03）时，柴发出力的一半由Ⅰ岛储能吸收、Ⅱ岛储能补出（例 S004：GEN_A 23.49 MW，Ⅰ岛 BESS_A/B 合计吸收约 11.7 MW），由拓扑侧按岛做电源容量校核 |
 | 逆变器 / PCS 负载率（有功，未计无功） | 光伏逆变器单台最大 1.016（**S002**：104 MW ÷ 4 = 26 MW > 25.6 MVA，超 1.6%）；储能 PCS 单台最大 0.913（S002：92 MW ÷ 4 = 23 MW）。用户确认：超额定 ≤ 10% 合理，不改数据，断面表标注；> 10% 时 `annotate.py` 报错 |
 | ⚠ 额定差异 | 第 1 步光伏 104 MWac，拓扑逆变器合计 102.4 MVA（拓扑短路比计算亦按 102.4 MVA）。储能 100 MW 对 PCS 100.8 MVA。PCS 在 23 MW 有功时，无功余量 √(25.2² − 23²) ≈ 10.3 Mvar（每台），无功分配由第 3 步定 |
-| 第 3 步取用 | 每个断面 × 每个方式：`P__<馈线>` 赋给同名元件；✏️ MOTOR_I/II 已含在同段重要负荷中，P 取 0（或从 LOAD_x_IMPORTANT 中拆出 2.747 MW 给电动机，二选一，不得重复计入），短路计算中仍可保留电动机反馈；柴发 / PCC 按方式选主用或备用；Q / cosφ、电容器、Z 型变、开关位、事故由拓扑侧决定 |
+| 第 3 步取用 | 每个断面 × 每个方式：✏️ 取 `out/tr4_element_P.csv`，列名即元件编号（MOTOR_I/II 已单独拆出，与 LOAD_x_IMPORTANT 不重复；电动机 P = 0 即该断面停机，短路计算不计其反馈）；不要再用 `sections.csv` 的 `P__LOAD_x_IMPORTANT`（含电动机）；柴发 / PCC 按方式选主用或备用；Q / cosφ、电容器、Z 型变、开关位、事故由拓扑侧决定 |
 
 ## 5 结果
 
@@ -202,7 +211,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | | S036 / S039（方式补充） | 复网前 7.5 min（再并网延时 450 s） | 储能单独带全部负荷，放电 22.84 / 22.88 MW，是孤网储能放电的段级最大值 |
 | | ✏️ S042（方式补充，IDLE） | 9 月周日 11:00，储能已满 | 光伏可发 104 MW、实际 15 MW，**弃光 89 MW**；储能构网、出力 0，SOC 0.95 |
 
-完整断面表见 `out/tr4_sections.md`；馈线级功率见 `out/sections.csv`。
+完整断面表见 `out/tr4_sections.md`；✏️ 元件级功率见 `out/tr4_element_P.csv`。
 
 ### 5.1 ✏️ 合理性复核（v0.2.1）
 
@@ -218,7 +227,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | 柴发 | 满带 23.49 MW：24 台方式负载率 0.98、27 台方式 0.87 | 合理；24 台方式基本满载，⚠ 若厂家要求 PRP 留裕度，最小方式取 27 台（§7 第 5 条） |
 | ⚠ S003（PCC 满下网） | 储能补 0.99 MW 时 SOC 0.30，略低于孤网预留线（Q1 改写，SOC 未重算） | 量级 ≤ 0.0025 SOC，可接受 |
 | ⚠ S005（孤网 + 柴发在线零负载） | 柴发在线、出力 0，储能充电 54.4 MW | 第 1 步 `p_min_pu = 0` 的结果；实际柴发带最小负载（约 30%，7–8 MW）或停机，储能充电相应减少。只标注 |
-| ⚠ S018（检修 / 停产，簇 144 h） | 重要负荷 3.0 MW，此时电动机停机；✏️ v0.4 两回各 1.5 MW | 与实际一致（停产两段对称）；分段检修时仍有约 1.2 MW 的段间偏差，见 §4.5 |
+| ⚠ S018（检修 / 停产，簇 144 h） | 重要负荷 3.0 MW，此时电动机停机；✏️ v0.5 元件表 MOTOR_I/II = 0、重要负载各 1.5 MW | 与实际一致 |
 | 断面数 | 42 张，在程序参考区间 30–80 内；技术判定用（criteria 非空）16 张：极值 7 + 方式补充 9 | 合理 |
 
 ## 6 注意事项的处理
@@ -242,7 +251,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | ~~1~~ | ~~孤网 + 光伏满发 + 储能已满~~ | ✏️ v0.2 已处理：子窗口组 + IDLE 代表段，出 S042（§4.6） | — |
 | 2 | 柴发在线零负载（S005，以及 ISL_NIGHT 370–372 h） | 第 1 步 `p_min_pu = 0`，柴发在线但出力 0 | 只标注 `DG_low_loading`，不改。实际柴发会带最小负载或停机，属于第 1 步参数问题 |
 | ~~3~~ | ~~PV / BESS 馈线数~~ | ✏️ v0.3 已按拓扑定为各 4 回（§4.5） | — |
-| 4 | 重要负荷分配 | ✏️ v0.4 电动机并入，两回均分 | 只剩分段检修的段间偏差（约 1.2 MW）；如需校核，由第 3 步加 10 kV 分段包络工况（§4.5） |
+| 4 | 重要负荷分配 | ✏️ v0.5 电动机按代表小时实际值拆出（`split_motor.py`）；假设 motor_1 接Ⅰ段、motor_2 接Ⅱ段，重要负载其余部分两段均分 | 代表点无偏差；最重的分段不对称工况如需校核由第 3 步加包络（§4.5） |
 | 6 | ✏️ 光伏额定 104 MWac 与逆变器 4 × 25.6 = 102.4 MVA 不一致 | 用户确认不改数据，超额定 ≤ 10% 合理；只有 S002 超 1.6% | 设备选型时核实哪一侧为准 |
 | 5 | ρ_max = 1.0 | tos 已确认值 | PRP 机组如果厂家要求留裕度（例如 0.9），C_min 会变为 27 台（= 装机） |
 
@@ -269,3 +278,4 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | v0.3 | 馈线与项目拓扑 T1–T4 对应：分配表改用拓扑元件编号，PV / BESS 各 4 回，重要负荷按铭牌，柴发 GEN_A、外网 GRID_35_MINE（各有备用）；新增 topology_map.py、feeder_map.csv、逆变器 / PCS 负载率；程序与数据不变 |
 | v0.3.1 | 更正：分段检修（一台电动机停）时 10 kV 分段 / 主变有约 1.2 MW 段间偏差（§4.5）；只改文档 |
 | v0.4 | 用户确认电动机并入重要负荷：LOAD_IMP 2 回均分，单台电动机 3.35 MVA、每回 6.35 MVA；topology_map.py 增加 `--merged` / `--nameplate`；断面除馈线列外不变；程序与数据不变 |
+| v0.5 | 方案 B：新增 `split_motor.py` 与元件级功率表 `tr4_element_P.csv`（电动机按代表小时实际值拆出，第 3 步取用口径）；`annotate.py` 标注电动机停机（S002、S018）；更正 S002 位于分段检修时段；source 增加负荷源数据；tos 输出与断面不变，不重跑第 1 步 |
