@@ -226,22 +226,23 @@
    "section_id": "S005",
    "kind": "extreme",
    "criteria": [
+    "max_net_load",
     "max_bess_discharge"
    ],
    "group": "WORST_EVENT",
-   "scenario": "P90_re",
+   "scenario": "TMY",
    "scenario_class": "window",
-   "hour": 4217,
-   "t_start_h": 4217.0,
+   "hour": 4167,
+   "t_start_h": 4167.0,
    "dt_h": 1.0,
    "state": "I",
-   "stratum": "I|1|1|1|1",
+   "stratum": "I|1|1|1|0",
    "grid_connected": false,
    "on": {
     "PV": 1,
     "WT": 1,
     "BESS": 1,
-    "DG": 1
+    "DG": 0
    },
    "reference_source": "BESS",
    "grid_forming": [
@@ -249,37 +250,31 @@
     "BESS-F2"
    ],
    "P_MW": {
-    "PV-F1": 0.19415,
-    "PV-F2": 0.19415,
-    "WT-F1": 0.0233,
-    "BESS-F1": 1.0,
-    "BESS-F2": 1.0,
-    "DG-F1": 0.0224,
+    "PV-F1": 0.7237,
+    "PV-F2": 0.7237,
+    "WT-F1": 0.0,
+    "BESS-F1": 0.44415,
+    "BESS-F2": 0.44415,
+    "DG-F1": 0.0,
     "GRID-F1": 0.0,
-    "LOAD_IMP-F1": -0.967,
-    "LOAD_IMP-F2": -0.967,
+    "LOAD_IMP-F1": -0.91785,
+    "LOAD_IMP-F2": -0.91785,
     "LOAD_NON-F1": -0.3,
     "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
-    "PV": 0.3883,
-    "WT": 0.0233,
-    "BESS": 2.0,
-    "DG": 0.0224,
+    "PV": 1.4474,
+    "WT": 0.0,
+    "BESS": 0.8883,
+    "DG": 0.0,
     "GRID": 0.0,
-    "LOAD_IMP": -1.934,
+    "LOAD_IMP": -1.8357,
     "LOAD_NON": -0.5
    },
-   "DG_capacity_MW": {
-    "min": 1.6,
-    "max": 2.4
-   },
-   "DG_loading": {
-    "min_mode": 0.014,
-    "max_mode": 0.009333333
-   },
-   "DG_low_loading": true,
-   "SOC": 0.236842,
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
+   "SOC": 0.383118,
    "weight_h": 0.0,
    "probability": null,
    "cluster": null
@@ -288,13 +283,14 @@
    "section_id": "S006",
    "kind": "extreme",
    "criteria": [
-    "max_net_load"
+    "max_net_load",
+    "max_bess_discharge"
    ],
    "group": "WORST_EVENT",
-   "scenario": "P90_re",
+   "scenario": "TMY",
    "scenario_class": "window",
-   "hour": 4218,
-   "t_start_h": 4218.0,
+   "hour": 4170,
+   "t_start_h": 4170.0,
    "dt_h": 1.0,
    "state": "I",
    "stratum": "I|1|1|1|1",
@@ -313,23 +309,23 @@
    "P_MW": {
     "PV-F1": 0.0,
     "PV-F2": 0.0,
-    "WT-F1": 0.0001,
-    "BESS-F1": 0.4657,
-    "BESS-F2": 0.4657,
+    "WT-F1": 0.0,
+    "BESS-F1": 0.4841,
+    "BESS-F2": 0.4841,
     "DG-F1": 1.6,
     "GRID-F1": 0.0,
-    "LOAD_IMP-F1": -1.01575,
-    "LOAD_IMP-F2": -1.01575,
+    "LOAD_IMP-F1": -1.0341,
+    "LOAD_IMP-F2": -1.0341,
     "LOAD_NON-F1": -0.3,
     "LOAD_NON-F2": -0.2
    },
    "P_type_MW": {
     "PV": 0.0,
-    "WT": 0.0001,
-    "BESS": 0.9314,
+    "WT": 0.0,
+    "BESS": 0.9682,
     "DG": 1.6,
     "GRID": 0.0,
-    "LOAD_IMP": -2.0315,
+    "LOAD_IMP": -2.0682,
     "LOAD_NON": -0.5
    },
    "DG_capacity_MW": {
@@ -341,7 +337,7 @@
     "max_mode": 0.666666667
    },
    "DG_low_loading": false,
-   "SOC": 0.114289,
+   "SOC": 0.12775,
    "weight_h": 0.0,
    "probability": null,
    "cluster": null
@@ -461,63 +457,6 @@
    "section_id": "S009",
    "kind": "extreme",
    "criteria": [
-    "max_net_load",
-    "max_bess_discharge"
-   ],
-   "group": "MAX_IMPORT_EVENT",
-   "scenario": "P90_re",
-   "scenario_class": "window",
-   "hour": 3950,
-   "t_start_h": 3950.0,
-   "dt_h": 1.0,
-   "state": "I",
-   "stratum": "I|1|1|1|0",
-   "grid_connected": false,
-   "on": {
-    "PV": 1,
-    "WT": 1,
-    "BESS": 1,
-    "DG": 0
-   },
-   "reference_source": "BESS",
-   "grid_forming": [
-    "BESS-F1",
-    "BESS-F2"
-   ],
-   "P_MW": {
-    "PV-F1": 0.8934,
-    "PV-F2": 0.8934,
-    "WT-F1": 0.032,
-    "BESS-F1": 0.2473,
-    "BESS-F2": 0.2473,
-    "DG-F1": 0.0,
-    "GRID-F1": 0.0,
-    "LOAD_IMP-F1": -0.9067,
-    "LOAD_IMP-F2": -0.9067,
-    "LOAD_NON-F1": -0.3,
-    "LOAD_NON-F2": -0.2
-   },
-   "P_type_MW": {
-    "PV": 1.7868,
-    "WT": 0.032,
-    "BESS": 0.4946,
-    "DG": 0.0,
-    "GRID": 0.0,
-    "LOAD_IMP": -1.8134,
-    "LOAD_NON": -0.5
-   },
-   "DG_capacity_MW": null,
-   "DG_loading": null,
-   "DG_low_loading": null,
-   "SOC": 0.342671,
-   "weight_h": 0.0,
-   "probability": null,
-   "cluster": null
-  },
-  {
-   "section_id": "S010",
-   "kind": "extreme",
-   "criteria": [
     "min_net_load"
    ],
    "group": "MAX_IMPORT_EVENT",
@@ -577,7 +516,7 @@
    "cluster": null
   },
   {
-   "section_id": "S011",
+   "section_id": "S010",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -916,7 +855,7 @@
    }
   },
   {
-   "section_id": "S012",
+   "section_id": "S011",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -1220,7 +1159,7 @@
    }
   },
   {
-   "section_id": "S013",
+   "section_id": "S012",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -3922,7 +3861,7 @@
    }
   },
   {
-   "section_id": "S014",
+   "section_id": "S013",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -4056,7 +3995,7 @@
    }
   },
   {
-   "section_id": "S015",
+   "section_id": "S014",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -5131,7 +5070,7 @@
    }
   },
   {
-   "section_id": "S016",
+   "section_id": "S015",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -6466,7 +6405,7 @@
    }
   },
   {
-   "section_id": "S017",
+   "section_id": "S016",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -6978,7 +6917,7 @@
    }
   },
   {
-   "section_id": "S018",
+   "section_id": "S017",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -8267,7 +8206,7 @@
    }
   },
   {
-   "section_id": "S019",
+   "section_id": "S018",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -9253,7 +9192,7 @@
    }
   },
   {
-   "section_id": "S020",
+   "section_id": "S019",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -9951,7 +9890,7 @@
    }
   },
   {
-   "section_id": "S021",
+   "section_id": "S020",
    "kind": "cluster",
    "criteria": [],
    "group": "TMY",
@@ -10283,7 +10222,7 @@
    }
   },
   {
-   "section_id": "S022",
+   "section_id": "S021",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -11012,7 +10951,7 @@
    }
   },
   {
-   "section_id": "S023",
+   "section_id": "S022",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -12539,7 +12478,7 @@
    }
   },
   {
-   "section_id": "S024",
+   "section_id": "S023",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -13970,7 +13909,7 @@
    }
   },
   {
-   "section_id": "S025",
+   "section_id": "S024",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -15085,7 +15024,7 @@
    }
   },
   {
-   "section_id": "S026",
+   "section_id": "S025",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -15574,7 +15513,7 @@
    }
   },
   {
-   "section_id": "S027",
+   "section_id": "S026",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -16681,7 +16620,7 @@
    }
   },
   {
-   "section_id": "S028",
+   "section_id": "S027",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -19386,7 +19325,7 @@
    }
   },
   {
-   "section_id": "S029",
+   "section_id": "S028",
    "kind": "cluster",
    "criteria": [],
    "group": "P90_re",
@@ -19731,7 +19670,7 @@
    }
   },
   {
-   "section_id": "S030",
+   "section_id": "S029",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -20936,7 +20875,7 @@
    }
   },
   {
-   "section_id": "S031",
+   "section_id": "S030",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -21437,7 +21376,7 @@
    }
   },
   {
-   "section_id": "S032",
+   "section_id": "S031",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -23364,7 +23303,7 @@
    }
   },
   {
-   "section_id": "S033",
+   "section_id": "S032",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -23709,7 +23648,7 @@
    }
   },
   {
-   "section_id": "S034",
+   "section_id": "S033",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -23937,7 +23876,7 @@
    }
   },
   {
-   "section_id": "S035",
+   "section_id": "S034",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -24641,7 +24580,7 @@
    }
   },
   {
-   "section_id": "S036",
+   "section_id": "S035",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -25896,7 +25835,7 @@
    }
   },
   {
-   "section_id": "S037",
+   "section_id": "S036",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -26427,7 +26366,7 @@
    }
   },
   {
-   "section_id": "S038",
+   "section_id": "S037",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -27062,7 +27001,7 @@
    }
   },
   {
-   "section_id": "S039",
+   "section_id": "S038",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -28782,7 +28721,7 @@
    }
   },
   {
-   "section_id": "S040",
+   "section_id": "S039",
    "kind": "cluster",
    "criteria": [],
    "group": "P10_re",
@@ -29437,7 +29376,7 @@
    }
   },
   {
-   "section_id": "S041",
+   "section_id": "S040",
    "kind": "mode",
    "criteria": [
     "IMPORT_MAX"
@@ -29492,7 +29431,7 @@
    "cluster": null
   },
   {
-   "section_id": "S042",
+   "section_id": "S041",
    "kind": "mode",
    "criteria": [
     "BESS_CH_MAX"
@@ -29547,7 +29486,7 @@
    "cluster": null
   },
   {
-   "section_id": "S043",
+   "section_id": "S042",
    "kind": "mode",
    "criteria": [
     "EXPORT_MAX"
@@ -29602,17 +29541,16 @@
    "cluster": null
   },
   {
-   "section_id": "S044",
+   "section_id": "S043",
    "kind": "mode",
    "criteria": [
-    "BESS_CH_MAX",
-    "IMPORT_MAX"
+    "BESS_CH_MAX"
    ],
    "group": "WORST_EVENT",
-   "scenario": "P90_re",
+   "scenario": "TMY",
    "scenario_class": "window",
    "hour": null,
-   "t_start_h": 4225.083333,
+   "t_start_h": 4175.083333,
    "dt_h": 0.916667,
    "state": "G",
    "stratum": "G|1|1|1|0",
@@ -29630,29 +29568,84 @@
    "P_MW": {
     "PV-F1": 0.0,
     "PV-F2": 0.0,
-    "WT-F1": 0.0,
+    "WT-F1": 0.0644,
     "BESS-F1": -1.0,
     "BESS-F2": -1.0,
     "DG-F1": 0.0,
-    "GRID-F1": 3.8649,
-    "LOAD_IMP-F1": -0.78245,
-    "LOAD_IMP-F2": -0.78245,
+    "GRID-F1": 3.8526,
+    "LOAD_IMP-F1": -0.8085,
+    "LOAD_IMP-F2": -0.8085,
     "LOAD_NON-F1": -0.18,
     "LOAD_NON-F2": -0.12
    },
    "P_type_MW": {
     "PV": 0.0,
-    "WT": 0.0,
+    "WT": 0.0644,
     "BESS": -2.0,
     "DG": 0.0,
-    "GRID": 3.8649,
-    "LOAD_IMP": -1.5649,
+    "GRID": 3.8526,
+    "LOAD_IMP": -1.617,
     "LOAD_NON": -0.3
    },
    "DG_capacity_MW": null,
    "DG_loading": null,
    "DG_low_loading": null,
    "SOC": 0.317708,
+   "weight_h": 0.0,
+   "probability": null,
+   "cluster": null
+  },
+  {
+   "section_id": "S044",
+   "kind": "mode",
+   "criteria": [
+    "IMPORT_MAX"
+   ],
+   "group": "WORST_EVENT",
+   "scenario": "TMY",
+   "scenario_class": "window",
+   "hour": null,
+   "t_start_h": 4176.0,
+   "dt_h": 0.767544,
+   "state": "G",
+   "stratum": "G|1|1|1|0",
+   "grid_connected": true,
+   "on": {
+    "PV": 1,
+    "WT": 1,
+    "BESS": 1,
+    "DG": 0
+   },
+   "reference_source": "GRID",
+   "grid_forming": [
+    "GRID-F1"
+   ],
+   "P_MW": {
+    "PV-F1": 0.0,
+    "PV-F2": 0.0,
+    "WT-F1": 0.0076,
+    "BESS-F1": -1.0,
+    "BESS-F2": -1.0,
+    "DG-F1": 0.0,
+    "GRID-F1": 3.8696,
+    "LOAD_IMP-F1": -0.7886,
+    "LOAD_IMP-F2": -0.7886,
+    "LOAD_NON-F1": -0.18,
+    "LOAD_NON-F2": -0.12
+   },
+   "P_type_MW": {
+    "PV": 0.0,
+    "WT": 0.0076,
+    "BESS": -2.0,
+    "DG": 0.0,
+    "GRID": 3.8696,
+    "LOAD_IMP": -1.5772,
+    "LOAD_NON": -0.3
+   },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
+   "SOC": 0.5,
    "weight_h": 0.0,
    "probability": null,
    "cluster": null

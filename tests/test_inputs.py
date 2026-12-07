@@ -65,6 +65,6 @@ def test_m5_example(m5_batch_dir):
                    "TMY+low_re3d": ("window", 79), "WORST_EVENT": ("window", 10),
                    "MAX_IMPORT_EVENT": ("window", 11)}
     assert 1e-6 <= bi.max_abs_row_sum_mw <= 4e-6   # 1e-6 的严格门槛会误报，故容差取 4e-6
-    assert len(bi.modes) == 9 and len(bi.reps) == 21
+    assert len(bi.modes) == 10 and len(bi.reps) == 23
     for g in bi.groups:
         assert np.all(np.abs(g.P.sum(axis=1)) <= 4e-6)

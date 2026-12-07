@@ -146,7 +146,7 @@ def make_batch(tmp: Path, groups: list[dict], *, checks_passed: bool = True,
 
 @pytest.fixture(scope="session")
 def m5_batch_dir(tmp_path_factory) -> Path:
-    """fsm-mg v0.22 示例 batch_p_curves.json 的批算产物（只含第 2 步读取的四个文件）。"""
+    """fsm-mg v0.23（main 8b1fffd）示例 batch_p_curves.json 的批算产物（只含第 2 步读取的四个文件）。"""
     d = tmp_path_factory.mktemp("m5_batch")
     for name in ("batch_summary.json", "p_curves_modes.csv", "p_curves_mode_reps.csv"):
         shutil.copy(DATA / name, d / name)
