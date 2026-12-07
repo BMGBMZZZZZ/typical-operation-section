@@ -1,0 +1,184 @@
+{
+ "config": "adapt_config.json",
+ "upstream": {
+  "repo": "BMGBMZZZZZ/fsm-mg",
+  "branch": "claude/sleepy-albattani-vhrk84",
+  "commit": "92ee7fc",
+  "_commit": "取数时的分支头（projects/tr4 v0.9）；delivery/ 与 v0.8 交付逐字节相同"
+ },
+ "sources": [
+  {
+   "dir": "source/delivery",
+   "p_columns_sha256": "8405673bf577f33961686085ec460b3fbc822b57330efd43f3640da60c14c952",
+   "files_sha256": {
+    "batch_summary.json": "54c7b16e7c19dd9e13a2726f517fbe9a2f3bbea5d4c63c715ee5ec1aeb7dacab",
+    "p_curves.csv": "5ad37812074d3e5f3050f4d79b8e9025bb4612eba5b05c6e2615c52164302ad3",
+    "p_curves_modes.csv": "67824f796a9975bf1f75786b9b1ab88801bf2d6c8fe4b36aad114cd40a18571a",
+    "p_curves_mode_reps.csv": "e28823dbdcc78955abe83b6639e6f9bc0cd6b42d922e4ad250a091f9f75f73e5"
+   }
+  },
+  {
+   "dir": "source/delivery_day",
+   "p_columns_sha256": "6923797d57a37f23d4a40334ef7dc868cfc98ce4728be7c465434197e84794e2",
+   "files_sha256": {
+    "batch_summary.json": "234a0f2b2d7149f16c4d4302d5d19737c64f05d0d5db6d58cd5036f9026ff09c",
+    "p_curves.csv": "c6dbfad0ae7a901a0019b7f21e4af1e049c91c8ad1f3a704046c15342c0d652f",
+    "p_curves_modes.csv": "9edf9f10ad6b84f34383522b624535973ad2eab5e16c824e595783094f978f76",
+    "p_curves_mode_reps.csv": "8ce5ec7ce041f5f0632fca0719fc3e08b42477343445e5764c8b6e5f10a8e626"
+   }
+  }
+ ],
+ "rewrites": {
+  "Y0001": {
+   "hours": [
+    354,
+    522,
+    642,
+    810,
+    978,
+    1050,
+    1674,
+    1698,
+    1818,
+    2202,
+    5071,
+    7410,
+    7674,
+    7842,
+    8202,
+    8226,
+    8250,
+    8418
+   ],
+   "sum_P_DG_MWh": 13.132754,
+   "mixed_cleared": 5
+  },
+  "Y0010": {
+   "hours": [
+    354,
+    522,
+    642,
+    810,
+    978,
+    1050,
+    1674,
+    1698,
+    1818,
+    2202,
+    5071,
+    7410,
+    7602,
+    7674,
+    7842,
+    7866,
+    8202,
+    8226,
+    8250,
+    8418
+   ],
+   "sum_P_DG_MWh": 15.126998,
+   "mixed_cleared": 4
+  },
+  "ISL_NIGHT_Y0001": {
+   "hours": [],
+   "sum_P_DG_MWh": 0.0
+  },
+  "ISL_NIGHT_Y0010": {
+   "hours": [],
+   "sum_P_DG_MWh": 0.0
+  },
+  "ISL_DAY_Y0001": {
+   "hours": [],
+   "sum_P_DG_MWh": 0.0
+  },
+  "ISL_DAY_Y0010": {
+   "hours": [],
+   "sum_P_DG_MWh": 0.0
+  }
+ },
+ "merged_modes": [
+  {
+   "group": "Y0001",
+   "duration_h": "16.220062",
+   "n_segments": "18"
+  },
+  {
+   "group": "Y0010",
+   "duration_h": "18.425214",
+   "n_segments": "20"
+  }
+ ],
+ "checks": [
+  {
+   "id": "A1",
+   "desc": "upstream p_columns_sha256 recomputed = config value = batch_summary value",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A2",
+   "desc": "upstream checks.passed (P1-P8) = true",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A3",
+   "desc": "year groups of every other delivery equal the primary delivery value by value (not counted twice)",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A4",
+   "desc": "event groups outside windows_h equal their base group (upstream data)",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A5",
+   "desc": "re-selected reps: merged-mode segments cannot win kinds they never had (bound grid_dg_max_MW)",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A6",
+   "desc": "p_curves.csv: |sum of the 7 P| <= 4e-6 MW on every row, every group (read-back tolerance)",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A7",
+   "desc": "participating hours: G has no DG; |P_BESS| <= rated; P_DG <= available; I/B pure hours P_GRID = 0",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A8",
+   "desc": "p_curves_modes.csv: sum of duration_h = 8760 / window hours per group (P4); no G + DG mode",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
+   "id": "A9",
+   "desc": "p_curves_mode_reps.csv: one-to-one with modes (P7), |sum of 7 P| <= 1e-6 (P8), kinds in direction",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  }
+ ],
+ "passed": true,
+ "output_sha256": {
+  "batch_summary.json": "e2b8d53b598c3164dcdf44fb7ddecf42b95eaf3518691acadd8da3d5aa8d4ee5",
+  "p_curves.csv": "e1f4659457228c96cbb240a42aa83a42aeeccb81813d0aeb66b7e03e8c1c607f",
+  "p_curves_modes.csv": "4622fb7c29c2ec20a0b599b9725a2d1abc0c52cbe9993fd554b7878e6c830167",
+  "p_curves_mode_reps.csv": "0bf119ac490c713a90f1498966e2834b891637985aa26f3628936e86022bd817"
+ },
+ "output_p_columns_sha256": "05872d114bb6b6fcf73def470909a48410e8b0aac675060b7cd07bcfc4c71196"
+}

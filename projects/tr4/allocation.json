@@ -1,0 +1,21 @@
+{
+  "schema": "allocation.v1",
+  "note": "TR4 功率分配表（N-0）。PV、BESS 馈线数为暂定（待集电线路 / PCS 分组资料）；重要负荷 4 回 = 电动机 2 组（2 × 2.5 MVA）+ 重要负荷 2 组（2 × 3 MVA），均分（负荷源数据在重要负荷峰值时刻占比 0.252 / 0.252 / 0.248 / 0.248）；非重要负荷 2 × 7 MVA 均分；无风电（n = 0）；柴发为 1 台等效机（1 用 1 备，任何时刻 1 套 27 × 1.25 MVA 运行），单台 1.0 MW 取 registry（已由 adapt.py 改写）。",
+  "types": {
+    "PV":       {"n": 1},
+    "WT":       {"n": 0},
+    "BESS":     {"n": 1, "grid_forming": "all"},
+    "DG":       {"n": 1, "rho_max": 1.0, "low_loading": 0.3},
+    "GRID":     {"n": 1},
+    "LOAD_IMP": {"n": 4, "rule": "equal"},
+    "LOAD_NON": {"n": 2, "rule": "equal"}
+  },
+  "names": {
+    "PV": ["PV-F1"],
+    "BESS": ["BESS-F1"],
+    "DG": ["DG-EQ1"],
+    "GRID": ["GRID-PCC"],
+    "LOAD_IMP": ["IMP-M1", "IMP-M2", "IMP-L1", "IMP-L2"],
+    "LOAD_NON": ["NON-L1", "NON-L2"]
+  }
+}

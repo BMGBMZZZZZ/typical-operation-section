@@ -1,0 +1,65 @@
+{
+ "schema": "sections.v1",
+ "instances": [
+  {
+   "instance_id": "PV-F1",
+   "type_id": "PV",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS-F1",
+   "type_id": "BESS",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "DG-EQ1",
+   "type_id": "DG",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "GRID-PCC",
+   "type_id": "GRID",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "IMP-M1",
+   "type_id": "LOAD_IMP",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "IMP-M2",
+   "type_id": "LOAD_IMP",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "IMP-L1",
+   "type_id": "LOAD_IMP",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "IMP-L2",
+   "type_id": "LOAD_IMP",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "NON-L1",
+   "type_id": "LOAD_NON",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "NON-L2",
+   "type_id": "LOAD_NON",
+   "share": 0.5,
+   "rule": "equal"
+  }
+ ]
+}

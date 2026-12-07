@@ -1,0 +1,344 @@
+{
+ "_note": "TR4 第 2 步适配输入（projects/tr4/adapt.py 生成）。只含 p_curves 块；上游原文件见 projects/tr4/source/。",
+ "p_curves": {
+  "file": "p_curves.csv",
+  "rows": 8760,
+  "max_abs_row_sum_mw": 1.0000000010279564e-06,
+  "modes_file": "p_curves_modes.csv",
+  "reps_file": "p_curves_mode_reps.csv",
+  "template": "reserve_first__load_following",
+  "curtail_split": "pro_rata",
+  "rated_mw": {
+   "pv_mw": 104.0,
+   "wt_mw": 0.0,
+   "load_imp_mw": 10.9,
+   "load_non_mw": 12.6
+  },
+  "sign": "+ delivers into the system, - absorbs; P_BESS discharge +, P_GRID import +, loads -",
+  "elements": [
+   "P_PV",
+   "P_WT",
+   "P_BESS",
+   "P_DG",
+   "P_GRID",
+   "P_LOAD_IMP",
+   "P_LOAD_NON"
+  ],
+  "state_columns": [
+   "STATE",
+   "MIXED",
+   "ON_PV",
+   "ON_WT",
+   "ON_BESS",
+   "ON_DG",
+   "SOC"
+  ],
+  "rep_min_dt_h": null,
+  "columns": 85,
+  "groups": [
+   {
+    "name": "Y0001",
+    "scenario": "Y0001",
+    "template": "reserve_first__load_following",
+    "plan": "base",
+    "scenario_class": "year",
+    "base_group": null,
+    "probability": 1.0,
+    "windows_h": [],
+    "source": {
+     "dir": "source/delivery",
+     "group": "Y0001"
+    }
+   },
+   {
+    "name": "Y0010",
+    "scenario": "Y0010",
+    "template": "reserve_first__load_following",
+    "plan": "base",
+    "scenario_class": "year",
+    "base_group": null,
+    "probability": null,
+    "windows_h": [],
+    "source": {
+     "dir": "source/delivery",
+     "group": "Y0010"
+    }
+   },
+   {
+    "name": "ISL_NIGHT_Y0001",
+    "scenario": "Y0001",
+    "template": "reserve_first__load_following",
+    "plan": "det:unplanned_islanding@354h/24h+gen_unit_failure@356h/22h",
+    "window_h": [
+     354.0,
+     379.0
+    ],
+    "rule": "max EENS, then max shed_non, then min SOC, then earliest",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "probability": null,
+    "windows_h": [
+     [
+      354.0,
+      379.0
+     ]
+    ],
+    "source": {
+     "dir": "source/delivery",
+     "group": "WORST_EVENT"
+    }
+   },
+   {
+    "name": "ISL_NIGHT_Y0010",
+    "scenario": "Y0010",
+    "template": "reserve_first__load_following",
+    "plan": "det:unplanned_islanding@354h/24h+gen_unit_failure@356h/22h",
+    "window_h": [
+     354.0,
+     379.0
+    ],
+    "rule": "max hourly P_GRID (import) peak over the year, then max import energy, then max EENS, then earliest",
+    "p_grid_peak_mw": 22.5,
+    "scenario_class": "window",
+    "base_group": "Y0010",
+    "probability": null,
+    "windows_h": [
+     [
+      354.0,
+      379.0
+     ]
+    ],
+    "source": {
+     "dir": "source/delivery",
+     "group": "MAX_IMPORT_EVENT"
+    }
+   },
+   {
+    "name": "ISL_DAY_Y0001",
+    "scenario": "Y0001",
+    "template": "reserve_first__load_following",
+    "plan": "case:unplanned_islanding@6462h/24h+gen_unit_failure@6464h/22h",
+    "window_h": [
+     6462.0,
+     6487.0
+    ],
+    "rule": "max EENS, then max shed_non, then min SOC, then earliest",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "probability": null,
+    "windows_h": [
+     [
+      6462.0,
+      6487.0
+     ]
+    ],
+    "source": {
+     "dir": "source/delivery_day",
+     "group": "WORST_EVENT"
+    }
+   },
+   {
+    "name": "ISL_DAY_Y0010",
+    "scenario": "Y0010",
+    "template": "reserve_first__load_following",
+    "plan": "case:unplanned_islanding@6462h/24h+gen_unit_failure@6464h/22h",
+    "window_h": [
+     6462.0,
+     6487.0
+    ],
+    "rule": "max hourly P_GRID (import) peak over the year, then max import energy, then max EENS, then earliest",
+    "p_grid_peak_mw": 22.5,
+    "scenario_class": "window",
+    "base_group": "Y0010",
+    "probability": null,
+    "windows_h": [
+     [
+      6462.0,
+      6487.0
+     ]
+    ],
+    "source": {
+     "dir": "source/delivery_day",
+     "group": "MAX_IMPORT_EVENT"
+    }
+   }
+  ],
+  "registry": {
+   "PV": {
+    "rated_MW": 104.0,
+    "source": "nameplate"
+   },
+   "WT": {
+    "rated_MW": 0.0,
+    "source": "nameplate"
+   },
+   "BESS": {
+    "rated_MW": 100.0,
+    "E_MWh": 400.0,
+    "soc_min": 0.05,
+    "soc_max": 0.95
+   },
+   "DG": {
+    "rated_MW": 27.0,
+    "unit_MW": 1.0,
+    "n_units": 27,
+    "source": "adapted: 1 duty + 1 standby set(s) of 33.75 MVA = 27 x 1.25 MVA @ PF 0.8; available = duty sets only",
+    "upstream": {
+     "rated_MW": 54.0,
+     "unit_MW": 27.0,
+     "n_units": 2
+    }
+   },
+   "GRID": {
+    "import_max_MW": 22.5,
+    "export_max_MW": 0.0
+   },
+   "LOAD_IMP": {
+    "rated_MW": 10.9,
+    "source": "nameplate"
+   },
+   "LOAD_NON": {
+    "rated_MW": 12.6,
+    "source": "nameplate"
+   }
+  },
+  "checks": {
+   "passed": true,
+   "items": [
+    {
+     "id": "A1",
+     "desc": "upstream p_columns_sha256 recomputed = config value = batch_summary value",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A2",
+     "desc": "upstream checks.passed (P1-P8) = true",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A3",
+     "desc": "year groups of every other delivery equal the primary delivery value by value (not counted twice)",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A4",
+     "desc": "event groups outside windows_h equal their base group (upstream data)",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A5",
+     "desc": "re-selected reps: merged-mode segments cannot win kinds they never had (bound grid_dg_max_MW)",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A6",
+     "desc": "p_curves.csv: |sum of the 7 P| <= 4e-6 MW on every row, every group (read-back tolerance)",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A7",
+     "desc": "participating hours: G has no DG; |P_BESS| <= rated; P_DG <= available; I/B pure hours P_GRID = 0",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A8",
+     "desc": "p_curves_modes.csv: sum of duration_h = 8760 / window hours per group (P4); no G + DG mode",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
+     "id": "A9",
+     "desc": "p_curves_mode_reps.csv: one-to-one with modes (P7), |sum of 7 P| <= 1e-6 (P8), kinds in direction",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    }
+   ],
+   "p_columns_sha256": "05872d114bb6b6fcf73def470909a48410e8b0aac675060b7cd07bcfc4c71196",
+   "by": "projects/tr4/adapt.py (re-check of adapted data; upstream P1-P8 in adapted.sources)"
+  },
+  "adapted": {
+   "by": "projects/tr4/adapt.py",
+   "config": {
+    "_note": "TR4 第 2 步输入适配参数（adapt.py）。路径相对本文件所在目录。标“假设值”的为暂定取值，资料到位后替换。",
+    "upstream": {
+     "repo": "BMGBMZZZZZ/fsm-mg",
+     "branch": "claude/sleepy-albattani-vhrk84",
+     "commit": "92ee7fc",
+     "_commit": "取数时的分支头（projects/tr4 v0.9）；delivery/ 与 v0.8 交付逐字节相同"
+    },
+    "sources": [
+     {
+      "dir": "source/delivery",
+      "p_columns_sha256": "8405673bf577f33961686085ec460b3fbc822b57330efd43f3640da60c14c952",
+      "take_year_groups": true,
+      "rename": {
+       "WORST_EVENT": "ISL_NIGHT_Y0001",
+       "MAX_IMPORT_EVENT": "ISL_NIGHT_Y0010"
+      },
+      "_rename": "1 月雨季傍晚离网 24 h + 柴发 N-1，窗口 [354, 379) h；柴发满带 23.49 MW"
+     },
+     {
+      "dir": "source/delivery_day",
+      "p_columns_sha256": "6923797d57a37f23d4a40334ef7dc868cfc98ce4728be7c465434197e84794e2",
+      "take_year_groups": false,
+      "rename": {
+       "WORST_EVENT": "ISL_DAY_Y0001",
+       "MAX_IMPORT_EVENT": "ISL_DAY_Y0010"
+      },
+      "_rename": "9 月晴天周日 06:00 起离网 24 h，窗口 [6462, 6487) h；孤网充电 73 MW、光伏满发 + 轻载、夜间只靠储能。组名沿用程序固定名，不代表最恶劣，故改名"
+     }
+    ],
+    "grid_dg_to_bess": true,
+    "_grid_dg_to_bess": "用户确认（Q1 = A）：并网 G 态柴发小出力（p_min_pu = 0 的结果，≤ 0.99 MW）改为柴发停机、储能补缺：P_BESS += P_DG，P_DG = 0，ON_DG = 0；SOC 不重算",
+    "grid_dg_max_MW": 0.99,
+    "_grid_dg_max_MW": "并网柴发段级出力上限，取自 fsm-mg projects/tr4/README.md §10.1（16 h，出力 ≤ 0.99 MW）；脚本据此断言改写后不会改变储能放电最大代表段",
+    "dg": {
+     "unit_MVA": 1.25,
+     "pf": 0.8,
+     "set_MVA": 33.75,
+     "sets_duty": 1,
+     "sets_standby": 1,
+     "_dg": "用户确认（Q2）：每套 33.75 MVA 为多台 1.25 MVA 机组聚合（27 台/套）；PF 0.8 → 单台 1.0 MW；1 用 1 备、任何时刻最多 1 套运行（第 1 步程序口径），可用装机 = 1 套 = 27 MW"
+    }
+   },
+   "sources": [
+    {
+     "dir": "source/delivery",
+     "p_columns_sha256": "8405673bf577f33961686085ec460b3fbc822b57330efd43f3640da60c14c952",
+     "files_sha256": {
+      "batch_summary.json": "54c7b16e7c19dd9e13a2726f517fbe9a2f3bbea5d4c63c715ee5ec1aeb7dacab",
+      "p_curves.csv": "5ad37812074d3e5f3050f4d79b8e9025bb4612eba5b05c6e2615c52164302ad3",
+      "p_curves_modes.csv": "67824f796a9975bf1f75786b9b1ab88801bf2d6c8fe4b36aad114cd40a18571a",
+      "p_curves_mode_reps.csv": "e28823dbdcc78955abe83b6639e6f9bc0cd6b42d922e4ad250a091f9f75f73e5"
+     }
+    },
+    {
+     "dir": "source/delivery_day",
+     "p_columns_sha256": "6923797d57a37f23d4a40334ef7dc868cfc98ce4728be7c465434197e84794e2",
+     "files_sha256": {
+      "batch_summary.json": "234a0f2b2d7149f16c4d4302d5d19737c64f05d0d5db6d58cd5036f9026ff09c",
+      "p_curves.csv": "c6dbfad0ae7a901a0019b7f21e4af1e049c91c8ad1f3a704046c15342c0d652f",
+      "p_curves_modes.csv": "9edf9f10ad6b84f34383522b624535973ad2eab5e16c824e595783094f978f76",
+      "p_curves_mode_reps.csv": "8ce5ec7ce041f5f0632fca0719fc3e08b42477343445e5764c8b6e5f10a8e626"
+     }
+    }
+   ]
+  }
+ }
+}
