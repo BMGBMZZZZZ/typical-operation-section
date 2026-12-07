@@ -358,5 +358,5 @@
  "warnings": [
   "类型 WT 的馈线数 n = 0（输入中该类 P 恒为 0）"
  ],
- "code_version": "tos 0.7.1 @ 3753f769a9ea"
+ "code_version": "tos 0.7.1 @ 4c4093931d78"
 }
