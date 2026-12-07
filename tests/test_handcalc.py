@@ -1,4 +1,4 @@
-"""手算验算（fsm-mg v0.22 示例 batch_p_curves.json 的批算产物，合成数据）。
+"""手算验算（fsm-mg v0.23 示例 batch_p_curves.json 的批算产物，合成数据）。
 
 手算过程见 README“手算验算”一节：直接读 p_curves.csv 的 TMY 列，在 STATE = G、MIXED = 0、
 ON = (1,1,1,0) 的 8760 h 中逐判据找最大值，并列取最早小时。
@@ -42,7 +42,7 @@ def test_tmy_g_six_extremes_match_hand(m5_batch_dir):
 
 def test_m5_end_to_end(m5_batch_dir, tmp_path):
     """全流程（仓库默认参数，电量误差口径 load，约 1 min）：断面数、覆盖、权重守恒、合并后的极值；
-    v0.7 回归：断面选取与 v0.6 示例输出逐项相同；柴发容量；写出后 check 通过。"""
+    回归：断面选取与基准（tests/data/baseline_section_keys.json）逐项相同；柴发容量；写出后 check 通过。"""
     root = Path(__file__).parents[1]
     p = load_params(root / "config" / "params.json")
     assert p["energy_err_basis"] == "load"
@@ -50,15 +50,15 @@ def test_m5_end_to_end(m5_batch_dir, tmp_path):
     al = load_allocation(root / "config" / "allocation.json", type_active_from_batch(bi))
     res = build_sections(bi, al, p)
     c = res.counts()
-    assert (c["extreme"], c["cluster"], c["mode"], c["total"]) == (10, 30, 4, 44)
+    assert (c["extreme"], c["cluster"], c["mode"], c["total"]) == (9, 30, 5, 44)
     assert [v["k"] for v in res.validation] == [11, 8, 11]
     # 只记录：各类按自身电量的误差（储能为稀疏变量，误差明显大于门槛）
     assert res.validation[1]["energy_err_own"]["BESS"] == pytest.approx(0.1457, abs=1e-3)
     assert all(v["energy_err_own"]["GRID"] <= 0.02 for v in res.validation)
     assert all(v["passed"] for v in res.validation)
-    assert res.coverage["modes_covered"] == res.coverage["modes_total"] == 9
+    assert res.coverage["modes_covered"] == res.coverage["modes_total"] == 10
     assert {(x["group"], x["n_sections"]) for x in res.coverage["supplemented"]} == \
-        {("TMY+low_re3d", 3), ("WORST_EVENT", 1)}
+        {("TMY+low_re3d", 3), ("WORST_EVENT", 2)}
     for wc in res.weight_check:
         assert wc["weight_sum_h"] == wc["hours_clustered"] == 8760
     ext = {(r["stratum"], r["criterion"]): (r["group"], r["hour"]) for r in res.extremes_table}
@@ -68,10 +68,12 @@ def test_m5_end_to_end(m5_batch_dir, tmp_path):
     # 孤网层没有 P_GRID 判据
     assert not any(k[0].startswith("I|") and k[1] in ("max_import", "max_export") for k in ext)
 
-    # v0.7 回归：44 张断面的 section_id、kind、group、hour、t_start_h 与 v0.6 out/sections.json 逐项相同
-    v06 = json.loads((Path(__file__).parent / "data" / "v06_section_keys.json").read_text())["sections"]
+    # 回归：44 张断面的 section_id、kind、group、hour、t_start_h 与基准逐项相同
+    base = json.loads((Path(__file__).parent / "data" / "baseline_section_keys.json").read_text())["sections"]
     keys = ("section_id", "kind", "group", "hour", "t_start_h")
-    assert [{k: s[k] for k in keys} for s in res.sections] == v06
+    assert [{k: s[k] for k in keys} for s in res.sections] == base
+    # fsm-mg v0.23：柴发在线时不再出现低于最小负载（1 台 × 0.3）的断面
+    assert not any(s["DG_low_loading"] for s in res.sections)
     # 柴发：P_DG,max = 1.6 → C_min = 1.6（2 台）、C_max = 2.4（3 台）
     assert (res.dg["P_DG_max_MW"], res.dg["C_min_MW"], res.dg["C_max_MW"]) == (1.6, 1.6, 2.4)
     for s in res.sections:
