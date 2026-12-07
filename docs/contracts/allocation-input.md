@@ -2,6 +2,7 @@
 
 > 版本 v0.7（与 `tos` v0.7.1 的实现一致）。代替 v0.6 及以前的 `config/instances.json`（逐个列实例）。第 2 步的定位：**把第 1 步的类型级有功 P，按你填写的馈线数与规则，分配成 N-0 下逐条馈线的功率分配表**，供各拓扑直接仿真。
 > 标“假设值”的数值为行业惯例取值，不是标准条文，可调整。实现：`tos/alloc.py`（读入与校验）、`tos/dg.py`（柴发容量）。
+> ✏️ v0.8：**schema 文件 `tos/schemas/allocation.v1.schema.json`**（JSON Schema 2020-12）定义单字段规则，`tos` 读入时先用它校验（装了 jsonschema 用 jsonschema，否则用 `tos/schemacheck.py` 的最小实现），再做下文的跨字段校验。编辑页 `tools/allocation-editor.html` 内嵌同一份 schema（`python tools/sync_schema.py` 同步）。规则与字段不变。
 
 ## 文件 `config/allocation.json`
 
@@ -38,6 +39,9 @@
 键以 `_` 开头或顶层 `note` 视为注释；其他未知键（含 `types.<T>` 内的拼写错误）报错。
 
 ## 校验（不通过时 `run` 退出码 2）
+
+分两层（`tos/alloc.py` 与编辑页相同）：① 单字段，由 schema 表达（必填、类型、取值范围、未知键、rule 与 weights 的对应、grid_forming 的形式、names 非空且同类不重复），全部错误一起报；② 跨字段，① 通过后检查（n 不得写成小数如 `2.0`、n = 0 与数据、weights 长度与之和、names 长度与全局唯一、grid_forming 指向储能馈线）。错误带字段位置（如 `types.PV.weights`）。一致性用例：`tests/data/allocation_cases/`。
+
 
 - 7 类都要给出，不得有未知类型；`n` 为非负整数（布尔、小数、负数都报错），DG 的 n ≤ 2；
 - `n = 0` 只允许出现在 P 恒为 0 的类型上（同时检查全部组参与本步的小时与 `p_curves_mode_reps.csv` 各段）；
