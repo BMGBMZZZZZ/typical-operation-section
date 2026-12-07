@@ -10,6 +10,9 @@
     BMGBMZZZZZ/cases projects/tr4/topology-study/topologies，T1–T4）。
     --standby 主用=备用：一用一备的元件（柴发、PCC）。分配表只挂主用，备用元件在对照表中单列；
     第 3 步在备用运行的方式下把主用的功率整体移到备用元件。
+    --merged 被并入元件=馈线：功率并入该馈线的元件（例：电动机并入同段重要负荷）。断面中不单独给功率，
+    须与馈线同一母线；第 3 步该元件 P 取 0（或从馈线中拆出），避免重复计入。
+    --nameplate 馈线=值:单位：覆盖对照表中的额定（例：并入电动机后的重要负荷 5.5 MVA）。
 输出：
     feeder_map.csv：每条馈线一行——类型、拓扑元件类别、各拓扑的并网母线、额定（MVA；负荷为 MW）。
 校核（任一不通过退出码 1）：
@@ -58,10 +61,14 @@ def main(argv=None) -> int:
     ap.add_argument("--allocation", required=True)
     ap.add_argument("--topology-dir", required=True)
     ap.add_argument("--standby", nargs="*", default=[])
+    ap.add_argument("--merged", nargs="*", default=[])
+    ap.add_argument("--nameplate", nargs="*", default=[])
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     alloc = json.loads(Path(a.allocation).read_text(encoding="utf-8"))
     standby = dict(s.split("=", 1) for s in a.standby)
+    merged = dict(s.split("=", 1) for s in a.merged)
+    nameplate = {k: v.split(":", 1) for k, v in (s.split("=", 1) for s in a.nameplate)}
     tops = sorted(p.name for p in Path(a.topology_dir).iterdir() if (p / "network.json").exists())
     els = {T: elements(json.loads((Path(a.topology_dir) / T / "network.json").read_text(encoding="utf-8")))
            for T in tops}
@@ -75,7 +82,10 @@ def main(argv=None) -> int:
         for t, nm, _ in feeders:
             if nm not in els[T]:
                 bad.append(f"{T}: 馈线 {nm} 不是拓扑源 / 荷元件")
-        covered = {nm for _, nm, _ in feeders} | set(standby.values())
+        covered = {nm for _, nm, _ in feeders} | set(standby.values()) | set(merged)
+        for m, f in merged.items():
+            if m not in els[T] or f not in els[T] or els[T][m]["bus"] != els[T][f]["bus"]:
+                bad.append(f"{T}: 并入元件 {m} 与馈线 {f} 不在同一母线")
         for eid in els[T]:
             if eid not in covered:
                 bad.append(f"{T}: 拓扑元件 {eid} 未被分配表或备用覆盖")
@@ -87,14 +97,25 @@ def main(argv=None) -> int:
     T0 = tops[-1]
     for t, nm, share in feeders:
         e = els[T0].get(nm, {})
-        rows.append({"feeder": nm, "type": t, "share": round(share, 9), "role": "duty" if nm in standby else "",
+        role = "duty" if nm in standby else ""
+        inc = [m for m, f in merged.items() if f == nm]
+        if inc:
+            role = "includes " + "+".join(inc)
+        rt, un = (float(nameplate[nm][0]), nameplate[nm][1]) if nm in nameplate else (e.get("rating"), e.get("unit"))
+        rows.append({"feeder": nm, "type": t, "share": round(share, 9), "role": role,
                      "element_kind": e.get("kind"), **{f"bus_{T}": els[T].get(nm, {}).get("bus") for T in tops},
-                     "rating": e.get("rating"), "rating_unit": e.get("unit")})
+                     "rating": rt, "rating_unit": un})
     for p, s in standby.items():
         e = els[T0].get(s, {})
         rows.append({"feeder": s, "type": next(t for t, nm, _ in feeders if nm == p), "share": "",
                      "role": f"standby of {p}", "element_kind": e.get("kind"),
                      **{f"bus_{T}": els[T].get(s, {}).get("bus") for T in tops},
+                     "rating": e.get("rating"), "rating_unit": e.get("unit")})
+    for m, fd in merged.items():
+        e = els[T0].get(m, {})
+        rows.append({"feeder": m, "type": next(t for t, nm, _ in feeders if nm == fd), "share": "",
+                     "role": f"merged into {fd} (P = 0 in sections)", "element_kind": e.get("kind"),
+                     **{f"bus_{T}": els[T].get(m, {}).get("bus") for T in tops},
                      "rating": e.get("rating"), "rating_unit": e.get("unit")})
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -102,7 +123,7 @@ def main(argv=None) -> int:
         w.writerows(rows)
     for b in bad:
         print("✗", b)
-    print(f"{len(feeders)} 条馈线 + {len(standby)} 个备用，拓扑 {', '.join(tops)}："
+    print(f"{len(feeders)} 条馈线 + {len(standby)} 个备用 + {len(merged)} 个并入元件，拓扑 {', '.join(tops)}："
           f"{'核对通过' if not bad else '核对不通过'} → {a.out}")
     return 1 if bad else 0
 

@@ -1,6 +1,6 @@
 # TR4 典型运行断面表（N-0，类型级）
 
-由 `annotate.py` 从 tos 输出生成（tos 0.7.1 @ 4c4093931d78；适配输入 p_columns_sha256 `b95191955544…`）。单位 MW；正 = 向系统发出（储能放电、下网为正，负荷为负）。柴发台数 = 容量 ÷ 单台 1 MW（1.25 MVA，PF 0.8）；C_min = 24 MW，C_max = 27 MW。馈线级功率见 `sections.csv` / `sections.json`。
+由 `annotate.py` 从 tos 输出生成（tos 0.7.1 @ c8a019b9c628-dirty；适配输入 p_columns_sha256 `b95191955544…`）。单位 MW；正 = 向系统发出（储能放电、下网为正，负荷为负）。柴发台数 = 容量 ÷ 单台 1 MW（1.25 MVA，PF 0.8）；C_min = 24 MW，C_max = 27 MW。馈线级功率见 `sections.csv` / `sections.json`。
 
 | 断面 | 类别 | 判据 / 代表类型 | 组（第 1 步来源） | 时刻 | dt h | 层 | PV 实际 / 可发 | BESS | DG | GRID | 重要 | 非重要 | SOC | 柴发台数 min / max | 权重 h | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

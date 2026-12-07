@@ -100,7 +100,7 @@
    }
   ]
  },
- "allocation_sha256": "b205f542147dfaafeb89363a1a750aa3ace75aeef8f1a33cab30310ef22da95a",
+ "allocation_sha256": "9d0358d47667bb584b2f0bba5db87aeb7ab884ab8549176858f800b89986758a",
  "params": {
   "short_stratum_share": 0.01,
   "energy_err_max": 0.02,
@@ -358,5 +358,5 @@
  "warnings": [
   "类型 WT 的馈线数 n = 0（输入中该类 P 恒为 0）"
  ],
- "code_version": "tos 0.7.1 @ 4c4093931d78"
+ "code_version": "tos 0.7.1 @ c8a019b9c628-dirty"
 }

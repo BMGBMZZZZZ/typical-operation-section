@@ -62,28 +62,16 @@
    "rule": "equal"
   },
   {
-   "instance_id": "MOTOR_I",
-   "type_id": "LOAD_IMP",
-   "share": 0.25216865,
-   "rule": "weights"
-  },
-  {
-   "instance_id": "MOTOR_II",
-   "type_id": "LOAD_IMP",
-   "share": 0.25216865,
-   "rule": "weights"
-  },
-  {
    "instance_id": "LOAD_I_IMPORTANT",
    "type_id": "LOAD_IMP",
-   "share": 0.24783135,
-   "rule": "weights"
+   "share": 0.5,
+   "rule": "equal"
   },
   {
    "instance_id": "LOAD_II_IMPORTANT",
    "type_id": "LOAD_IMP",
-   "share": 0.24783135,
-   "rule": "weights"
+   "share": 0.5,
+   "rule": "equal"
   },
   {
    "instance_id": "LOAD_I_GENERAL",

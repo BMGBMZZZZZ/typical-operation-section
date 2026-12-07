@@ -1,6 +1,6 @@
 {
   "schema": "allocation.v1",
-  "note": "TR4 功率分配表（N-0），馈线编号 = 拓扑元件编号（BMGBMZZZZZ/cases 分支 claude/friendly-keller-iu0mbm ae237e1，projects/tr4/topology-study/topologies/T1–T4/network.json，四套拓扑编号相同）。PV 4 回（PV_A–D，逆变器 25.6 MVA、阵列 28.8 MWp）均分；BESS 4 回（BESS_A–D，PCS 25.2 MVA）均分、孤网全部构网；重要负荷 = MOTOR_I/II（2.5 MW 机械 ÷ 效率 0.91 = 2.747 MW）+ LOAD_I/II_IMPORTANT（2.7 MW），按铭牌比例；非重要负荷 LOAD_I/II_GENERAL（6.3 MW）均分；柴发 1 用 1 备，挂 GEN_A（GEN_B 备用，对称）；外网 PCC 一用一备，挂 GRID_35_MINE（GRID_35_NEW 备用）；无风电。",
+  "note": "TR4 功率分配表（N-0），馈线编号 = 拓扑元件编号（BMGBMZZZZZ/cases 分支 claude/friendly-keller-iu0mbm ae237e1，projects/tr4/topology-study/topologies/T1–T4/network.json，四套拓扑编号相同）。PV 4 回（PV_A–D，逆变器 25.6 MVA、阵列 28.8 MWp）均分；BESS 4 回（BESS_A–D，PCS 25.2 MVA）均分、孤网全部构网；重要负荷（用户确认 v0.4：电动机并入重要负荷，单台电动机按 3.35 MVA（拓扑 2.5 MW 机械、η 0.91、cos φ 0.82），每段 3.35 + 3.0 = 6.35 MVA、两段合计 12.7 MVA（算术和，偏保守））按 10 kV 两段各一回 LOAD_I/II_IMPORTANT 均分，MOTOR_I/II 不单独分功率；非重要负荷 LOAD_I/II_GENERAL（6.3 MW）均分；柴发 1 用 1 备，挂 GEN_A（GEN_B 备用，对称）；外网 PCC 一用一备，挂 GRID_35_MINE（GRID_35_NEW 备用）；无风电。",
   "types": {
     "PV": {
       "n": 4,
@@ -23,14 +23,8 @@
       "n": 1
     },
     "LOAD_IMP": {
-      "n": 4,
-      "rule": "weights",
-      "weights": [
-        0.25216865,
-        0.25216865,
-        0.24783135,
-        0.24783135
-      ]
+      "n": 2,
+      "rule": "equal"
     },
     "LOAD_NON": {
       "n": 2,
@@ -57,8 +51,6 @@
       "GRID_35_MINE"
     ],
     "LOAD_IMP": [
-      "MOTOR_I",
-      "MOTOR_II",
       "LOAD_I_IMPORTANT",
       "LOAD_II_IMPORTANT"
     ],
