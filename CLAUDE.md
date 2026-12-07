@@ -25,5 +25,5 @@
 - `tos/inputs.py`（M1）、`tos/alloc.py`（M2 功率分配表 allocation.v1）、`tos/extremes.py` / `tos/cluster.py` / `tos/sections.py`（M3，含构网馈线 `grid_forming`）、`tos/dg.py`（柴发最小 / 最大运行方式）、`tos/output.py` / `tos/check.py` / `tos/cli.py`（M4）；schema 在 `tos/schemas/`。
 - 输入：第 1 步 p_curves 产物 + 功率分配表 `config/allocation.json`（`docs/contracts/allocation-input.md`）；命令行 `python -m tos run --batch-dir <dir> --allocation config/allocation.json --out out/`。只出 N-0。
 - 参数在 `config/params.json`；`energy_err_basis` 已确认取 `load`（v0.6）。柴发参数（rho_max、low_loading、unit_MW）在分配表 `types.DG` 中。
-- 测试 `python -m pytest -q`（约 2 min）；`tests/data/m5_batch/` 为 fsm-mg v0.22 示例批算产物（合成数据）；`tests/data/v06_section_keys.json` 为 v0.6 断面选取键，断面选取规则不变时回归比对须逐项相同。
+- 测试 `python -m pytest -q`（约 2 min）；`tests/data/m5_batch/` 为 fsm-mg v0.23（main `8b1fffd`）示例批算产物（合成数据）；`tests/data/baseline_section_keys.json` 为断面选取回归基准，断面选取规则不变时须逐项相同；上游数据更新时重新生成基准，并在提交说明中列出断面增减。
 - 重新生成 `out/` 须用已提交的代码（`code_version` 不带 `-dirty`）：覆盖写入，不要先删除 `out/`。

@@ -53,7 +53,7 @@
 
 ### 2.6 方式补充 mode ✏️
 - 方式清单取 `p_curves_modes.csv`（每组每种方式一行），排除 state = D。
-- 对每种（组, state, on_*）组合：✏️ v0.5 确认按（组, 方式）判定——若 §2.5 已有**本组**断面落在该层，跳过（其他组的断面不算覆盖，保证不遗漏；示例中 WORST_EVENT 的 G 方式因此补到复网后满充下网 3.86 MW 的段，该小时是 MIXED，小时级极值抓不到）；否则取 `p_curves_mode_reps.csv` 中该方式的**全部行**，每行生成一张断面，kind = `mode`，权重 0，`criteria` = 该行 `rep_kind` 拆分后的列表（`BESS_DIS_MAX` / `BESS_CH_MAX` / `IMPORT_MAX` / `EXPORT_MAX` / `IDLE`），`t_start_h`、`dt_h` 取该行。一种方式最多 4 张；行数少于 4 表示该方式没有相应方向的功率，不是缺数据。
+- 对每种（组, state, on_*）组合：✏️ v0.5 确认按（组, 方式）判定——若 §2.5 已有**本组**断面落在该层，跳过（其他组的断面不算覆盖，保证不遗漏；示例中 WORST_EVENT 的 G 方式因此补到复网后满充（−2.0 MW）与下网最大 3.87 MW 的两段，所在小时是 MIXED，小时级极值抓不到）；否则取 `p_curves_mode_reps.csv` 中该方式的**全部行**，每行生成一张断面，kind = `mode`，权重 0，`criteria` = 该行 `rep_kind` 拆分后的列表（`BESS_DIS_MAX` / `BESS_CH_MAX` / `IMPORT_MAX` / `EXPORT_MAX` / `IDLE`），`t_start_h`、`dt_h` 取该行。一种方式最多 4 张；行数少于 4 表示该方式没有相应方向的功率，不是缺数据。
 - **不用** `p_curves_modes.csv` 的 `rep_*`（只为兼容保留，并列规则与新表不同）。
 - 代表段可能是秒级段（只在它本身是该方向极值时出现，如 SOC 到限前的充电段）。本步不过滤，`dt_h` 原样写入断面；需要排除时由第 1 步 batch 的 `p_curves.rep_min_dt_h` 控制，该值写入 manifest。`below_min_dt = 1` 的行照常取用，并写入 `warnings`。
 - 目的：保留小时平均后消失的短时运行方式（如储能单独带孤网的桥接段），它们决定第 6 步的最小短路方式。
@@ -85,7 +85,7 @@
 |---|---|
 | 分配守恒 | 同类馈线 ΣP = 类型 P（1e-9），符号一致；馈线与 instances.json 一致 |
 | 构网与柴发 ✏️ | 孤网断面 `grid_forming` 非空且类型正确；C_min ≤ C_max；负载率 = P_DG ÷ C；手算 C_min = 1.6、C_max = 2.4 MW |
-| 回归 ✏️ | v0.7 示例 44 张断面的 section_id、kind、group、hour、t_start_h 与 v0.6 输出逐项相同（`tests/data/v06_section_keys.json`） |
+| 回归 ✏️ | 示例 44 张断面的 section_id、kind、group、hour、t_start_h 与基准逐项相同（`tests/data/baseline_section_keys.json`）。v0.7 实现时已核对与 v0.6 输出逐项相同（fsm-mg v0.22 数据）；v0.7.2 换为 fsm-mg v0.23 数据后重新生成基准 |
 | 物理自洽 | 每个断面类型级 7 个 P 之和 \|·\| ≤ 4×10⁻⁶ MW（✏️ v0.5，读回容差） |
 | 权重守恒 | 每个 year 组：聚类权重之和 = 参与聚类各层的总小时数 |
 | 方式覆盖 | p_curves_modes.csv 中每种非 D 组合至少对应一张断面；✏️ 未被 §2.5 覆盖的方式，断面数 = `p_curves_mode_reps.csv` 中该方式的行数 |
@@ -101,6 +101,7 @@
 | 仓库 v0.1 | 对齐 fsm-mg 交付包：按模板分组；事件组合按 window；D 态不出断面 |
 | 仓库 v0.2 | 对齐 fsm-mg v0.21：probability 不跨场景加权；弃电次序；铭牌额定值 |
 | 仓库 v0.3 | 输入改为 p_curves 产物（模板、场景、事件由第 1 步选定）；取消事件断面，新增方式补充断面；< 1% 层只取极值；符号改为“发出为正、吸收为负”；弃电次序在第 1 步 batch 的 `p_curves.curtail_split` 设定 |
+| 仓库 v0.7.2 | 示例与测试数据换为 fsm-mg v0.23（柴发紧急启动段按已投运分配；WORST_EVENT 换为 TMY@4167 h）：断面 44 张（9 / 30 / 5），无柴发低负载断面；回归基准改为 baseline_section_keys.json（v0.6 回归结束） |
 | 仓库 v0.7.1 | 柴发最小方式下限：出现过 ON_DG = 1 时 C_min 至少 1 台（原公式在 P_DG 恒为 0 时给 0，按 0 容量算灵敏度会出错）；示例不变 |
 | 仓库 v0.7 | 实现（`tos` v0.7.0）：定位收敛为功率分配表（allocation.v1：馈线数 + 规则，只出 N-0）；网络元件 N-1 / N-2 归第 3 步，负荷不做 n-1 / n-2，储能 PCS N-1 预留；柴发按容量给最小（项目级、ρ_max = 1.0、单台取整、不超过装机）/ 最大（装机）运行方式；孤网储能馈线默认全部构网、均分；第 2 层状态码不进本步；更正“按比例分摊偏保守” |
 | 仓库 v0.6 | 电量误差口径确认取 `load`（按层内负荷电量归一），设为默认；manifest 增加 `energy_err_own` |
