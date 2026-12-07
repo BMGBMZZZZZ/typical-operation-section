@@ -34,7 +34,7 @@
    "SOC"
   ],
   "rep_min_dt_h": null,
-  "columns": 85,
+  "columns": 99,
   "groups": [
    {
     "name": "Y0001",
@@ -161,6 +161,31 @@
      "dir": "source/delivery_day",
      "group": "MAX_IMPORT_EVENT"
     }
+   },
+   {
+    "scenario": "Y0001",
+    "template": "reserve_first__load_following",
+    "plan": "case:unplanned_islanding@6462h/24h+gen_unit_failure@6464h/22h",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "probability": null,
+    "name": "ISL_DAY_CURT_Y0001",
+    "window_h": [
+     6467.0,
+     6473.0
+    ],
+    "windows_h": [
+     [
+      6467.0,
+      6473.0
+     ]
+    ],
+    "rule": "derived by projects/tr4/adapt.py: island hours with BESS and GRID idle; IDLE rep = hour of max PV curtailment (P_PV_avail - P_PV), earliest on tie",
+    "source": {
+     "dir": "source/delivery_day",
+     "group": "WORST_EVENT",
+     "derived_from": "ISL_DAY_Y0001"
+    }
    }
   ],
   "registry": {
@@ -234,6 +259,13 @@
      "first": []
     },
     {
+     "id": "A10",
+     "desc": "sub_windows: inside a source window; one pure I/B mode; P_BESS = P_GRID = 0 (IDLE rep legitimate)",
+     "passed": true,
+     "n_fail": 0,
+     "first": []
+    },
+    {
      "id": "A5",
      "desc": "re-selected reps: merged-mode segments cannot win kinds they never had (bound grid_dg_max_MW)",
      "passed": true,
@@ -269,7 +301,7 @@
      "first": []
     }
    ],
-   "p_columns_sha256": "05872d114bb6b6fcf73def470909a48410e8b0aac675060b7cd07bcfc4c71196",
+   "p_columns_sha256": "b9519195554478d13a66eaa977f9f7e33fe4e254e230f985a01efd5d23a546e9",
    "by": "projects/tr4/adapt.py (re-check of adapted data; upstream P1-P8 in adapted.sources)"
   },
   "adapted": {
@@ -304,6 +336,19 @@
       "_rename": "9 月晴天周日 06:00 起离网 24 h，窗口 [6462, 6487) h；孤网充电 73 MW、光伏满发 + 轻载、夜间只靠储能。组名沿用程序固定名，不代表最恶劣，故改名"
      }
     ],
+    "sub_windows": [
+     {
+      "name": "ISL_DAY_CURT_Y0001",
+      "from_group": "ISL_DAY_Y0001",
+      "window_h": [
+       6467,
+       6473
+      ],
+      "pv_avail_profile": "source/profiles_y1.csv",
+      "_note": "用户确认（v0.2）：补“孤网 + 光伏满发 + 储能已满”断面。2026-09-27 11:00–17:00，储能 SOC 0.95、P = 0，光伏限功率跟负荷（15–17 MW）；代表小时取弃光最大（6467 h：可发 104 MW、实际 15 MW、弃光 89 MW）。只取 Y0001 来源：Y0010 同时段 6468–6472 h 的 P 与 Y0001 逐值相同（光伏出力 = 负荷），6467 h 仍在充电，不重复取"
+     }
+    ],
+    "_sub_windows": "tos 极值判据不含弃光 / 可发功率；从已有事件组截取储能与电网都空闲的孤网时段作 window 组，配一行 IDLE 代表段，由方式补充出断面（tos 按（组, 方式）判定覆盖）",
     "grid_dg_to_bess": true,
     "_grid_dg_to_bess": "用户确认（Q1 = A）：并网 G 态柴发小出力（p_min_pu = 0 的结果，≤ 0.99 MW）改为柴发停机、储能补缺：P_BESS += P_DG，P_DG = 0，ON_DG = 0；SOC 不重算",
     "grid_dg_max_MW": 0.99,

@@ -15,6 +15,9 @@
   1. 核对上游：p_columns_sha256 重算 = 配置值；checks.passed = true。
   2. 合并：全年组（Y0001、Y0010）取 delivery/；delivery_day/ 的全年组须与之逐值相同（不重复计入）。
      两份交付的事件组按 rename 改名（上游固定组名 WORST_EVENT / MAX_IMPORT_EVENT 不反映内容）。
+  2b. 子窗口组（sub_windows，用户确认 v0.2）：从已有事件组截取“孤网、储能与电网 P = 0”的连续小时作新的
+     window 组（窗口外复制基准组），配一行 IDLE 代表段（弃光 = 可发 − 实际最大的小时，可发取第 1 步 profiles），
+     使 tos 的方式补充出一张“储能满充 + 光伏限功率”断面（tos 极值判据不含弃光）。
   3. 并网柴发小出力改写（grid_dg_to_bess，用户确认 Q1 = A）：STATE = G 的小时与方式代表段，
      P_BESS += P_DG，P_DG = 0，ON_DG = 0；方式清单中 G + 柴发方式并入同投运的无柴发方式
      （时长、段数相加）；代表段按 fsm-mg 选段规则（指标最大 → 时长较长 → 较早）重选。
@@ -236,6 +239,53 @@ def main(argv=None) -> int:
         reps += [dict(m, group=g) for m in x["reps"] if m["group"] == old]
     mode_header = list(src[0]["modes"][0].keys())
     rep_header = list(src[0]["reps"][0].keys())
+
+    # ---------- 2b 子窗口组（sub_windows）：储能空闲时段的弃光最大断面 ----------
+    # tos 的 6 个极值判据不含弃光 / 可发功率，储能 P = 0 的“满充 + 光伏限功率”时段选不出来。
+    # 从已有事件组截一段（全部为同一孤网方式、储能与电网 P = 0）作新的 window 组，配一行 IDLE 代表段
+    # （取弃光 = 可发 − 实际最大的小时，并列取较早），由 tos 的方式补充出一张断面。只用 p_curves 的真实小时值。
+    report["sub_windows"] = []
+    bad = []
+    for sw in cfg.get("sub_windows", []):
+        fg = next(g for g in groups if g["name"] == sw["from_group"])
+        a0, a1 = int(sw["window_h"][0]), int(sw["window_h"][1])
+        if not any(w0 <= a0 and a1 <= w1 for w0, w1 in fg["windows_h"]):
+            raise SystemExit(f"子窗口 {sw['name']} 不在 {fg['name']} 的窗口内")
+        with open(base / sw["pv_avail_profile"], newline="", encoding="utf-8") as f:
+            avail = [float(r["pv_mw"]) for r in csv.DictReader(f)]
+        hs = list(range(a0, a1))
+        fn = fg["name"]
+        key0 = None
+        for h in hs:
+            r = rows[h]
+            key = (r[f"{fn}__STATE"],) + tuple(r[f"{fn}__ON_{t}"] for t in ("PV", "WT", "BESS", "DG"))
+            key0 = key0 or key
+            if (key != key0 or r[f"{fn}__MIXED"] != "0" or key[0] not in ("I", "B")
+                    or abs(float(r[f"{fn}__P_BESS"])) > ACTIVE_EPS or abs(float(r[f"{fn}__P_GRID"])) > ACTIVE_EPS):
+                bad.append({"sub_window": sw["name"], "hour": h, "why": "not one pure island mode with BESS / GRID idle"})
+        best = min(hs, key=lambda h: (-(avail[h] - float(rows[h][f"{fn}__P_PV"])), h))
+        name = sw["name"]
+        groups.append({**{k: v for k, v in fg.items() if k not in ("name", "windows_h", "window_h", "rule", "source")},
+                       "name": name, "window_h": [float(a0), float(a1)], "windows_h": [[float(a0), float(a1)]],
+                       "rule": "derived by projects/tr4/adapt.py: island hours with BESS and GRID idle; "
+                               "IDLE rep = hour of max PV curtailment (P_PV_avail - P_PV), earliest on tie",
+                       "source": {**fg["source"], "derived_from": fn}})
+        gnames.append(name)
+        header += [f"{name}__{c}" for c in ELEMENTS + STATE_COLS]
+        for r in rows:
+            for c in ELEMENTS + STATE_COLS:   # 窗口外由 3e 复制基准组
+                r[f"{name}__{c}"] = r[f"{fn}__{c}"]
+        rb = rows[best]
+        st = dict(zip(("state", "on_PV", "on_WT", "on_BESS", "on_DG"), key0))
+        modes.append({"group": name, **st, "duration_h": fmt(Decimal(a1 - a0)), "n_segments": str(a1 - a0),
+                      "rep_t_start_h": f"{best:.1f}", "rep_dt_h": "1.0",
+                      **{f"rep_{e}": rb[f"{fn}__{e}"] for e in ELEMENTS}, "rep_SOC": rb[f"{fn}__SOC"]})
+        reps.append({"group": name, **st, "rep_kind": "IDLE", "t_start_h": f"{best:.1f}", "dt_h": "1.0",
+                     **{e: rb[f"{fn}__{e}"] for e in ELEMENTS}, "SOC": rb[f"{fn}__SOC"], "below_min_dt": "0"})
+        report["sub_windows"].append({"name": name, "from_group": fn, "window_h": [a0, a1], "rep_hour": best,
+                                      "P_PV_MW": float(rb[f"{fn}__P_PV"]), "P_PV_avail_MW": avail[best],
+                                      "curtail_MW": round(avail[best] - float(rb[f"{fn}__P_PV"]), 6)})
+    ck.add("A10", "sub_windows: inside a source window; one pure I/B mode; P_BESS = P_GRID = 0 (IDLE rep legitimate)", bad)
 
     # ---------- 3 并网柴发小出力 → 储能 ----------
     if cfg["grid_dg_to_bess"]:

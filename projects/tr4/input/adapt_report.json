@@ -94,8 +94,26 @@
   "ISL_DAY_Y0010": {
    "hours": [],
    "sum_P_DG_MWh": 0.0
+  },
+  "ISL_DAY_CURT_Y0001": {
+   "hours": [],
+   "sum_P_DG_MWh": 0.0
   }
  },
+ "sub_windows": [
+  {
+   "name": "ISL_DAY_CURT_Y0001",
+   "from_group": "ISL_DAY_Y0001",
+   "window_h": [
+    6467,
+    6473
+   ],
+   "rep_hour": 6467,
+   "P_PV_MW": 15.0,
+   "P_PV_avail_MW": 104.0,
+   "curtail_MW": 89.0
+  }
+ ],
  "merged_modes": [
   {
    "group": "Y0001",
@@ -138,6 +156,13 @@
    "first": []
   },
   {
+   "id": "A10",
+   "desc": "sub_windows: inside a source window; one pure I/B mode; P_BESS = P_GRID = 0 (IDLE rep legitimate)",
+   "passed": true,
+   "n_fail": 0,
+   "first": []
+  },
+  {
    "id": "A5",
    "desc": "re-selected reps: merged-mode segments cannot win kinds they never had (bound grid_dg_max_MW)",
    "passed": true,
@@ -175,10 +200,10 @@
  ],
  "passed": true,
  "output_sha256": {
-  "batch_summary.json": "e2b8d53b598c3164dcdf44fb7ddecf42b95eaf3518691acadd8da3d5aa8d4ee5",
-  "p_curves.csv": "e1f4659457228c96cbb240a42aa83a42aeeccb81813d0aeb66b7e03e8c1c607f",
-  "p_curves_modes.csv": "4622fb7c29c2ec20a0b599b9725a2d1abc0c52cbe9993fd554b7878e6c830167",
-  "p_curves_mode_reps.csv": "0bf119ac490c713a90f1498966e2834b891637985aa26f3628936e86022bd817"
+  "batch_summary.json": "5eef3f8a8228abee04d12da6071b74137ecbe8b702560f9502e6dc0cce562f82",
+  "p_curves.csv": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+  "p_curves_modes.csv": "f8ceebec9285e6c819bed8dfbb7509567dd8e4dda5a0bedbd3bcb617dfaf4233",
+  "p_curves_mode_reps.csv": "8c9f4c7ffe5575b0c80bd11b28e8ce45a21b69c84aff8d301071c41edc2bd10a"
  },
- "output_p_columns_sha256": "05872d114bb6b6fcf73def470909a48410e8b0aac675060b7cd07bcfc4c71196"
+ "output_p_columns_sha256": "b9519195554478d13a66eaa977f9f7e33fe4e254e230f985a01efd5d23a546e9"
 }
