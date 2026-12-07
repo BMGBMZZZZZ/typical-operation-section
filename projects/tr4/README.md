@@ -1,6 +1,8 @@
-# TR4 微电网：第 2 步典型运行断面（标准 case v0.5）
+# TR4 微电网：第 2 步典型运行断面（标准 case v0.6）
 
-> ✏️ 本次（v0.5）：**电动机回路拆出**（方案 B，用户确认）——`tos` 仍按 v0.4 出 2 回重要负荷（程序与 `sections.json` 不变）；新增后处理 `split_motor.py`，按每张断面代表小时的第 1 步负荷源数据（`TR4_load_8760_v0_2.csv`，fsm-mg `92ee7fc`，已交付数据，**不重跑第 1 步**）把 MOTOR_I/II 实际功率拆出，重要负载其余部分Ⅰ/Ⅱ段均分，输出元件级功率表 `out/tr4_element_P.csv`（T1–T4 全部 18 个源 / 荷元件）。代表点上的电动机偏差消除：**S002**（分段检修，MOTOR_I 停）、S018（停产，两台停）。更正 v0.3.1“检修小时未被选为代表点”的说法——S002 就在检修时段。
+> ✏️ 本次（v0.6）：**电动机起动前状态**（用户确认）——在 S001、S004、S036、S039 四张峰荷断面上分别停 MOTOR_I / MOTOR_II，派生 8 个起动前状态 `out/tr4_motor_start.csv`；停掉的功率由构网元件承担，并网时 PCC 不倒送（防逆流），由储能减少放电（§4.8）。tos 输出、元件级功率表不变。
+>
+> v0.5：**电动机回路拆出**（方案 B，用户确认）——`tos` 仍按 v0.4 出 2 回重要负荷（程序与 `sections.json` 不变）；新增后处理 `split_motor.py`，按每张断面代表小时的第 1 步负荷源数据（`TR4_load_8760_v0_2.csv`，fsm-mg `92ee7fc`，已交付数据，**不重跑第 1 步**）把 MOTOR_I/II 实际功率拆出，重要负载其余部分Ⅰ/Ⅱ段均分，输出元件级功率表 `out/tr4_element_P.csv`（T1–T4 全部 18 个源 / 荷元件）。代表点上的电动机偏差消除：**S002**（分段检修，MOTOR_I 停）、S018（停产，两台停）。更正 v0.3.1“检修小时未被选为代表点”的说法——S002 就在检修时段。
 >
 > v0.4：**电动机并入重要负荷**（用户确认）——重要负荷由 4 回改为 10 kV 两段各一回 `LOAD_I_IMPORTANT` / `LOAD_II_IMPORTANT`，均分；MOTOR_I/II 不再单独分功率（断面中 P = 0，第 3 步避免重复计入）；单台电动机按 3.35 MVA，每回额定 3.0 + 3.35 = 6.35 MVA。停产时段的馈线偏差消失，分段检修的段间偏差（约 1.2 MW）仍在（§4.5）。只改分配表与 `topology_map.py`（新增 `--merged`、`--nameplate`）；42 张断面除馈线列外逐项不变，新重要负荷馈线 = 原电动机 + 重要负载馈线（差 ≤ 1e-9 MW）。
 >
@@ -25,7 +27,7 @@ python projects/tr4/topology_map.py --allocation projects/tr4/allocation.json --
 ```
 
 ```bash
-python projects/tr4/split_motor.py --tos-out projects/tr4/out --load projects/tr4/source/TR4_load_8760_v0_2.csv --feeder-map projects/tr4/out/feeder_map.csv --motor MOTOR_I=P_motor_1_kw MOTOR_II=P_motor_2_kw --out projects/tr4/out/tr4_element_P.csv
+python projects/tr4/split_motor.py --tos-out projects/tr4/out --load projects/tr4/source/TR4_load_8760_v0_2.csv --feeder-map projects/tr4/out/feeder_map.csv --motor MOTOR_I=P_motor_1_kw MOTOR_II=P_motor_2_kw --out projects/tr4/out/tr4_element_P.csv --motor-start S001 S004 S036 S039 --motor-start-out projects/tr4/out/tr4_motor_start.csv
 ```
 
 ```bash
@@ -53,6 +55,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | `annotate.py` | 断面表注释脚本，不改 tos 输出 |
 | ✏️ `split_motor.py` | 电动机拆分脚本：tos 断面 + 负荷源数据 → 元件级功率表（输入、输出、假设、校核见文件头） |
 | ✏️ `out/tr4_element_P.csv` | **元件级功率表（第 3 步取用口径）**：每张断面一行，T1–T4 全部 18 个源 / 荷元件各一列（MW），含代表小时与 `operation_state` |
+| ✏️ `out/tr4_motor_start.csv` | 电动机起动前状态 8 个（§4.8） |
 | `out/tr4_sections.md` / `.csv` | **TR4 断面表**：各元件 P、SOC、光伏可发 / 实际、柴发台数假设、来源、权重、✏️ 逆变器 / PCS 单台负载率、备注 |
 | ✏️ `out/feeder_map.csv` | 馈线 → 拓扑元件 / 母线对照（✏️ v0.5 起第 3 步取 `tr4_element_P.csv`，列名 = 元件编号） |
 
@@ -185,6 +188,20 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | ⚠ 额定差异 | 第 1 步光伏 104 MWac，拓扑逆变器合计 102.4 MVA（拓扑短路比计算亦按 102.4 MVA）。储能 100 MW 对 PCS 100.8 MVA。PCS 在 23 MW 有功时，无功余量 √(25.2² − 23²) ≈ 10.3 Mvar（每台），无功分配由第 3 步定 |
 | 第 3 步取用 | 每个断面 × 每个方式：✏️ 取 `out/tr4_element_P.csv`，列名即元件编号（MOTOR_I/II 已单独拆出，与 LOAD_x_IMPORTANT 不重复；电动机 P = 0 即该断面停机，短路计算不计其反馈）；不要再用 `sections.csv` 的 `P__LOAD_x_IMPORTANT`（含电动机）；柴发 / PCC 按方式选主用或备用；Q / cosφ、电容器、Z 型变、开关位、事故由拓扑侧决定 |
 
+### 4.8 ✏️ 电动机起动前状态（v0.6，用户确认）
+
+用于第 3 步电动机起动校核：在峰荷断面上停一台电动机，作为起动前状态；起动后状态就是原断面。由 `split_motor.py --motor-start` 生成 `out/tr4_motor_start.csv`（格式同 `tr4_element_P.csv`，另加 `base_section`、`motor_started`、`motor_P_after_MW`、`balanced_by`）。
+
+| 项 | 内容 |
+|---|---|
+| 基础断面 | S001（并网峰荷 23.49 MW，储能全带）、S004（孤网 + 柴发满带 23.49 MW，储能构网）、S036 / S039（孤网纯储能构网，负荷 23.49 MW，Y0001 / Y0010） |
+| 停哪台 | MOTOR_I、MOTOR_II 各一个，共 **8 个**起动前状态，编号 `<基础断面>-MS-<电动机>` |
+| 功率平衡 | 停掉的 2.745 MW 由构网元件承担：孤网由 BESS_A–D 均分（每台 0.686 MW）；并网先减 PCC 下网，PCC 不倒送（第 1 步 `GRID.export_max_MW = 0`，防逆流），S001 下网已为 0，所以由 BESS_A–D 均分减少放电（每台 5.873 → 5.186 MW）。其余元件不变 |
+| 校核 | 基础断面中该电动机在运行；派生前后元件之和不变；储能单台 \|P\| ≤ 额定 × 1.10。**全部通过** |
+| 严苛程度（定性，待第 3 步计算） | 孤网纯储能（S036 / S039）最严苛：短路电流受 PCS 过流能力限制（以厂家数据为准），起动电流约 6 × 3.35 ≈ 20 MVA、功率因数低，关注电压跌落和 PCS 限流 / 保护动作；S004 有同步机次暂态支撑但柴发满载，关注频率 / 电压瞬降及励磁、调速响应；S001 外网强（Ssc,max 1016 MVA），压降主要由主变阻抗决定 |
+| 分岛 | T4 分岛方式（T4-M03）下Ⅰ、Ⅱ段分属两个岛：Ⅰ岛有 GEN_A，Ⅱ岛只有 BESS_C/D，MOTOR_II 起动更弱，由第 3 步按方式校核 |
+| 不在本步 | 起动过程本身（静态压降、RMS / EMT 动态）、起动方式（直接 / 软起 / 变频）、电动机与负载转矩特性 |
+
 ## 5 结果
 
 | 项 | 值 |
@@ -279,3 +296,4 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | v0.3.1 | 更正：分段检修（一台电动机停）时 10 kV 分段 / 主变有约 1.2 MW 段间偏差（§4.5）；只改文档 |
 | v0.4 | 用户确认电动机并入重要负荷：LOAD_IMP 2 回均分，单台电动机 3.35 MVA、每回 6.35 MVA；topology_map.py 增加 `--merged` / `--nameplate`；断面除馈线列外不变；程序与数据不变 |
 | v0.5 | 方案 B：新增 `split_motor.py` 与元件级功率表 `tr4_element_P.csv`（电动机按代表小时实际值拆出，第 3 步取用口径）；`annotate.py` 标注电动机停机（S002、S018）；更正 S002 位于分段检修时段；source 增加负荷源数据；tos 输出与断面不变，不重跑第 1 步 |
+| v0.6 | 电动机起动前状态：S001、S004、S036、S039 × MOTOR_I / MOTOR_II = 8 个（`tr4_motor_start.csv`）；并网防逆流时由储能平衡；tos 输出与元件级功率表不变 |

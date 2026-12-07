@@ -22,6 +22,14 @@
     a. 负荷源数据该小时 P_load_kw = −(LOAD_IMP + LOAD_NON)（小时对齐）；
     b. 重要负荷去掉电动机后 ≥ 0；电动机 ≤ 额定（MW 电功率，feeder_map）；
     c. 拆分前后重要负荷合计相等；全部元件之和 = tos 各类型之和（功率平衡不变）。
+电动机起动前状态（v0.6，用户确认；给 --motor-start 时）：
+    对每张指定的基础断面、每台电动机，派生一个“该电动机停机、待起动”的起动前状态：
+    该电动机 P = 0，停掉的功率由该断面的构网元件（tos grid_forming）均分承担，其余元件不变；起动后状态即原断面。
+    孤网：全部构网储能均分。并网：先减少 PCC 下网，但 PCC 不低于 −--grid-export-max（默认 0，第 1 步
+    registry GRID.export_max_MW = 0，防逆流），不足部分由储能（BESS 各回）均分减少放电 / 增加充电。
+    编号 <基础断面>-MS-<电动机>。
+    校核：基础断面中该电动机在运行（P < 0）；派生前后元件之和不变；储能单台 |P| ≤ 额定 × --overload-max。
+    输出 --motor-start-out。
 适用范围：只用于 TR4 v0.5 分配（LOAD_IMP 2 回，电动机并入）；不改 tos 输出。
 """
 from __future__ import annotations
@@ -43,6 +51,10 @@ def main(argv=None) -> int:
     ap.add_argument("--feeder-map", required=True)
     ap.add_argument("--motor", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--motor-start", nargs="*", default=[], help="起动前状态的基础断面编号")
+    ap.add_argument("--motor-start-out")
+    ap.add_argument("--grid-export-max", type=float, default=0.0)
+    ap.add_argument("--overload-max", type=float, default=1.10)
     a = ap.parse_args(argv)
     secs = json.loads((Path(a.tos_out) / "sections.json").read_text(encoding="utf-8"))["sections"]
     with open(a.load, newline="", encoding="utf-8-sig") as f:
@@ -95,6 +107,49 @@ def main(argv=None) -> int:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
+    if a.motor_start:
+        by_id = {r["section_id"]: r for r in rows}
+        gf = {s["section_id"]: s["grid_forming"] for s in secs}
+        ms = []
+        for sid in a.motor_start:
+            if sid not in by_id:
+                bad.append(f"起动前状态：基础断面 {sid} 不存在")
+                continue
+            for mot in merged:
+                base = by_id[sid]
+                if not base[mot] < -TOL:
+                    bad.append(f"{sid}: {mot} 在基础断面中未运行，不能作起动前状态")
+                    continue
+                r = dict(base)
+                pm = -base[mot]
+                r[mot] = 0.0
+                bal = {g: pm / len(gf[sid]) for g in gf[sid]}
+                bess = [e for e in elements if e.startswith("BESS_")]
+                for g in [g for g in gf[sid] if g.startswith("GRID")]:
+                    room = max(base[g] + a.grid_export_max, 0.0)
+                    if bal[g] > room:
+                        extra = bal[g] - room
+                        bal[g] = room
+                        for b in bess:
+                            bal[b] = bal.get(b, 0.0) + extra / len(bess)
+                for g, d in bal.items():
+                    r[g] = round(base[g] - d, 6) + 0.0
+                for b in bess:
+                    if abs(r[b]) > rating[b] * a.overload_max + TOL:
+                        bad.append(f"{sid}-MS-{mot}: {b} {r[b]} MW 超额定 × {a.overload_max}")
+                by = ";".join(f"{g}:{d:.4f}" for g, d in bal.items() if d > TOL)
+                if abs(sum(r[e] for e in elements) - sum(base[e] for e in elements)) > 1e-6:
+                    bad.append(f"{sid}-MS-{mot}: 元件之和改变")
+                r = {"section_id": f"{sid}-MS-{mot}", "base_section": sid, "motor_started": mot,
+                     "motor_P_after_MW": round(pm, 6), "balanced_by": by,
+                     **{k: v for k, v in r.items() if k != "section_id"}}
+                ms.append(r)
+        if ms:
+            with open(a.motor_start_out, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=list(ms[0].keys()))
+                w.writeheader()
+                w.writerows(ms)
+            print(f"电动机起动前状态 {len(ms)} 个 → {a.motor_start_out}")
     for b in bad:
         print("✗", b)
     n_off = sum(1 for r in rows if any(r[e] == 0 for e in merged))
