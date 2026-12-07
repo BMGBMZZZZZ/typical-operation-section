@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>功率分配表编辑页 allocation.v1</title>
+<!--
+  第 2 步 功率分配表编辑页（tos v0.8）。单文件，无服务器、无外部依赖，file:// 打开即可。
+
+  原则：
+  - config/allocation.json 是唯一数据源：页面只打开、编辑、校验、保存这个文件，不另存任何数据（不用 localStorage）。
+  - 校验分两层，与 tos/alloc.py 的 parse_allocation 相同：
+      ① 单字段：下方内嵌的 schema（= tos/schemas/allocation.v1.schema.json，用 tools/sync_schema.py 同步，
+         tests/test_editor_page.py 检查逐字相同）；页面只实现 schema 用到的关键字子集（与 tos/schemacheck.py 的最小实现相同）；
+      ② 跨字段（①通过后）：n 写成小数、n = 0、weights 长度与之和、names 长度与全局唯一、grid_forming 指向储能馈线。
+    判定一致性由 tests/data/allocation_cases/ 的用例保证（tests/test_editor_page.py）。
+  - 分配：馈线 P = 类型 P × 分配系数，最后一条馈线吸收舍入残差（同 Allocation.allocate）。
+  - 对测试暴露 window.ALLOC（parse / check / feeders / allocate / gridForming / dump）。
+-->
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #fff; --line: #d9dde3; --text: #1d2430; --muted: #6b7380;
+  --accent: #1f5fbf; --accent-bg: #e8f0fc; --err: #c62828; --err-bg: #fdecec; --warn: #a15c00; --warn-bg: #fff4e0;
+  --ok: #2e7d32; --ok-bg: #e9f5ea; --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+       color: var(--text); background: var(--bg); display: flex; flex-direction: column; }
+button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.small { padding: 1px 6px; font-size: 12px; }
+input[type=text], select, textarea { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+input[type=text] { width: 9em; }
+input.num { width: 6.5em; font-family: var(--mono); font-size: 13px; }
+input.id { width: 10em; font-family: var(--mono); font-size: 13px; }
+textarea { width: 100%; min-height: 2.4em; resize: vertical; }
+label.chk { margin-right: 10px; white-space: nowrap; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.hidden { display: none !important; }
+#top { display: flex; align-items: center; gap: 16px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 600; white-space: nowrap; }
+.brand .ver { color: var(--muted); font-weight: 400; font-size: 12px; }
+.curfile { flex: 1; font-family: var(--mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.curfile .dirty { color: var(--warn); font-family: system-ui, sans-serif; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; background: #eceff3; color: var(--muted); margin-left: 6px; font-family: system-ui, sans-serif; vertical-align: 1px; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.err { background: var(--err-bg); color: var(--err); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+#layout { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+#side { background: var(--panel); overflow: auto; border-left: 1px solid var(--line); }
+#main { overflow: auto; padding: 0 18px 40px; min-width: 0; }
+.pane-title { font-weight: 600; padding: 10px 12px 6px; position: sticky; top: 0; background: inherit; }
+#tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); padding-top: 10px; z-index: 2; }
+.tab { border: 1px solid transparent; border-bottom: none; border-radius: 5px 5px 0 0; background: none; padding: 6px 14px; }
+.tab.on { background: var(--panel); border-color: var(--line); font-weight: 600; margin-bottom: -1px; }
+.pane { padding-top: 12px; }
+.empty { padding: 40px 0; color: var(--muted); }
+.banner { margin: 10px 0 0; padding: 8px 12px; border-radius: 5px; border: 1px solid; }
+.banner.warn { background: var(--warn-bg); border-color: #f0c987; color: var(--warn); }
+.banner.err { background: var(--err-bg); border-color: #f0a8a8; color: var(--err); }
+.banner.info { background: var(--accent-bg); border-color: #b5cdf0; color: var(--accent); }
+section.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin: 0 0 12px; }
+section.sec > h3 { margin: 0; padding: 8px 12px; font-size: 14px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 8px; }
+section.sec > h3 .key { font-family: var(--mono); font-weight: 400; color: var(--muted); font-size: 12px; }
+section.sec > h3 .sp { flex: 1; }
+section.sec .body { padding: 6px 12px 10px; }
+section.sec.has-err { border-color: #f0a8a8; }
+.field { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 2px 10px; align-items: start; padding: 5px 0; border-bottom: 1px dashed #eceef1; }
+.field:last-child { border-bottom: none; }
+.field > .lab { padding-top: 3px; }
+.field > .lab .key { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.field > .ctl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.field > .hint { grid-column: 2; color: var(--muted); font-size: 12px; }
+.field.has-err > .ctl input, .field.has-err > .ctl select { border-color: var(--err); background: var(--err-bg); }
+.errs { grid-column: 1 / -1; }
+.errs:empty { display: none; }
+.errs div { color: var(--err); font-size: 12.5px; }
+.flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { background: #ffe9a8; } 100% { background: transparent; } }
+.idx { color: var(--muted); font-size: 11.5px; font-family: var(--mono); }
+.sum { font-family: var(--mono); font-size: 12.5px; }
+.sum.bad { color: var(--err); }
+.sum.good { color: var(--ok); }
+.cmt { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+table.grid { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--panel); }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 3px 8px; text-align: left; vertical-align: top; }
+table.grid th { background: #f2f4f7; font-weight: 600; }
+table.grid td.r { text-align: right; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+table.grid tr.tsum td { background: #fafbfc; }
+table.grid tr.conflict td { background: var(--warn-bg); }
+table.grid td.ok { color: var(--ok); }
+table.grid td.bad { color: var(--err); background: var(--err-bg); }
+.toolbar { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; flex-wrap: wrap; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 13px; }
+.kv > :nth-child(odd) { color: var(--muted); }
+#results .grp { padding: 4px 12px 10px; }
+#results .grp h4 { margin: 6px 0 4px; font-size: 13px; }
+#results .item { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 5px; margin: 4px 0; padding: 5px 8px; background: #fff; font-size: 12.5px; }
+#results .item.err { border-left: 3px solid var(--err); }
+#results .item.warn { border-left: 3px solid var(--warn); }
+#results .item .ptr { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+#results .ok { color: var(--ok); padding: 6px 12px; }
+pre.json { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; font-family: var(--mono); font-size: 12.5px; margin: 0; }
+.toast { position: fixed; right: 16px; bottom: 16px; max-width: 460px; padding: 10px 14px; border-radius: 6px; background: #263238; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.2); z-index: 20; white-space: pre-wrap; }
+.toast.err { background: var(--err); }
+.overlay { position: fixed; inset: 0; background: rgba(20,28,40,.35); display: flex; align-items: flex-start; justify-content: center; z-index: 10; overflow: auto; padding: 40px 10px; }
+.dialog { background: var(--panel); border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.25); width: min(860px, 100%); }
+.dialog > h3 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.dialog > .body { padding: 8px 14px 4px; }
+.dialog > .foot { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+.dialog h4 { margin: 10px 0 4px; font-size: 13.5px; }
+.dialog ul { margin: 4px 0; padding-left: 20px; font-size: 13px; }
+.choice { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin: 4px 0 8px; }
+.dropzone { outline: 3px dashed var(--accent); outline-offset: -8px; }
+</style>
+<script type="application/json" id="allocation-schema">
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BMGBMZZZZZ/typical-operation-section/tos/schemas/allocation.v1.schema.json",
+  "title": "功率分配表 allocation.v1",
+  "description": "第 2 步功率分配表（docs/contracts/allocation-input.md）。本 schema 只表达单字段规则；跨字段规则（weights 长度 = n、之和 = 1，names 长度 = n、全局唯一，grid_forming 指向储能馈线，n = 0 只允许 P 恒为 0 的类型）在 tos/alloc.py 与 tools/allocation-editor.html 中各实现一份，由一致性测试保证判定相同。只用关键字子集：$ref、type、const、enum、required、properties、patternProperties、additionalProperties、items、minItems、uniqueItems、minimum、maximum、exclusiveMinimum、exclusiveMaximum、minLength、pattern、anyOf、not、if / then / else。x-errors 为中文报错模板（校验器忽略），占位符 {loc}（字段位置，required / additionalProperties 含缺失或多余的键）、{key}、{value}。",
+  "type": "object",
+  "required": ["schema", "types"],
+  "properties": {
+    "schema": {"const": "allocation.v1", "x-errors": {"*": "分配表 schema 应为 allocation.v1，实际 {value}"}},
+    "note": {"title": "注释"},
+    "types": {
+      "title": "各类元件",
+      "type": "object",
+      "required": ["PV", "WT", "BESS", "DG", "GRID", "LOAD_IMP", "LOAD_NON"],
+      "properties": {
+        "PV": {"$ref": "#/$defs/common", "title": "光伏 PV"},
+        "WT": {"$ref": "#/$defs/common", "title": "风电 WT"},
+        "BESS": {"$ref": "#/$defs/bess", "title": "储能 BESS"},
+        "DG": {"$ref": "#/$defs/dg", "title": "柴发 DG"},
+        "GRID": {"$ref": "#/$defs/common", "title": "电网 GRID"},
+        "LOAD_IMP": {"$ref": "#/$defs/common", "title": "重要负荷 LOAD_IMP"},
+        "LOAD_NON": {"$ref": "#/$defs/common", "title": "非重要负荷 LOAD_NON"}
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "x-errors": {
+        "type": "分配表缺少 types（应为对象）",
+        "required": "types 缺少类型：{key}（7 类都要给出）",
+        "additionalProperties": "types 有未知类型：{key}（应为 PV、WT、BESS、DG、GRID、LOAD_IMP、LOAD_NON）"
+      }
+    },
+    "names": {
+      "title": "馈线编号",
+      "type": "object",
+      "properties": {
+        "PV": {"$ref": "#/$defs/names"}, "WT": {"$ref": "#/$defs/names"}, "BESS": {"$ref": "#/$defs/names"},
+        "DG": {"$ref": "#/$defs/names"}, "GRID": {"$ref": "#/$defs/names"},
+        "LOAD_IMP": {"$ref": "#/$defs/names"}, "LOAD_NON": {"$ref": "#/$defs/names"}
+      },
+      "additionalProperties": false,
+      "x-errors": {
+        "type": "names 应为 {类型: [馈线编号…]}",
+        "additionalProperties": "names 有未知类型：{key}"
+      }
+    }
+  },
+  "patternProperties": {"^_": {}},
+  "additionalProperties": false,
+  "x-errors": {
+    "type": "分配表应为 JSON 对象",
+    "required": "分配表缺少 {key}",
+    "additionalProperties": "分配表有未知键：{key}"
+  },
+  "$defs": {
+    "n": {
+      "title": "馈线数 n",
+      "type": "integer",
+      "minimum": 0,
+      "x-errors": {"*": "{loc} 应为非负整数：{value}"}
+    },
+    "rule": {
+      "title": "分配规则 rule",
+      "enum": ["equal", "weights"],
+      "default": "equal",
+      "x-errors": {"*": "{loc} 应为 equal / weights：{value}"}
+    },
+    "weights": {
+      "title": "权重 weights",
+      "type": "array",
+      "items": {"type": "number", "minimum": 0, "x-errors": {"*": "{loc} 各项应为 ≥ 0 的数：{value}"}},
+      "x-errors": {"*": "{loc} 应为数值列表：{value}"}
+    },
+    "rule_weights": {
+      "if": {"properties": {"rule": {"const": "weights"}}, "required": ["rule"]},
+      "then": {"required": ["weights"], "x-errors": {"required": "{loc}：rule = weights 时必填（长度应 = n）"}},
+      "else": {"properties": {"weights": {"not": {}, "x-errors": {"*": "{loc}：给了 weights 但 rule 不是 weights"}}}}
+    },
+    "common": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": {"$ref": "#/$defs/n"},
+        "rule": {"$ref": "#/$defs/rule"},
+        "weights": {"$ref": "#/$defs/weights"}
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "$ref": "#/$defs/rule_weights",
+      "x-errors": {"type": "{loc} 应为对象", "required": "{loc}：必填（馈线数，非负整数）", "additionalProperties": "{loc}：未知键"}
+    },
+    "bess": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": {"$ref": "#/$defs/n"},
+        "rule": {"$ref": "#/$defs/rule"},
+        "weights": {"$ref": "#/$defs/weights"},
+        "grid_forming": {
+          "title": "构网馈线 grid_forming",
+          "default": "all",
+          "anyOf": [
+            {"const": "all"},
+            {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+          ],
+          "x-errors": {"*": "{loc} 应为 \"all\" 或非空、不重复的储能馈线编号列表：{value}"}
+        }
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "$ref": "#/$defs/rule_weights",
+      "x-errors": {"type": "{loc} 应为对象", "required": "{loc}：必填（馈线数，非负整数）", "additionalProperties": "{loc}：未知键"}
+    },
+    "dg": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": {"$ref": "#/$defs/n", "maximum": 2, "x-errors": {"maximum": "types.DG.n 为等效机组数，应为 0–2：{value}"}},
+        "rule": {"$ref": "#/$defs/rule"},
+        "weights": {"$ref": "#/$defs/weights"},
+        "rho_max": {"title": "最大负载率 rho_max", "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 1.0,
+                    "x-errors": {"*": "{loc} 应在 (0, 1] 内：{value}"}},
+        "low_loading": {"title": "低负载门槛 low_loading（假设值）", "type": "number", "minimum": 0, "exclusiveMaximum": 1, "default": 0.3,
+                        "x-errors": {"*": "{loc} 应在 [0, 1) 内：{value}"}},
+        "unit_MW": {"title": "单台容量 unit_MW", "type": ["number", "null"], "exclusiveMinimum": 0,
+                    "x-errors": {"*": "{loc} 应 > 0 或 null（取第 1 步 registry.DG.unit_MW）：{value}"}}
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "$ref": "#/$defs/rule_weights",
+      "x-errors": {"type": "{loc} 应为对象", "required": "{loc}：必填（等效机组数 0–2）", "additionalProperties": "{loc}：未知键"}
+    },
+    "names": {
+      "title": "馈线编号 names",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "pattern": "\\S", "x-errors": {"*": "{loc} 应为非空字符串列表：{value}"}},
+      "x-errors": {"type": "{loc} 应为字符串列表：{value}", "uniqueItems": "{loc} 中馈线编号重复：{value}"}
+    }
+  }
+}
+</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand">功率分配表编辑页 <span class="ver">allocation.v1 · tos v0.8</span></div>
+  <div id="curfile" class="curfile">未打开文件</div>
+  <div class="actions">
+    <button id="btn-new" type="button">新建</button>
+    <button id="btn-open" type="button">打开…</button>
+    <button id="btn-save" type="button" class="primary" disabled>保存</button>
+    <button id="btn-saveas" type="button" disabled>另存为…</button>
+    <button id="btn-csv" type="button" disabled>导入馈线 CSV…</button>
+  </div>
+  <input id="file-open" type="file" accept=".json,application/json" class="hidden">
+  <input id="file-csv" type="file" accept=".csv,text/csv,text/plain" class="hidden">
+</header>
+<div id="layout">
+  <main id="main">
+    <div id="tabs" role="tablist">
+      <button class="tab on" type="button" data-tab="edit">编辑分配表 <span class="badge err hidden" id="badge-edit"></span></button>
+      <button class="tab" type="button" data-tab="preview">预览分配结果 preview</button>
+      <button class="tab" type="button" data-tab="json">保存内容 JSON</button>
+    </div>
+    <div id="banners"></div>
+    <div class="pane" id="pane-edit"><div class="empty">点“打开…”选择 config/allocation.json（也可把文件拖到页面上），或点“新建”。</div></div>
+    <div class="pane hidden" id="pane-preview"></div>
+    <div class="pane hidden" id="pane-json"></div>
+  </main>
+  <aside id="side"><div class="pane-title">校验结果</div><div id="results"><div class="muted grp">—</div></div></aside>
+</div>
+<div id="toast" class="toast hidden"></div>
+<div id="dialog-host"></div>
+<script>
+"use strict";
+// ================================================================== 规则（与 tos/alloc.py、tos/schemacheck.py 一致）
+const TYPES = ["PV", "WT", "BESS", "DG", "GRID", "LOAD_IMP", "LOAD_NON"];
+const TYPE_LABEL = { PV: "光伏 PV", WT: "风电 WT", BESS: "储能 BESS", DG: "柴发 DG（等效机组）", GRID: "电网 GRID",
+  LOAD_IMP: "重要负荷 LOAD_IMP", LOAD_NON: "非重要负荷 LOAD_NON" };
+const SHARE_TOL = 1e-9;          // weights 之和 = 1 的容差（alloc.SHARE_TOL）
+const ALLOC_TOL_MW = 1e-9;       // 同类馈线 ΣP = 类型 P 的容差（alloc.ALLOC_TOL_MW）
+const CEIL_TOL = 1e-9;           // dg.CEIL_TOL
+const DG_DEFAULTS = { rho_max: 1.0, low_loading: 0.3 };   // rho_max 已确认；low_loading 假设值
+const SCHEMA = JSON.parse(document.getElementById("allocation-schema").textContent);
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const esc = (k) => String(k).replace(/~/g, "~0").replace(/\//g, "~1");
+const NUM = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
+
+// ------------------------------------------------------------------ JSON 读入：记下每个数值的原文字面量
+// lits：JSON Pointer → 原文（如 "/types/PV/n" → "2.0"），用于 ① 判断 n 是否写成小数（Python json 读成 float）；
+// ② 保存时未改动的数值按原文写回（1.0 不变成 1）。
+function parseJSON(text) {
+  let i = 0;
+  const n = text.length, lits = new Map();
+  if (text.charCodeAt(0) === 0xfeff) i = 1;
+  const fail = (msg) => {
+    const pre = text.slice(0, i), line = pre.split("\n").length, col = i - pre.lastIndexOf("\n");
+    throw new SyntaxError(`${msg}（第 ${line} 行第 ${col} 列）`);
+  };
+  const ws = () => { while (i < n && " \t\n\r".includes(text[i])) i++; };
+  const STR = /"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y;
+  const NUMY = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  function str() {
+    STR.lastIndex = i; const m = STR.exec(text);
+    if (!m) fail("字符串格式错误"); i += m[0].length; return JSON.parse(m[0]);
+  }
+  function val(ptr) {
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      i++; const o = {}; ws();
+      if (text[i] === "}") { i++; return o; }
+      for (;;) {
+        ws(); if (text[i] !== '"') fail("应为键名（带引号的字符串）");
+        const k = str(); ws(); if (text[i] !== ":") fail("应为冒号 :"); i++;
+        for (const p of [...lits.keys()]) if (p === ptr + "/" + esc(k) || p.startsWith(ptr + "/" + esc(k) + "/")) lits.delete(p);
+        const v = val(ptr + "/" + esc(k));
+        Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true });
+        ws(); if (text[i] === ",") { i++; continue; } if (text[i] === "}") { i++; return o; } fail("应为逗号 , 或 }");
+      }
+    }
+    if (c === "[") {
+      i++; const a = []; ws();
+      if (text[i] === "]") { i++; return a; }
+      for (;;) {
+        a.push(val(ptr + "/" + a.length)); ws();
+        if (text[i] === ",") { i++; continue; } if (text[i] === "]") { i++; return a; } fail("应为逗号 , 或 ]");
+      }
+    }
+    if (c === '"') return str();
+    if (text.startsWith("true", i)) { i += 4; return true; }
+    if (text.startsWith("false", i)) { i += 5; return false; }
+    if (text.startsWith("null", i)) { i += 4; return null; }
+    NUMY.lastIndex = i; const m = NUMY.exec(text);
+    if (m && m[0].length) { i += m[0].length; lits.set(ptr, m[0]); return Number(m[0]); }
+    fail(i >= n ? "文件意外结束" : `无法识别的字符 ${JSON.stringify(c)}`);
+  }
+  const doc = val(""); ws();
+  if (i < n) fail("JSON 之后有多余内容");
+  return { doc, lits };
+}
+
+// ------------------------------------------------------------------ 保存格式
+// 缩进 2；不含对象、紧凑写法不超过 120 字符的对象 / 数组写成一行；UTF-8、LF、末尾换行；数值字面量保持原文。
+function dump(doc, lits) {
+  lits = lits || new Map();
+  const numText = (v, ptr) => {
+    const l = lits.get(ptr);
+    if (l !== undefined && Number(l) === v) return l;
+    if (!Number.isFinite(v)) return "null";
+    return String(v);
+  };
+  const hasObj = (v) => Array.isArray(v) ? v.some((x) => x !== null && typeof x === "object" && (isObj(x) || hasObj(x)))
+    : isObj(v) ? true : false;
+  function one(v, ptr) {
+    if (typeof v === "number") return numText(v, ptr);
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map((x, k) => one(x, ptr + "/" + k)).join(", ") + "]";
+    return "{" + Object.keys(v).map((k) => JSON.stringify(k) + ": " + one(v[k], ptr + "/" + esc(k))).join(", ") + "}";
+  }
+  function inlineOk(v) {
+    if (Array.isArray(v)) return !v.some((x) => x !== null && typeof x === "object" && (isObj(x) || !inlineOk(x)));
+    return Object.values(v).every((x) => x === null || typeof x !== "object" || (Array.isArray(x) && inlineOk(x)));
+  }
+  function out(v, ptr, ind, prefixLen) {
+    if (v === null || typeof v !== "object") return one(v, ptr);
+    const keys = Array.isArray(v) ? null : Object.keys(v);
+    if ((Array.isArray(v) ? v.length === 0 : keys.length === 0)) return Array.isArray(v) ? "[]" : "{}";
+    if (ptr !== "") {
+      const s = one(v, ptr);
+      if (inlineOk(v) && ind.length + prefixLen + s.length <= 120) return s;
+    }
+    const ni = ind + "  ";
+    if (Array.isArray(v)) return "[\n" + v.map((x, k) => ni + out(x, ptr + "/" + k, ni, 0)).join(",\n") + "\n" + ind + "]";
+    return "{\n" + keys.map((k) => { const p = JSON.stringify(k) + ": "; return ni + p + out(v[k], ptr + "/" + esc(k), ni, p.length); }).join(",\n") + "\n" + ind + "}";
+  }
+  void hasObj;
+  return out(doc, "", "", 0) + "\n";
+}
+
+// ------------------------------------------------------------------ ① schema（关键字子集，同 tos/schemacheck.py 的最小实现）
+const SUPPORTED = new Set(["$ref", "type", "const", "enum", "required", "properties", "patternProperties",
+  "additionalProperties", "items", "minItems", "uniqueItems", "minimum", "maximum", "exclusiveMinimum",
+  "exclusiveMaximum", "minLength", "pattern", "anyOf", "not", "if", "then", "else",
+  "$schema", "$id", "$defs", "title", "description", "default", "x-errors"]);
+function locOf(path) {
+  const out = [];
+  for (const p of path) { if (typeof p === "number") break; out.push(String(p)); }
+  return out.join(".");
+}
+function issue(path, keyword, node, inst, key) {
+  const loc = locOf(key === undefined ? path : [...path, key]);
+  const t = (isObj(node) && node["x-errors"]) || {};
+  let msg = t[keyword] || t["*"] || "{loc}：不符合 schema（" + keyword + "）";
+  let v; try { v = JSON.stringify(inst); } catch (e) { v = String(inst); }
+  msg = msg.replace("{loc}", loc || "（顶层）").replace("{key}", key === undefined ? "" : key).replace("{value}", v);
+  return { loc, keyword, message: msg };
+}
+function isType(v, t) {
+  switch (t) {
+    case "object": return isObj(v);
+    case "array": return Array.isArray(v);
+    case "string": return typeof v === "string";
+    case "boolean": return typeof v === "boolean";
+    case "null": return v === null;
+    case "number": return typeof v === "number";
+    case "integer": return typeof v === "number" && Number.isInteger(v);
+  }
+  throw new Error("schema 用了不支持的 type：" + t);
+}
+function deepEq(a, b) {
+  if (typeof a !== typeof b) return false;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, k) => deepEq(x, b[k]));
+  if (isObj(a)) {
+    if (!isObj(b)) return false;
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => hasOwn(b, k) && deepEq(a[k], b[k]));
+  }
+  return a === b;
+}
+function resolveRef(root, ref) {
+  if (!ref.startsWith("#/")) throw new Error("只支持文档内引用：" + ref);
+  let node = root;
+  for (const p of ref.slice(2).split("/")) node = node[p.replace(/~1/g, "/").replace(/~0/g, "~")];
+  return node;
+}
+function mini(inst, node, path, root, out) {
+  if (node === true || (isObj(node) && Object.keys(node).length === 0)) return;
+  if (node === false) { out.push(issue(path, "false", {}, inst)); return; }
+  for (const k of Object.keys(node)) if (!SUPPORTED.has(k)) throw new Error("schema 用了页面不支持的关键字：" + k);
+  if ("$ref" in node) mini(inst, resolveRef(root, node.$ref), path, root, out);
+  if ("type" in node) {
+    const ts = Array.isArray(node.type) ? node.type : [node.type];
+    if (!ts.some((t) => isType(inst, t))) out.push(issue(path, "type", node, inst));
+  }
+  if ("const" in node && !deepEq(inst, node.const)) out.push(issue(path, "const", node, inst));
+  if ("enum" in node && !node.enum.some((e) => deepEq(inst, e))) out.push(issue(path, "enum", node, inst));
+  if (typeof inst === "number") {
+    if ("minimum" in node && inst < node.minimum) out.push(issue(path, "minimum", node, inst));
+    if ("maximum" in node && inst > node.maximum) out.push(issue(path, "maximum", node, inst));
+    if ("exclusiveMinimum" in node && inst <= node.exclusiveMinimum) out.push(issue(path, "exclusiveMinimum", node, inst));
+    if ("exclusiveMaximum" in node && inst >= node.exclusiveMaximum) out.push(issue(path, "exclusiveMaximum", node, inst));
+  }
+  if (typeof inst === "string") {
+    if ("minLength" in node && [...inst].length < node.minLength) out.push(issue(path, "minLength", node, inst));
+    if ("pattern" in node && !new RegExp(node.pattern, "u").test(inst)) out.push(issue(path, "pattern", node, inst));
+  }
+  if (Array.isArray(inst)) {
+    if ("minItems" in node && inst.length < node.minItems) out.push(issue(path, "minItems", node, inst));
+    if (node.uniqueItems && inst.some((x, a) => inst.some((y, b) => b > a && deepEq(x, y)))) out.push(issue(path, "uniqueItems", node, inst));
+    if ("items" in node) inst.forEach((x, k) => mini(x, node.items, [...path, k], root, out));
+  }
+  if (isObj(inst)) {
+    for (const k of node.required || []) if (!hasOwn(inst, k)) out.push(issue(path, "required", node, inst, k));
+    const props = node.properties || {};
+    const pats = Object.entries(node.patternProperties || {}).map(([p, s]) => [new RegExp(p, "u"), s]);
+    for (const k of Object.keys(inst)) {
+      let matched = false;
+      if (hasOwn(props, k)) { matched = true; mini(inst[k], props[k], [...path, k], root, out); }
+      for (const [re, s] of pats) if (re.test(k)) { matched = true; mini(inst[k], s, [...path, k], root, out); }
+      if (!matched && "additionalProperties" in node) {
+        if (node.additionalProperties === false) out.push(issue(path, "additionalProperties", node, inst, k));
+        else mini(inst[k], node.additionalProperties, [...path, k], root, out);
+      }
+    }
+  }
+  const fails = (s) => { const e = []; mini(inst, s, path, root, e); return e.length > 0; };
+  if ("anyOf" in node && node.anyOf.every(fails)) out.push(issue(path, "anyOf", node, inst));
+  if ("not" in node && !fails(node.not)) out.push(issue(path, "not", node, inst));
+  if ("if" in node) {
+    const br = fails(node.if) ? node.else : node.then;
+    if (br !== undefined) mini(inst, br, path, root, out);
+  }
+}
+function schemaErrors(doc) {
+  const out = [];
+  mini(doc, SCHEMA, [], SCHEMA, out);
+  const seen = new Set(), res = [];
+  out.sort((a, b) => (a.loc < b.loc ? -1 : a.loc > b.loc ? 1 : a.keyword < b.keyword ? -1 : a.keyword > b.keyword ? 1 : 0));
+  for (const e of out) { const k = e.loc + "\u0000" + e.message; if (!seen.has(k)) { seen.add(k); res.push(e); } }
+  return res;
+}
+
+// ------------------------------------------------------------------ ② 跨字段（同 parse_allocation 的第二层；页面列出全部，不只第一条）
+// typeActive：{类型: true / false / null}，true = 输入中该类 P 出现过非零（n = 0 报错）；false = 恒为 0；
+// null / 缺省 = 未知（页面未载入数据：n = 0 只提醒，由 tos run 按批算数据判定）。
+function autoIds(t, n) { const a = []; for (let j = 1; j <= n; j++) a.push(`${t}-F${j}`); return a; }
+function crossCheck(doc, lits, typeActive) {
+  const errors = [], warnings = [], feeders = [], explicit = new Set();
+  const E = (loc, msg) => errors.push({ layer: 2, loc, message: msg });
+  const types = doc.types, names = doc.names || {};
+  for (const t of TYPES) {
+    const spec = types[t], n = spec.n;
+    const lit = lits.get(`/types/${t}/n`);
+    if (lit !== undefined && /[.eE]/.test(lit)) E(`types.${t}.n`, `types.${t}.n 应为非负整数（不得写成小数）：${lit}`);
+    const act = typeActive ? typeActive[t] : null;
+    if (n === 0) {
+      if (act === true) E(`types.${t}.n`, `types.${t}.n = 0，但输入中该类 P 不恒为 0`);
+      else if (act === false) warnings.push({ loc: `types.${t}.n`, message: `类型 ${t} 的馈线数 n = 0（输入中该类 P 恒为 0）` });
+      else warnings.push({ loc: `types.${t}.n`, message: `types.${t}.n = 0：只允许该类 P 恒为 0（页面没有批算数据，tos run 时检查）` });
+    }
+    const rule = hasOwn(spec, "rule") ? spec.rule : "equal";
+    let shares;
+    if (rule === "equal") shares = n ? new Array(n).fill(1.0 / n) : [];
+    else {
+      const w = spec.weights;
+      shares = w.map(Number);
+      if (w.length !== n) E(`types.${t}.weights`, `types.${t}.weights 长度应 = n = ${n}，实际 ${w.length}`);
+      else if (n) {
+        let s = 0; for (const x of shares) s += x;
+        if (Math.abs(s - 1.0) > SHARE_TOL) E(`types.${t}.weights`, `types.${t}.weights 之和应为 1，实际 ${s}`);
+      }
+    }
+    let ids;
+    const nm = names[t];
+    if (nm === undefined) ids = autoIds(t, n);
+    else {
+      explicit.add(t);
+      if (nm.length !== n) { E(`names.${t}`, `names.${t} 应为长度 = n = ${n} 的非空字符串列表，实际长度 ${nm.length}`); ids = autoIds(t, n); }
+      else ids = nm.slice();
+    }
+    ids.forEach((id, k) => feeders.push({ id, type: t, share: shares[k] !== undefined ? shares[k] : 0, rule }));
+  }
+  const first = new Map();
+  for (const f of feeders) {
+    if (first.has(f.id)) {
+      const g = first.get(f.id);
+      const t = explicit.has(f.type) ? f.type : g.type;
+      const loc = explicit.has(t) ? `names.${t}` : `types.${f.type}.n`;
+      E(loc, `馈线编号重复：${f.id}（${g.type} 与 ${f.type}；names 须全局唯一，含未给 names 的类型的自动编号 <类型>-F1…Fn）`);
+    } else first.set(f.id, f);
+  }
+  const bessIds = feeders.filter((f) => f.type === "BESS").map((f) => f.id);
+  const gf = hasOwn(types.BESS, "grid_forming") ? types.BESS.grid_forming : "all";
+  let gfIds;
+  if (gf === "all") gfIds = bessIds.slice();
+  else {
+    const bad = gf.filter((x) => !bessIds.includes(x));
+    if (bad.length) E("types.BESS.grid_forming", `types.BESS.grid_forming 中的馈线不是储能馈线：${JSON.stringify(bad)}（储能馈线：${JSON.stringify(bessIds)}）`);
+    gfIds = bessIds.filter((x) => gf.includes(x));
+  }
+  const d = types.DG;
+  const dg = { rho_max: hasOwn(d, "rho_max") ? d.rho_max : DG_DEFAULTS.rho_max,
+    low_loading: hasOwn(d, "low_loading") ? d.low_loading : DG_DEFAULTS.low_loading,
+    unit_MW: d.unit_MW === undefined || d.unit_MW === null ? null : d.unit_MW };
+  return { errors, warnings, feeders, gfIds, dg };
+}
+
+// 两层校验。input：JSON 文本，或 {doc, lits}。返回 {valid, errors:[{layer, loc, message}], warnings, feeders, gfIds, dg}
+function check(input, typeActive) {
+  let doc, lits;
+  if (typeof input === "string") {
+    try { ({ doc, lits } = parseJSON(input)); }
+    catch (e) { return { valid: false, parse_error: e.message, errors: [{ layer: 0, loc: "", message: "JSON 解析失败：" + e.message }], warnings: [], cross_checked: false }; }
+  } else ({ doc, lits } = input);
+  const se = schemaErrors(doc);
+  if (se.length) return { valid: false, errors: se.map((e) => ({ layer: 1, loc: e.loc, keyword: e.keyword, message: e.message })), warnings: [], cross_checked: false };
+  const c = crossCheck(doc, lits || new Map(), typeActive);
+  return { valid: c.errors.length === 0, errors: c.errors, warnings: c.warnings, cross_checked: true,
+    feeders: c.feeders, gfIds: c.gfIds, dg: c.dg };
+}
+
+// ------------------------------------------------------------------ 分配（同 Allocation.allocate）
+// P_type：{类型: MW}。返回 {P_MW:{馈线: MW}, types:{类型: {P, sum, residual, conserved, sign_ok, n0_ok}}}
+function allocate(feeders, P_type) {
+  const P_MW = {}, types = {};
+  for (const t of TYPES) {
+    const fs = feeders.filter((f) => f.type === t), pt = Number(P_type[t] || 0);
+    if (!fs.length) { types[t] = { P: pt, sum: 0, residual: -pt, conserved: Math.abs(pt) <= ALLOC_TOL_MW, sign_ok: true, n0: true }; continue; }
+    const vals = fs.map((f) => pt * f.share);
+    let s = 0; for (let k = 0; k < vals.length - 1; k++) s += vals[k];
+    vals[vals.length - 1] = pt - s;                 // 最后一条馈线吸收舍入残差
+    let sum = 0; for (const v of vals) sum += v;
+    types[t] = { P: pt, sum, residual: sum - pt, conserved: Math.abs(sum - pt) <= ALLOC_TOL_MW,
+      sign_ok: vals.every((v) => !(v * pt < 0 && Math.abs(v) > ALLOC_TOL_MW)), n0: false };
+    fs.forEach((f, k) => { P_MW[f.id] = vals[k]; });
+  }
+  return { P_MW, types };
+}
+// 构网馈线（同 sections.grid_forming）
+function gridForming(state, on, feeders, gfIds) {
+  const ids = (t) => feeders.filter((f) => f.type === t).map((f) => f.id);
+  if (state === "G") return ids("GRID");
+  if (state === "I" || state === "B") {
+    if (on.BESS === 1) return gfIds.slice();
+    if (on.DG === 1) return ids("DG");
+  }
+  return [];
+}
+// 柴发最小 / 最大方式（同 dg.capacity）
+function dgCapacity(P_max, unit, rho, C_inst, online) {
+  if (C_inst === null || C_inst === undefined) return { C_min: null, C_max: null, n_units: null, truncated: false };
+  if (unit === null || unit === undefined) return { C_min: null, C_max: C_inst, n_units: null, truncated: false };
+  let nu = P_max > 0 ? Math.ceil(P_max / rho / unit - CEIL_TOL) : 0;
+  if (online) nu = Math.max(nu, 1);
+  const c = nu * unit;
+  return { C_min: Math.min(c, C_inst), C_max: C_inst, n_units: nu, truncated: c > C_inst + CEIL_TOL };
+}
+
+// ------------------------------------------------------------------ 馈线清单 CSV（列 feeder_id, type_id）
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const firstLine = text.split(/\r?\n/).find((l) => l.trim() !== "") || "";
+  const sep = firstLine.includes(",") ? "," : firstLine.includes("\t") ? "\t" : firstLine.includes(";") ? ";" : ",";
+  const rows = [];
+  let row = [], f = "", q = false, line = 1, rowLine = 1;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else { if (c === "\n") line++; f += c; }
+    } else if (c === '"') q = true;
+    else if (c === sep) { row.push(f); f = ""; }
+    else if (c === "\r") { /* CRLF */ }
+    else if (c === "\n") { row.push(f); rows.push({ line: rowLine, cells: row }); row = []; f = ""; line++; rowLine = line; }
+    else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push({ line: rowLine, cells: row }); }
+  return rows.filter((r) => r.cells.some((c) => c.trim() !== "") && !r.cells[0].trim().startsWith("#"));
+}
+// 分析 CSV：返回 {error} 或 {rows, badType, emptyId, dups}；rows 为合法行（类型合法、编号非空）
+function analyzeCsv(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) return { error: "CSV 为空" };
+  const head = rows[0].cells.map((c) => c.trim().toLowerCase());
+  const ci = head.indexOf("feeder_id"), ti = head.indexOf("type_id");
+  if (ci < 0 || ti < 0) return { error: `CSV 第 ${rows[0].line} 行应为表头，含列 feeder_id、type_id（实际：${rows[0].cells.join(", ")}）` };
+  const good = [], badType = [], emptyId = [];
+  for (const r of rows.slice(1)) {
+    const id = (r.cells[ci] || "").trim(), type = (r.cells[ti] || "").trim();
+    if (!TYPES.includes(type)) badType.push({ line: r.line, id, type });
+    else if (!id) emptyId.push({ line: r.line, type });
+    else good.push({ line: r.line, id, type });
+  }
+  const byId = new Map();
+  for (const r of good) { if (!byId.has(r.id)) byId.set(r.id, []); byId.get(r.id).push(r); }
+  const dups = [...byId.values()].filter((a) => a.length > 1).map((a) => ({ id: a[0].id, rows: a }));
+  return { rows: good, badType, emptyId, dups, extraCols: head.length > 2 };
+}
+// 按“重复编号以先 / 后出现的行为准”去重后，按类型分组（保持 CSV 行序）
+function csvGroups(an, dupPolicy) {
+  const keep = new Map();
+  for (const r of an.rows) if (!keep.has(r.id) || dupPolicy === "last") keep.set(r.id, r);
+  const g = {};
+  for (const r of an.rows) if (keep.get(r.id) === r) (g[r.type] = g[r.type] || []).push(r.id);
+  return g;
+}
+
+window.ALLOC = { TYPES, SCHEMA, parse: parseJSON, dump, schemaErrors, check, allocate, gridForming, dgCapacity, parseCsv, analyzeCsv, csvGroups };
+
+// ================================================================== 界面
+const S = {
+  doc: null, lits: new Map(), name: "allocation.json", handle: null, savedText: null, parseError: null,
+  res: null, tab: "edit",
+  sections: null, sectionsName: null, manifest: null, manifestName: null, sel: 0,
+};
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "dataset") Object.assign(el.dataset, v);
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function toast(msg, err) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast" + (err ? " err" : "");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.add("hidden"), err ? 9000 : 3500);
+}
+const fmtMW = (v) => (v === null || v === undefined ? "—" : (Math.abs(v) < 5e-13 ? 0 : v).toFixed(6));
+const ptrOf = (loc) => (loc ? "/" + loc.split(".").map(esc).join("/") : "");
+
+// ---------------------------------------------------------------- 文档读写
+function getAt(ptr) {
+  let v = S.doc;
+  for (const p of ptr.split("/").slice(1)) { if (v === null || typeof v !== "object") return undefined; v = v[p.replace(/~1/g, "/").replace(/~0/g, "~")]; }
+  return v;
+}
+function dropLits(ptr) { for (const p of [...S.lits.keys()]) if (p === ptr || p.startsWith(ptr + "/")) S.lits.delete(p); }
+function setAt(ptr, value, lit) {
+  const ps = ptr.split("/").slice(1).map((p) => p.replace(/~1/g, "/").replace(/~0/g, "~"));
+  let v = S.doc;
+  for (const p of ps.slice(0, -1)) { if (!isObj(v[p]) && !Array.isArray(v[p])) v[p] = {}; v = v[p]; }
+  const last = ps[ps.length - 1];
+  dropLits(ptr);
+  if (value === undefined) { if (Array.isArray(v)) v.splice(Number(last), 1); else delete v[last]; }
+  else { v[last] = value; if (lit !== undefined) S.lits.set(ptr, lit); }
+}
+// 输入框文字 → 值：空 = 不填（删除键）；数值字面量 → 数（记下原文）；其他按 JSON 解析，不成功则为字符串
+function parseInput(s) {
+  const t = s.trim();
+  if (t === "") return { value: undefined };
+  if (NUM.test(t)) return { value: Number(t), lit: t };
+  try { return { value: JSON.parse(t) }; } catch (e) { return { value: t }; }
+}
+function shown(v, ptr) {
+  if (v === undefined) return "";
+  if (typeof v === "number") { const l = S.lits.get(ptr); return l !== undefined && Number(l) === v ? l : String(v); }
+  return typeof v === "string" ? v : JSON.stringify(v);
+}
+
+function typeActive() {
+  // 载入 sections.json 时：断面中出现过非零 P_type 的类型记为“有功率”（n = 0 时报错，与 tos run 一致）；其他未知
+  if (!S.sections) return null;
+  const a = {};
+  for (const t of TYPES) a[t] = S.sections.some((s) => s.P_type_MW && Math.abs(Number(s.P_type_MW[t] || 0)) > 0) ? true : null;
+  return a;
+}
+function revalidate() {
+  S.res = S.doc === null ? null : check({ doc: S.doc, lits: S.lits }, typeActive());
+}
+function currentText() { return S.doc === null ? null : dump(S.doc, S.lits); }
+function isDirty() { return S.doc !== null && currentText() !== S.savedText; }
+
+function loadText(text, name, handle) {
+  try {
+    const { doc, lits } = parseJSON(text);
+    S.doc = doc; S.lits = lits; S.parseError = null;
+  } catch (e) {
+    S.doc = null; S.lits = new Map(); S.parseError = e.message;
+  }
+  S.name = name || "allocation.json"; S.handle = handle || null;
+  S.savedText = currentText();     // “未保存”= 打开后有改动；排版差异不算改动（JSON 页签显示保存时的文本）
+  refresh(true);
+  if (S.parseError) toast("JSON 解析失败：" + S.parseError, true);
+}
+function newDoc() {
+  if (isDirty() && !confirm("当前文件有未保存的修改，放弃并新建？")) return;
+  const doc = { schema: "allocation.v1", types: {} };
+  for (const t of TYPES) doc.types[t] = { n: 1 };
+  S.doc = doc; S.lits = new Map(); S.name = "allocation.json"; S.handle = null; S.savedText = null; S.parseError = null;
+  refresh(true);
+}
+async function openFile() {
+  if (isDirty() && !confirm("当前文件有未保存的修改，放弃并打开其他文件？")) return;
+  if (window.showOpenFilePicker) {
+    try {
+      const [hd] = await window.showOpenFilePicker({ types: [{ description: "allocation.json", accept: { "application/json": [".json"] } }] });
+      const f = await hd.getFile();
+      loadText(await f.text(), f.name, hd);
+      return;
+    } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  document.getElementById("file-open").click();
+}
+function download(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json;charset=utf-8" }));
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function save(as) {
+  revalidate();
+  if (!S.res || !S.res.valid) { toast("校验未通过，不能保存（右侧列出错误）。", true); return; }
+  const text = currentText();
+  try {
+    if (as && window.showSaveFilePicker) {
+      S.handle = await window.showSaveFilePicker({ suggestedName: S.name, types: [{ description: "allocation.json", accept: { "application/json": [".json"] } }] });
+      S.name = (await S.handle.getFile()).name;
+    }
+    if (S.handle && S.handle.createWritable) {
+      const w = await S.handle.createWritable(); await w.write(text); await w.close();
+      toast(`已写回 ${S.name}`);
+    } else {
+      download(text, S.name);
+      toast(`已下载 ${S.name}（浏览器不支持直接写回原文件；请用它替换 config/allocation.json）`);
+    }
+    S.savedText = text;
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    toast("保存失败：" + e.message, true); return;
+  }
+  refresh(false);
+}
+
+// ---------------------------------------------------------------- 编辑：通用
+function changed(structural) {
+  revalidate();
+  if (structural) renderEditor();
+  renderDerived(); renderResults(); applyErrors(); renderHeader(); renderJson(); renderPreview();
+}
+function field(loc, title, key, ctl, hint) {
+  return h("div", { class: "field", dataset: { loc } },
+    h("div", { class: "lab" }, title, h("span", { class: "key" }, key)),
+    h("div", { class: "ctl" }, ctl),
+    hint ? h("div", { class: "hint" }, hint) : null,
+    h("div", { class: "errs" }));
+}
+function valueInput(ptr, cls, placeholder, after) {
+  const inp = h("input", { type: "text", class: cls, placeholder, value: shown(getAt(ptr), ptr), dataset: { ptr } });
+  inp.addEventListener("input", () => { const r = parseInput(inp.value); setAt(ptr, r.value, r.lit); if (after) after(); changed(false); });
+  return inp;
+}
+function specOf(t) { return S.doc && isObj(S.doc.types) && isObj(S.doc.types[t]) ? S.doc.types[t] : null; }
+function nOf(t) { const s = specOf(t); return s && Number.isInteger(s.n) && s.n >= 0 ? s.n : null; }
+function idsOf(t) {
+  const n = nOf(t), nm = S.doc && isObj(S.doc.names) ? S.doc.names[t] : undefined;
+  if (Array.isArray(nm)) return nm.slice();
+  return n === null ? [] : autoIds(t, n);
+}
+function equalWeights(n) {
+  if (!n) return [];
+  const w = []; let s = 0;
+  for (let k = 0; k < n - 1; k++) { const x = Math.round(1e6 / n) / 1e6; w.push(x); s += x; }
+  w.push(Math.round((1 - s) * 1e6) / 1e6);
+  return w;
+}
+// 改 n 时同步 names / weights 的长度、grid_forming 列表
+function syncLengths(t, n) {
+  const notes = [];
+  const nm = isObj(S.doc.names) ? S.doc.names[t] : undefined;
+  if (Array.isArray(nm) && nm.length !== n) {
+    const a = nm.slice(0, n); for (let j = a.length + 1; j <= n; j++) a.push(`${t}-F${j}`);
+    setAt(`/names/${t}`, a); notes.push(`names.${t} 改为 ${n} 项`);
+  }
+  const sp = specOf(t);
+  if (sp && sp.rule === "weights" && Array.isArray(sp.weights) && sp.weights.length !== n) {
+    const w = sp.weights.slice(0, n); while (w.length < n) w.push(0);
+    setAt(`/types/${t}/weights`, w); notes.push(`weights 改为 ${n} 项（新增项为 0，请核对之和）`);
+  }
+  if (t === "BESS") pruneGf();
+  if (notes.length) toast("已同步调整：" + notes.join("；"));
+}
+function pruneGf() {
+  const sp = specOf("BESS");
+  if (!sp || !Array.isArray(sp.grid_forming)) return;
+  const ids = idsOf("BESS");
+  const kept = sp.grid_forming.filter((x) => ids.includes(x));
+  if (kept.length !== sp.grid_forming.length && kept.length) setAt("/types/BESS/grid_forming", kept);
+}
+
+// ---------------------------------------------------------------- 编辑：渲染
+function renderEditor() {
+  const pane = document.getElementById("pane-edit");
+  const keepScroll = document.getElementById("main").scrollTop;
+  pane.replaceChildren();
+  if (S.doc === null) {
+    pane.append(h("div", { class: "empty" }, S.parseError ? "文件不是合法的 JSON，无法编辑：" + S.parseError
+      : "点“打开…”选择 config/allocation.json（也可把文件拖到页面上），或点“新建”。"));
+    return;
+  }
+  const doc = S.doc;
+  if (!isObj(doc) || !isObj(doc.types)) {
+    pane.append(h("div", { class: "banner err" }, "文件结构不是分配表（需要对象，且有 types 对象）。右侧列出错误；请在文本编辑器中修正后重新打开，或点“新建”。"),
+      h("div", { dataset: { loc: "" } }, h("div", { class: "errs" })));
+    return;
+  }
+  // 文件头
+  const comments = Object.keys(doc).filter((k) => k.startsWith("_"));
+  const note = h("textarea", { dataset: { ptr: "/note" }, placeholder: "（可选）说明：数据来源、对应拓扑等" });
+  note.value = typeof doc.note === "string" ? doc.note : doc.note === undefined ? "" : JSON.stringify(doc.note);
+  note.addEventListener("input", () => { setAt("/note", note.value === "" ? undefined : note.value); changed(false); });
+  pane.append(h("section", { class: "sec", dataset: { loc: "" } },
+    h("h3", {}, "文件", h("span", { class: "key" }, S.name)),
+    h("div", { class: "body" },
+      h("div", { class: "errs" }),
+      field("schema", "格式 schema", "schema", h("span", { class: "mono" }, JSON.stringify(doc.schema === undefined ? null : doc.schema)),
+        "固定 \"allocation.v1\"（tos/schemas/allocation.v1.schema.json）"),
+      field("note", "注释 note", "note", note, typeof doc.note === "string" || doc.note === undefined ? null : "note 不是字符串，原样保留；在此修改会改成字符串"),
+      comments.length ? field("_", "注释键", "_*", h("span", { class: "cmt" }, comments.map((k) => `${k} = ${JSON.stringify(doc[k])}`).join("；")), "以 _ 开头的键视为注释，保存时原样保留") : null,
+      h("div", { dataset: { loc: "names" } }, h("div", { class: "errs" })))));
+  // 汇总表
+  const sum = h("table", { class: "grid", id: "feeder-summary" });
+  pane.append(h("section", { class: "sec" }, h("h3", {}, "馈线一览", h("span", { class: "key" }, "instances（由 n、rule、weights、names 生成）")),
+    h("div", { class: "body" }, sum)));
+  for (const t of TYPES) pane.append(typeCard(t));
+  renderDerived(); applyErrors();
+  document.getElementById("main").scrollTop = keepScroll;
+}
+
+function typeCard(t) {
+  const base = `/types/${t}`, loc = `types.${t}`;
+  const sec = h("section", { class: "sec", id: "card-" + t, dataset: { loc } });
+  const sp = S.doc.types[t];
+  sec.append(h("h3", {}, TYPE_LABEL[t], h("span", { class: "key" }, loc), h("span", { class: "sp" }), h("span", { class: "muted mono", dataset: { derived: "count-" + t } })));
+  const body = h("div", { class: "body" }, h("div", { class: "errs" }));
+  sec.append(body);
+  if (sp === undefined) {
+    body.append(h("div", { class: "muted" }, "分配表中没有这一类（7 类都要给出）。"),
+      h("button", { type: "button", onclick: () => { setAt(base, { n: 1 }); changed(true); } }, "添加这一类（n = 1）"));
+    return sec;
+  }
+  if (!isObj(sp)) {
+    body.append(h("div", { class: "muted" }, `types.${t} 应为对象，实际 ${JSON.stringify(sp)}。`),
+      h("button", { type: "button", onclick: () => { setAt(base, { n: 1 }); changed(true); } }, "重置为 {\"n\": 1}"));
+    return sec;
+  }
+  // n
+  const nInp = h("input", { type: "text", class: "num", value: shown(sp.n, base + "/n"), placeholder: "必填", dataset: { ptr: base + "/n" } });
+  nInp.addEventListener("change", () => {
+    const r = parseInput(nInp.value); setAt(base + "/n", r.value, r.lit);
+    if (Number.isInteger(r.value) && r.value >= 0) syncLengths(t, r.value);
+    changed(true);
+  });
+  body.append(field(loc + ".n", t === "DG" ? "等效机组数 n" : "馈线数 n", "n", nInp,
+    t === "DG" ? "非负整数，0–2；n = 2 时容量按分配系数拆到两台等效机" : "非负整数；该类 P 恒为 0 时才允许填 0"));
+  // rule
+  const rule = hasOwn(sp, "rule") ? sp.rule : undefined;
+  const opts = [["", "未填（默认 equal 均分）"], ["equal", "equal 均分"], ["weights", "weights 按权重"]];
+  if (rule !== undefined && !["equal", "weights"].includes(rule)) opts.push([JSON.stringify(rule), `${JSON.stringify(rule)}（非法）`]);
+  const sel = h("select", { dataset: { ptr: base + "/rule" } }, opts.map(([v, l]) => h("option", { value: v }, l)));
+  sel.value = rule === undefined ? "" : ["equal", "weights"].includes(rule) ? rule : JSON.stringify(rule);
+  sel.addEventListener("change", () => {
+    const v = sel.value;
+    setAt(base + "/rule", v === "" ? undefined : v);
+    const n = nOf(t);
+    if (v === "weights" && !Array.isArray(sp.weights)) setAt(base + "/weights", equalWeights(n || 0));
+    if (v !== "weights" && hasOwn(sp, "weights")) { setAt(base + "/weights", undefined); toast(`已删除 types.${t}.weights（rule 不是 weights）`); }
+    changed(true);
+  });
+  body.append(field(loc + ".rule", "分配规则 rule", "rule", sel, "equal：每条 1/n；weights：按权重分（长度 = n，各项 ≥ 0，之和 = 1）"));
+  // weights
+  if (rule === "weights" || hasOwn(sp, "weights")) {
+    const w = sp.weights;
+    const ctl = [];
+    if (Array.isArray(w)) {
+      w.forEach((x, k) => ctl.push(h("span", { class: "idx" }, `#${k + 1}`), valueInput(`${base}/weights/${k}`, "num", "", null)));
+      ctl.push(h("span", { class: "sum", dataset: { derived: "wsum-" + t } }));
+    } else ctl.push(h("span", { class: "mono" }, JSON.stringify(w === undefined ? null : w)));
+    const fix = (fn, label, title) => h("button", { type: "button", class: "small", title, onclick: () => { fn(); changed(true); } }, label);
+    ctl.push(fix(() => setAt(base + "/weights", equalWeights(nOf(t) || 0)), "均分", "按 n 均分（6 位小数，最后一项补齐）"),
+      fix(() => {
+        const a = Array.isArray(w) ? w.map(Number) : []; const s = a.reduce((x, y) => x + y, 0);
+        if (!(s > 0)) { toast("权重之和不为正，不能归一化", true); return; }
+        const r = a.map((x) => Math.round(x / s * 1e6) / 1e6); r[r.length - 1] = Math.round((1 - r.slice(0, -1).reduce((x, y) => x + y, 0)) * 1e6) / 1e6;
+        setAt(base + "/weights", r);
+      }, "归一化", "各项除以之和（6 位小数，最后一项补齐）"));
+    body.append(field(loc + ".weights", "权重 weights", "weights", ctl, "长度 = n、各项 ≥ 0、之和 = 1（容差 1e-9）；最后一条馈线吸收舍入残差"));
+  }
+  // names
+  const nmAll = S.doc.names;
+  const nm = isObj(nmAll) ? nmAll[t] : undefined;
+  const cb = h("input", { type: "checkbox", dataset: { ptr: "/names/" + t } });
+  cb.checked = nm !== undefined;
+  cb.addEventListener("change", () => {
+    if (cb.checked) { if (!isObj(S.doc.names)) S.doc.names = {}; setAt("/names/" + t, autoIds(t, nOf(t) || 0)); }
+    else {
+      setAt("/names/" + t, undefined);
+      if (isObj(S.doc.names) && Object.keys(S.doc.names).length === 0) setAt("/names", undefined);
+      if (t === "BESS") pruneGf();
+    }
+    changed(true);
+  });
+  const nctl = [h("label", { class: "chk" }, cb, "自定义编号")];
+  if (Array.isArray(nm)) {
+    nm.forEach((x, k) => {
+      const ptr = `/names/${t}/${k}`;
+      const inp = h("input", { type: "text", class: "id", value: typeof x === "string" ? x : JSON.stringify(x), dataset: { ptr } });
+      let old = typeof x === "string" ? x : null;
+      inp.addEventListener("input", () => {
+        setAt(ptr, inp.value);
+        const g = specOf("BESS");     // 改名时同步 grid_forming 列表
+        if (t === "BESS" && g && Array.isArray(g.grid_forming) && old !== null && g.grid_forming.includes(old)) g.grid_forming[g.grid_forming.indexOf(old)] = inp.value;
+        old = inp.value;
+        changed(false);
+      });
+      inp.addEventListener("change", () => { if (t === "BESS") renderEditor(); });
+      nctl.push(h("span", { class: "idx" }, `#${k + 1}`), inp);
+    });
+  } else if (nm !== undefined) nctl.push(h("span", { class: "mono" }, JSON.stringify(nm)));
+  else nctl.push(h("span", { class: "muted mono", dataset: { derived: "auto-" + t } }));
+  body.append(field("names." + t, "馈线编号 names", `names.${t}`, nctl, "可选；长度 = n、非空、全局唯一（含其他类的自动编号），与拓扑侧一致；不填自动生成 <类型>-F1…Fn"));
+  // BESS grid_forming
+  if (t === "BESS") body.append(gfField(sp));
+  // DG
+  if (t === "DG") {
+    body.append(field("types.DG.rho_max", "最大负载率 rho_max", "rho_max", valueInput(base + "/rho_max", "num", "默认 1.0"),
+      "(0, 1]；默认 1.0（已确认）；用于最小运行方式容量 C_min = ⌈P_DG,max ÷ ρ_max ÷ 单台⌉ × 单台"));
+    body.append(field("types.DG.low_loading", "低负载门槛 low_loading", "low_loading", valueInput(base + "/low_loading", "num", "默认 0.3"),
+      "[0, 1)；默认 0.3（假设值，以厂家数据为准）；最大方式负载率低于它时只标注 DG_low_loading，不报错"));
+    body.append(field("types.DG.unit_MW", "单台容量 unit_MW", "unit_MW", [valueInput(base + "/unit_MW", "num", "默认取 registry"), h("span", { class: "muted" }, "MW")],
+      "> 0；留空（或 null）取第 1 步 registry.DG.unit_MW"));
+  }
+  const cm = Object.keys(sp).filter((k) => k.startsWith("_"));
+  if (cm.length) body.append(field(loc, "注释键", "_*", h("span", { class: "cmt" }, cm.map((k) => `${k} = ${JSON.stringify(sp[k])}`).join("；")), "原样保留"));
+  return sec;
+}
+
+function gfField(sp) {
+  const ptr = "/types/BESS/grid_forming";
+  const gf = hasOwn(sp, "grid_forming") ? sp.grid_forming : undefined;
+  const mode = gf === undefined ? "default" : gf === "all" ? "all" : Array.isArray(gf) ? "list" : "bad";
+  const radio = (v, label) => {
+    const r = h("input", { type: "radio", name: "gf-mode", value: v, dataset: { ptr } });
+    r.checked = mode === v;
+    r.addEventListener("change", () => {
+      if (v === "default") setAt(ptr, undefined);
+      else if (v === "all") setAt(ptr, "all");
+      else setAt(ptr, idsOf("BESS"));
+      changed(true);
+    });
+    return h("label", { class: "chk" }, r, label);
+  };
+  const ctl = [radio("default", "未填（默认 all）"), radio("all", "all 全部构网"), radio("list", "指定馈线：")];
+  if (mode === "list") {
+    const ids = idsOf("BESS");
+    const extra = gf.filter((x) => !ids.includes(x));
+    for (const id of [...ids, ...extra]) {
+      const c = h("input", { type: "checkbox", value: id, dataset: { gf: id } });
+      c.checked = gf.includes(id);
+      c.addEventListener("change", () => {
+        const cur = Array.isArray(specOf("BESS").grid_forming) ? specOf("BESS").grid_forming : [];
+        const set = new Set(cur); if (c.checked) set.add(id); else set.delete(id);
+        const order = [...idsOf("BESS"), ...cur.filter((x) => !idsOf("BESS").includes(x))];
+        setAt(ptr, order.filter((x) => set.has(x)));
+        changed(true);
+      });
+      ctl.push(h("label", { class: "chk mono" + (extra.includes(id) ? " muted" : "") }, c, id + (extra.includes(id) ? "（不是储能馈线）" : "")));
+    }
+  } else if (mode === "bad") ctl.push(h("span", { class: "mono" }, JSON.stringify(gf)));
+  return field("types.BESS.grid_forming", "构网馈线 grid_forming", "grid_forming", ctl,
+    "孤网（I / B 态）且 ON_BESS = 1 时构网的储能馈线；默认全部构网，按分配比例分担平衡功率与网损；列表输出按馈线次序");
+}
+
+// 不重建输入框的派生显示：馈线一览、权重之和、自动编号、各类条数
+function renderDerived() {
+  if (S.doc === null || !isObj(S.doc) || !isObj(S.doc.types)) return;
+  for (const t of TYPES) {
+    const a = document.querySelector(`[data-derived="auto-${t}"]`);
+    if (a) { const n = nOf(t); a.textContent = n === null ? "（n 无效）" : n === 0 ? "（n = 0，无馈线）" : "自动：" + autoIds(t, n).join("、"); }
+    const ws = document.querySelector(`[data-derived="wsum-${t}"]`);
+    const sp = specOf(t);
+    if (ws && sp && Array.isArray(sp.weights)) {
+      const s = sp.weights.reduce((x, y) => x + (typeof y === "number" ? y : NaN), 0);
+      const ok = Math.abs(s - 1) <= SHARE_TOL && sp.weights.length === nOf(t);
+      ws.textContent = `Σ = ${Number.isFinite(s) ? +s.toPrecision(12) : "—"}`; ws.className = "sum " + (ok ? "good" : "bad");
+    }
+    const c = document.querySelector(`[data-derived="count-${t}"]`);
+    if (c) { const n = nOf(t); c.textContent = n === null ? "" : `${n} 条`; }
+  }
+  const tb = document.getElementById("feeder-summary");
+  if (!tb) return;
+  tb.replaceChildren(h("tr", {}, h("th", {}, "类型"), h("th", {}, "馈线编号 instance_id"), h("th", {}, "分配系数 share"), h("th", {}, "规则 rule"), h("th", {}, "孤网构网")));
+  if (!S.res || !S.res.feeders) { tb.append(h("tr", {}, h("td", { colspan: 5, class: "muted" }, "校验通过后显示"))); return; }
+  for (const f of S.res.feeders) {
+    tb.append(h("tr", {}, h("td", {}, f.type), h("td", { class: "mono" }, f.id), h("td", { class: "r" }, +f.share.toPrecision(12)),
+      h("td", {}, f.rule), h("td", {}, f.type === "BESS" ? (S.res.gfIds.includes(f.id) ? "✓（ON_BESS = 1）" : "—") : f.type === "DG" ? "储能不在线时" : f.type === "GRID" ? "G 态参考" : "")));
+  }
+}
+
+// ---------------------------------------------------------------- 校验结果
+function findEl(loc) {
+  let l = loc;
+  for (;;) {
+    const el = document.querySelector(`#pane-edit [data-loc="${CSS.escape(l)}"]`);
+    if (el) return el;
+    if (l === "") return null;
+    l = l.includes(".") ? l.slice(0, l.lastIndexOf(".")) : "";
+  }
+}
+function applyErrors() {
+  document.querySelectorAll("#pane-edit .errs").forEach((e) => e.replaceChildren());
+  document.querySelectorAll("#pane-edit .has-err").forEach((e) => e.classList.remove("has-err"));
+  const errs = S.res ? S.res.errors : [];
+  for (const e of errs) {
+    const el = findEl(e.loc);
+    if (!el) continue;
+    const slot = el.querySelector(":scope > .errs") || el.querySelector(":scope > .body > .errs");
+    if (slot && ![...slot.children].some((c) => c.textContent === e.message)) slot.append(h("div", {}, e.message));
+    el.classList.add("has-err");
+    el.closest("section.sec")?.classList.add("has-err");
+  }
+  const b = document.getElementById("badge-edit");
+  b.textContent = errs.length; b.classList.toggle("hidden", !errs.length);
+}
+function gotoLoc(loc) {
+  showTab("edit");
+  const el = findEl(loc);
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const inp = el.querySelector("input,select,textarea"); if (inp) inp.focus({ preventScroll: true });
+}
+function renderResults() {
+  const box = document.getElementById("results");
+  box.replaceChildren();
+  if (S.parseError) { box.append(h("div", { class: "grp" }, h("div", { class: "item err" }, "JSON 解析失败：" + S.parseError))); return; }
+  const r = S.res;
+  if (!r) { box.append(h("div", { class: "muted grp" }, "—")); return; }
+  const item = (cls, loc, msg) => h("button", { class: "item " + cls, type: "button", onclick: () => gotoLoc(loc) }, h("span", { class: "ptr" }, loc || "（顶层）"), msg);
+  const e1 = r.errors.filter((e) => e.layer === 1), e2 = r.errors.filter((e) => e.layer === 2);
+  const g1 = h("div", { class: "grp" }, h("h4", {}, "① 单字段（schema）", h("span", { class: "badge " + (e1.length ? "err" : "ok") }, e1.length || "✓")));
+  e1.forEach((e) => g1.append(item("err", e.loc, e.message)));
+  const g2 = h("div", { class: "grp" }, h("h4", {}, "② 跨字段", h("span", { class: "badge " + (!r.cross_checked ? "" : e2.length ? "err" : "ok") }, !r.cross_checked ? "未检查" : e2.length || "✓")));
+  if (!r.cross_checked) g2.append(h("div", { class: "muted" }, "单字段错误清除后再检查跨字段规则（与 tos run 相同）。"));
+  e2.forEach((e) => g2.append(item("err", e.loc, e.message)));
+  box.append(g1, g2);
+  if (r.warnings.length) {
+    const g3 = h("div", { class: "grp" }, h("h4", {}, "③ 提醒", h("span", { class: "badge warn" }, r.warnings.length)));
+    r.warnings.forEach((w) => g3.append(item("warn", w.loc, w.message)));
+    box.append(g3);
+  }
+  box.append(h("div", { class: r.valid ? "ok" : "muted grp", id: "verdict" }, r.valid ? "✓ 校验通过，可以保存" : "有错误，不能保存"));
+  if (r.valid && r.feeders) box.append(h("div", { class: "muted grp" }, `馈线 ${r.feeders.length} 条；孤网构网储能馈线：${r.gfIds.join("、") || "（无）"}`));
+}
+function renderHeader() {
+  const el = document.getElementById("curfile");
+  el.replaceChildren();
+  if (S.doc === null && !S.parseError) el.textContent = "未打开文件";
+  else {
+    el.append(S.name);
+    if (S.handle) el.append(h("span", { class: "badge" }, "可直接写回"));
+    if (S.res) el.append(h("span", { class: "badge " + (S.res.valid ? "ok" : "err") }, S.res.valid ? "校验通过" : `${S.res.errors.length} 个错误`));
+    if (isDirty()) el.append(h("span", { class: "dirty" }, S.savedText === null ? " ● 新文件，未保存" : " ● 未保存"));
+  }
+  const ok = S.doc !== null && S.res && S.res.valid;
+  const save = document.getElementById("btn-save");
+  save.disabled = !ok;
+  save.title = !ok ? "校验未通过：不能保存" : S.handle ? "写回原文件" : "下载 " + S.name;
+  document.getElementById("btn-saveas").disabled = !ok;
+  document.getElementById("btn-csv").disabled = !(S.doc !== null && isObj(S.doc) && isObj(S.doc.types));
+}
+function renderJson() {
+  const p = document.getElementById("pane-json");
+  p.replaceChildren();
+  if (S.doc === null) { p.append(h("div", { class: "empty" }, "未打开文件")); return; }
+  p.append(h("div", { class: "toolbar" }, h("span", { class: "muted" }, "保存时写入的文本（缩进 2；短对象 / 数组写成一行；数值保持文件原文；注释键原样保留）。")),
+    h("pre", { class: "json", id: "json-text" }, currentText()));
+}
+function showTab(t) {
+  S.tab = t;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+  for (const x of ["edit", "preview", "json"]) document.getElementById("pane-" + x).classList.toggle("hidden", x !== t);
+}
+function renderBanners() {
+  const b = document.getElementById("banners");
+  b.replaceChildren();
+}
+// ---------------------------------------------------------------- 预览分配结果
+// 载入 out/sections.json（可同时载入 manifest.json）；用当前编辑中的分配表重新分配每张断面的类型 P（P_type_MW），
+// 显示馈线 MW、同类守恒、构网馈线；有 manifest 时显示柴发 C_min / C_max 与负载率。只读，不写回这两个文件。
+// 键值网格：文字包进 span（相邻文字节点会被合并成一个网格项）
+const kvWrap = (x) => (x instanceof Node ? x : h("span", {}, String(x)));
+function kvBox(attrs, ...items) { return h("div", Object.assign({}, attrs, { class: ((attrs && attrs.class) || "") + " kv" }), items.flat().filter((x) => x !== null && x !== undefined).map(kvWrap)); }
+const KIND_LABEL = { extreme: "极值", cluster: "聚类", mode: "方式补充" };
+const STATE_LABEL = { G: "并网 G", I: "孤网 I", B: "黑启动 B", D: "停运 D" };
+function loadPreviewDoc(j, name) {
+  if (isObj(j) && Array.isArray(j.sections)) {
+    S.sections = j.sections; S.sectionsName = name; S.sel = 0;
+    toast(`已载入 ${name}：${j.sections.length} 张断面`);
+  } else if (isObj(j) && isObj(j.dg)) {
+    S.manifest = j; S.manifestName = name;
+    toast(`已载入 ${name}（manifest）`);
+  } else { toast(`${name} 既不是 sections.json（缺 sections）也不是 manifest.json（缺 dg）`, true); return; }
+  revalidate(); renderResults(); applyErrors(); renderHeader(); renderPreview();
+  showTab("preview");
+}
+function sectionLabel(s) {
+  const when = s.hour !== null && s.hour !== undefined ? `第 ${s.hour} h` : `t = ${s.t_start_h} h（${s.dt_h} h 段）`;
+  return `${s.section_id} · ${KIND_LABEL[s.kind] || s.kind} · ${(s.criteria || []).join("+") || "—"} · ${s.group} · ${when}`;
+}
+function renderPreview() {
+  const p = document.getElementById("pane-preview");
+  if (!p) return;
+  const keepSel = S.sel;
+  p.replaceChildren();
+  const inp = h("input", { type: "file", id: "file-sections", accept: ".json,application/json", multiple: true, class: "hidden" });
+  inp.addEventListener("change", async () => {
+    for (const f of inp.files) {
+      try { loadPreviewDoc(JSON.parse((await f.text()).replace(/^﻿/, "")), f.name); }
+      catch (e) { toast(`${f.name} 不是合法 JSON：${e.message}`, true); }
+    }
+  });
+  p.append(h("div", { class: "toolbar" },
+    h("button", { type: "button", id: "btn-sections", onclick: () => inp.click() }, "载入 sections.json / manifest.json…"), inp,
+    h("span", { class: "muted" }, S.sectionsName ? `断面：${S.sectionsName}（${S.sections.length} 张）` : "未载入断面"),
+    h("span", { class: "muted" }, S.manifestName ? `manifest：${S.manifestName}` : "未载入 manifest（柴发容量不显示）")));
+  if (!S.sections) { p.append(h("div", { class: "empty" }, "载入第 2 步输出的 out/sections.json（可多选，同时载入 out/manifest.json）。页面用当前编辑中的分配表重新分配，不修改这些文件。")); return; }
+  const sel = h("select", { id: "sec-select" }, S.sections.map((s, k) => h("option", { value: String(k) }, sectionLabel(s))));
+  sel.value = String(Math.min(keepSel, S.sections.length - 1));
+  sel.addEventListener("change", () => { S.sel = Number(sel.value); renderPreview(); });
+  p.append(h("div", { class: "toolbar" }, h("label", {}, "断面 section："), sel));
+  const s = S.sections[Number(sel.value)];
+  const on = s.on || {};
+  p.append(h("section", { class: "sec" }, h("h3", {}, "断面", h("span", { class: "key" }, s.section_id)),
+    kvBox({ class: "body", id: "sec-info" },
+      "类别 kind", `${KIND_LABEL[s.kind] || s.kind}（${s.kind}）`,
+      "判据 criteria", (s.criteria || []).join("、") || "—",
+      "来源组 group", `${s.group}（${s.scenario_class}）`,
+      "小时 hour", s.hour !== null && s.hour !== undefined ? String(s.hour) : `—（方式代表段 t = ${s.t_start_h} h，Δt = ${s.dt_h} h）`,
+      "状态 state", `${STATE_LABEL[s.state] || s.state}；分层 ${s.stratum}；投运 PV ${on.PV} · WT ${on.WT} · BESS ${on.BESS} · DG ${on.DG}`,
+      "SOC / 权重", `${s.SOC}；weight_h = ${s.weight_h}`)));
+  const r = S.res;
+  if (!r || !r.valid) { p.append(h("div", { class: "banner err" }, "当前分配表校验未通过，不能预览分配结果（见右侧错误）。")); return; }
+  const a = allocate(r.feeders, s.P_type_MW || {});
+  // 馈线表
+  const tb = h("table", { class: "grid", id: "alloc-table" }, h("tr", {}, h("th", {}, "类型"), h("th", {}, "馈线"), h("th", {}, "分配系数"),
+    h("th", {}, "P (MW) 当前分配表"), h("th", {}, "P (MW) sections.json"), h("th", {}, "差值 (MW)")));
+  let allOk = true;
+  for (const t of TYPES) {
+    const ti = a.types[t];
+    const fs = r.feeders.filter((f) => f.type === t);
+    const okCls = ti.conserved && ti.sign_ok ? "ok" : "bad";
+    if (okCls === "bad") allOk = false;
+    tb.append(h("tr", { class: "tsum", dataset: { type: t } }, h("td", {}, h("b", {}, t)), h("td", { class: "muted" }, `${fs.length} 条`), h("td", {}, ""),
+      h("td", { class: "r" }, `类型 P = ${fmtMW(ti.P)}`),
+      h("td", { class: okCls, colspan: 2, dataset: { conserved: String(ti.conserved && ti.sign_ok) } },
+        fs.length ? `Σ = ${fmtMW(ti.sum)}，残差 ${ti.residual.toExponential(1)}：${ti.conserved ? "守恒 ✓" : "不守恒 ✗"}${ti.sign_ok ? "" : "；符号与类型不一致 ✗"}`
+          : (ti.conserved ? "n = 0，类型 P = 0 ✓" : "n = 0 但类型 P ≠ 0 ✗（tos run 会报错）"))));
+    for (const f of fs) {
+      const v = a.P_MW[f.id];
+      const old = s.P_MW && hasOwn(s.P_MW, f.id) ? s.P_MW[f.id] : null;
+      const diff = old === null ? null : v - old;
+      tb.append(h("tr", {}, h("td", {}, ""), h("td", { class: "mono" }, f.id), h("td", { class: "r" }, +f.share.toPrecision(12)),
+        h("td", { class: "r", dataset: { feeder: f.id, mw: String(v) } }, fmtMW(v)),
+        h("td", { class: "r" }, old === null ? "—（无此馈线）" : fmtMW(old)),
+        h("td", { class: "r" + (diff !== null && Math.abs(diff) > 1e-9 ? " bad" : "") }, diff === null ? "—" : diff.toExponential(1))));
+    }
+  }
+  const total = Object.values(a.types).reduce((x, t) => x + t.P, 0);
+  p.append(h("section", { class: "sec" }, h("h3", {}, "馈线有功分配 P_MW", h("span", { class: "key" }, "正 = 向系统发出，负 = 从系统吸收"), h("span", { class: "sp" }),
+    h("span", { class: "badge " + (allOk ? "ok" : "err"), id: "conserve-badge" }, allOk ? "同类之和守恒" : "有类型不守恒")),
+  h("div", { class: "body" }, tb, h("div", { class: "muted" }, `7 类之和 ${fmtMW(total)} MW（断面功率平衡，含网损口径以第 1 步为准）；“sections.json”列为生成该文件时的分配表结果，分配表改动后与当前列不同属正常。`))));
+  // 构网馈线
+  const gfNow = gridForming(s.state, on, r.feeders, r.gfIds);
+  const gfOld = Array.isArray(s.grid_forming) ? s.grid_forming : [];
+  const why = s.state === "G" ? "G 态：GRID 馈线" : (s.state === "I" || s.state === "B")
+    ? (on.BESS === 1 ? "孤网且 ON_BESS = 1：types.BESS.grid_forming 的储能馈线" : on.DG === 1 ? "孤网、ON_BESS = 0、ON_DG = 1：柴发馈线" : "孤网但储能、柴发都不在线：空（check 报错，需人工确认）")
+    : "其他状态：空";
+  const same = JSON.stringify(gfNow) === JSON.stringify(gfOld);
+  p.append(h("section", { class: "sec" }, h("h3", {}, s.grid_connected ? "参考源 / 构网馈线 grid_forming" : "孤网断面的构网馈线 grid_forming"),
+    kvBox({ class: "body", id: "gf-info" },
+      "规则", why,
+      "当前分配表", h("span", { class: "mono", id: "gf-now" }, gfNow.join("、") || "（空）"),
+      "sections.json", h("span", { class: "mono" }, (gfOld.join("、") || "（空）") + (same ? "（相同）" : "（不同：分配表已改动，需重新运行 tos run）")))));
+  // 柴发
+  const dsec = h("section", { class: "sec" }, h("h3", {}, "柴发容量（最小 / 最大运行方式）"));
+  const db = h("div", { class: "body", id: "dg-info" });
+  dsec.append(db);
+  if (!S.manifest) db.append(h("div", { class: "muted" }, "载入 manifest.json 后显示 C_min / C_max 与该断面的负载率。"));
+  else {
+    const m = S.manifest.dg;
+    const P = Number((s.P_type_MW || {}).DG || 0);
+    const kv = kvBox({},
+      "manifest", `P_DG,max = ${m.P_DG_max_MW} MW；单台 ${m.unit_MW} MW；ρ_max = ${m.rho_max}；C_min = ${m.C_min_MW} MW；C_max = ${m.C_max_MW} MW`);
+    db.append(kv);
+    const unit = r.dg.unit_MW !== null ? r.dg.unit_MW : m.unit_MW;
+    const re = dgCapacity(Number(m.P_DG_max_MW || 0), unit, r.dg.rho_max, m.C_max_MW, m.C_min_MW !== null);
+    if (re.C_min !== m.C_min_MW && !(re.C_min !== null && m.C_min_MW !== null && Math.abs(re.C_min - m.C_min_MW) < 1e-9))
+      kv.append(kvWrap("按当前分配表"), h("span", { class: "sum bad" }, `ρ_max = ${r.dg.rho_max}、单台 ${unit} MW → C_min = ${re.C_min} MW（与 manifest 不同，需重新运行 tos run）`));
+    if (on.DG !== 1) db.append(h("div", { class: "muted" }, "该断面柴发不在线（ON_DG = 0）：DG_capacity_MW、DG_loading 为 null。"));
+    else {
+      const cmin = m.C_min_MW, cmax = m.C_max_MW;
+      const lmin = cmin ? P / cmin : null, lmax = cmax ? P / cmax : null;
+      const low = lmax !== null && lmax < r.dg.low_loading;
+      const pct = (x) => (x === null ? "—" : (x * 100).toFixed(1) + " %");
+      const dgf = r.feeders.filter((f) => f.type === "DG");
+      kv.append(...["该断面 P_DG", `${fmtMW(P)} MW`,
+        "最小方式", h("span", { id: "dg-min" }, `C_min = ${cmin} MW，负载率 ${pct(lmin)}`),
+        "最大方式", h("span", { id: "dg-max" }, `C_max = ${cmax} MW，负载率 ${pct(lmax)}` + (low ? `（< low_loading ${r.dg.low_loading}：DG_low_loading = true，只标注）` : "")),
+        "sections.json", s.DG_loading ? `min_mode ${s.DG_loading.min_mode}，max_mode ${s.DG_loading.max_mode}，DG_low_loading = ${s.DG_low_loading}` : "—"].map(kvWrap));
+      if (dgf.length > 1) kv.append(kvWrap("各等效机"), kvWrap(dgf.map((f) => `${f.id}：C_min ${(cmin * f.share).toFixed(6)} / C_max ${(cmax * f.share).toFixed(6)} MW`).join("；")));
+    }
+  }
+  p.append(dsec);
+}
+function refresh(structural) {
+  revalidate();
+  if (structural) renderEditor();
+  renderBanners(); renderResults(); applyErrors(); renderHeader(); renderJson(); renderPreview();
+}
+
+// ---------------------------------------------------------------- 导入馈线清单 CSV
+// 有冲突时由用户逐项选择以哪一方为准：类型非法 / 编号为空的行（跳过 / 取消导入）、编号重复（先出现 / 后出现的行 / 取消）、
+// 与已填 n 不同（以 CSV 为准：n = 条数、names = CSV 编号；以分配表为准：该类不导入）。CSV 中没有的类型保持不变。
+function importCsv(text, name) {
+  if (S.doc === null || !isObj(S.doc) || !isObj(S.doc.types)) { toast("先打开或新建分配表，再导入馈线清单。", true); return; }
+  const an = analyzeCsv(text);
+  if (an.error) { toast("CSV 无法导入：" + an.error, true); return; }
+  const ch = { bad: "skip", dup: "first", conflict: {} };
+  const host = document.getElementById("dialog-host");
+  const close = () => host.replaceChildren();
+  const radios = (nameAttr, opts, cur, onPick) => h("div", { class: "choice" }, opts.map(([v, l]) => {
+    const r = h("input", { type: "radio", name: nameAttr, value: v }); r.checked = cur === v;
+    r.addEventListener("change", () => { onPick(v); draw(); });
+    return h("label", { class: "chk" }, r, l);
+  }));
+  function plan() {
+    const g = csvGroups(an, ch.dup);
+    const rows = [];
+    for (const t of TYPES) {
+      if (!g[t]) continue;
+      const k = g[t].length, n = nOf(t);
+      const conflict = n !== null && n !== k;
+      if (conflict && !ch.conflict[t]) ch.conflict[t] = "csv";
+      rows.push({ t, k, n, ids: g[t], conflict, use: !conflict || ch.conflict[t] === "csv" });
+    }
+    // 导入后的全部编号，检查与未导入类型的编号是否重复
+    const final = {};
+    for (const t of TYPES) final[t] = idsOf(t);
+    for (const r of rows) if (r.use) final[r.t] = r.ids;
+    const owner = new Map(), clash = [];
+    for (const t of TYPES) for (const id of final[t]) { if (owner.has(id) && owner.get(id) !== t) clash.push(`${id}（${owner.get(id)} 与 ${t}）`); owner.set(id, t); }
+    return { rows, clash };
+  }
+  function draw() {
+    const p = plan();
+    const body = h("div", { class: "body" });
+    body.append(h("div", { class: "muted" }, `${name || "CSV"}：合法行 ${an.rows.length} 条` + (an.extraCols ? "；其他列忽略" : "") + "。CSV 中没有出现的类型保持不变。"));
+    if (an.badType.length || an.emptyId.length) {
+      body.append(h("h4", {}, `⚠ 类型非法或编号为空的行（${an.badType.length + an.emptyId.length} 行）`),
+        h("ul", {}, an.badType.map((r) => h("li", {}, `第 ${r.line} 行：type_id = ${JSON.stringify(r.type)}（应为 ${TYPES.join("、")}），feeder_id = ${JSON.stringify(r.id)}`)),
+          an.emptyId.map((r) => h("li", {}, `第 ${r.line} 行：feeder_id 为空（type_id = ${r.type}）`))),
+        radios("csv-bad", [["skip", "跳过这些行，导入其余行"], ["cancel", "取消导入（先修正 CSV）"]], ch.bad, (v) => { ch.bad = v; }));
+    }
+    if (an.dups.length) {
+      body.append(h("h4", {}, `⚠ 编号重复（${an.dups.length} 个）`),
+        h("ul", {}, an.dups.map((d) => h("li", { class: "mono" }, `${d.id}：` + d.rows.map((r) => `第 ${r.line} 行（${r.type}）`).join("、")))),
+        radios("csv-dup", [["first", "以先出现的行为准"], ["last", "以后出现的行为准"], ["cancel", "取消导入"]], ch.dup, (v) => { ch.dup = v; }));
+    }
+    const tb = h("table", { class: "grid", id: "csv-plan" }, h("tr", {}, h("th", {}, "类型"), h("th", {}, "分配表 n"), h("th", {}, "CSV 条数"), h("th", {}, "CSV 编号"), h("th", {}, "处理")));
+    for (const r of p.rows) {
+      let act;
+      if (r.conflict) act = radios("csv-n-" + r.t, [["csv", `以 CSV 为准（n = ${r.k}，names 用 CSV 编号）`], ["table", `以分配表为准（n = ${r.n}，不导入该类）`]],
+        ch.conflict[r.t], (v) => { ch.conflict[r.t] = v; });
+      else act = r.n === null ? `n 未填或无效 → 设为 ${r.k}，names 用 CSV 编号` : "n 相同，names 用 CSV 编号";
+      const notes = [];
+      const sp = specOf(r.t);
+      if (r.use && sp && sp.rule === "weights" && Array.isArray(sp.weights) && sp.weights.length !== r.k) notes.push(`weights 将改为 ${r.k} 项（新增项为 0），需重新核对`);
+      if (r.use && r.t === "DG" && r.k > 2) notes.push("DG 为等效机组数，应为 0–2：导入后校验会报错");
+      tb.append(h("tr", { class: r.conflict ? "conflict" : "", dataset: { type: r.t } }, h("td", {}, r.t), h("td", { class: "r" }, r.n === null ? "—" : r.n), h("td", { class: "r" }, r.k),
+        h("td", { class: "mono" }, r.ids.join("、")), h("td", {}, act, notes.map((x) => h("div", { class: "muted" }, x)))));
+    }
+    body.append(h("h4", {}, "按类型"), p.rows.length ? tb : h("div", { class: "muted" }, "没有可导入的行"));
+    if (p.clash.length) body.append(h("div", { class: "banner warn" }, "导入后编号与未导入类型重复（全局须唯一，校验会报错）：" + p.clash.join("、")));
+    const cancelled = (ch.bad === "cancel" && (an.badType.length || an.emptyId.length)) || (ch.dup === "cancel" && an.dups.length);
+    const ok = h("button", { type: "button", class: "primary", id: "csv-apply", disabled: cancelled || !p.rows.some((r) => r.use) }, "应用导入");
+    ok.addEventListener("click", () => { apply(p); close(); });
+    host.replaceChildren(h("div", { class: "overlay" }, h("div", { class: "dialog", id: "csv-dialog" }, h("h3", {}, "导入馈线清单 CSV（feeder_id, type_id）"), body,
+      h("div", { class: "foot" }, cancelled ? h("span", { class: "muted" }, "已选择取消导入") : null, h("button", { type: "button", id: "csv-cancel", onclick: close }, "取消"), ok))));
+  }
+  function apply(p) {
+    const done = [];
+    if (!isObj(S.doc.names)) S.doc.names = {};
+    for (const r of p.rows) {
+      if (!r.use) continue;
+      const base = `/types/${r.t}`;
+      if (!isObj(S.doc.types[r.t])) setAt(base, { n: r.k });
+      if (S.doc.types[r.t].n !== r.k || S.lits.has(base + "/n")) setAt(base + "/n", r.k);
+      setAt(`/names/${r.t}`, r.ids.slice());
+      const sp = specOf(r.t);
+      if (sp.rule === "weights" && Array.isArray(sp.weights) && sp.weights.length !== r.k) {
+        const w = sp.weights.slice(0, r.k); while (w.length < r.k) w.push(0); setAt(base + "/weights", w);
+      }
+      done.push(`${r.t} ${r.k} 条`);
+    }
+    if (Object.keys(S.doc.names).length === 0) setAt("/names", undefined);
+    pruneGf();
+    changed(true);
+    toast("已导入：" + (done.join("、") || "无"));
+  }
+  draw();
+}
+
+// ---------------------------------------------------------------- 事件
+document.getElementById("btn-csv").addEventListener("click", () => document.getElementById("file-csv").click());
+document.getElementById("file-csv").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (f) importCsv(await f.text(), f.name);
+});
+document.getElementById("btn-new").addEventListener("click", newDoc);
+document.getElementById("btn-open").addEventListener("click", openFile);
+document.getElementById("btn-save").addEventListener("click", () => save(false));
+document.getElementById("btn-saveas").addEventListener("click", () => save(true));
+document.getElementById("file-open").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (f) loadText(await f.text(), f.name, null);
+});
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+window.addEventListener("beforeunload", (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dropzone"); });
+document.addEventListener("dragleave", () => document.body.classList.remove("dropzone"));
+document.addEventListener("drop", async (e) => {
+  e.preventDefault(); document.body.classList.remove("dropzone");
+  for (const f of e.dataTransfer.files) {
+    const text = await f.text();
+    if (/\.csv$/i.test(f.name)) { if (typeof importCsv === "function") importCsv(text, f.name); continue; }
+    let j = null; try { j = JSON.parse(text.replace(/^﻿/, "")); } catch (err) { /* 交给 loadText 报错 */ }
+    if (j && typeof loadPreviewDoc === "function" && (Array.isArray(j.sections) || (isObj(j.dg) && isObj(j.counts)))) loadPreviewDoc(j, f.name);
+    else { if (isDirty() && !confirm("当前文件有未保存的修改，放弃并打开拖入的文件？")) return; loadText(text, f.name, null); }
+  }
+});
+refresh(true);
+</script>
+</body>
+</html>

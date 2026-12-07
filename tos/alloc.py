@@ -1,6 +1,8 @@
 """M2 功率分配表（allocation.v1）：类型总量 → 馈线（N-0）。
 
-输入 `config/allocation.json`（docs/contracts/allocation-input.md）：
+输入 `config/allocation.json`（docs/contracts/allocation-input.md）；单字段规则由
+`tos/schemas/allocation.v1.schema.json` 校验（v0.8，与 tools/allocation-editor.html 内嵌同一份），
+跨字段规则在 parse_allocation 中：
 - 7 类元件都要给出 `types.<T>.n`（非负整数）；某类全年 P 恒为 0 时允许 n = 0；
 - `rule`：`equal`（默认，每条 1/n）/ `weights`（`weights` 长度 = n，各项 ≥ 0，之和 = 1）；
 - `names.<T>`：馈线编号（长度 = n，全局唯一）；不给时自动生成 `<T>-F1…Fn`；
@@ -22,22 +24,23 @@ from pathlib import Path
 import numpy as np
 
 from .inputs import TYPES, sha256_file
+from .schemacheck import schema_errors
 
 SCHEMA = "allocation.v1"
+SCHEMA_FILE = "allocation.v1.schema.json"     # tos/schemas/；页面 tools/allocation-editor.html 内嵌同一份
 SHARE_TOL = 1e-9
 ALLOC_TOL_MW = 1e-9
 RULES = ("equal", "weights")
-DG_N_MAX = 2
+DG_N_MAX = 2        # 与 schema 中 types.DG.n 的 maximum 一致
 
-# 各类型允许的键；未列出的键报错（防止拼写错误被静默忽略）
-_COMMON_KEYS = {"n", "rule", "weights"}
-_EXTRA_KEYS = {"BESS": {"grid_forming"}, "DG": {"rho_max", "low_loading", "unit_MW"}}
 DG_DEFAULTS = {"rho_max": 1.0,       # 已确认
                "low_loading": 0.3}   # 假设值：以厂家数据为准，只标注不报错
 
 
 class AllocError(ValueError):
-    pass
+    def __init__(self, message: str, locs: list[str] | None = None):
+        super().__init__(message)
+        self.locs = list(locs or [])
 
 
 @dataclass
@@ -119,112 +122,89 @@ def load_allocation(path: str | Path, type_active: dict[str, bool] | None = None
 
 
 def parse_allocation(raw: dict, type_active: dict[str, bool] | None = None,
-                     sha256: str | None = None) -> Allocation:
-    if not isinstance(raw, dict):
-        raise AllocError("分配表应为 JSON 对象")
-    if raw.get("schema") != SCHEMA:
-        raise AllocError(f"分配表 schema 应为 {SCHEMA}，实际 {raw.get('schema')!r}")
-    unknown = set(raw) - {"schema", "types", "names"} - {k for k in raw if k.startswith("_") or k == "note"}
-    if unknown:
-        raise AllocError(f"分配表有未知键：{sorted(unknown)}")
-    types = raw.get("types")
-    if not isinstance(types, dict):
-        raise AllocError("分配表缺少 types")
-    missing = [t for t in TYPES if t not in types]
-    if missing:
-        raise AllocError(f"types 缺少类型：{', '.join(missing)}（7 类都要给出）")
-    extra = [t for t in types if t not in TYPES and not t.startswith("_")]
-    if extra:
-        raise AllocError(f"types 有未知类型：{', '.join(extra)}（应为 {', '.join(TYPES)}）")
-    names = raw.get("names") or {}
-    if not isinstance(names, dict):
-        raise AllocError("names 应为 {类型: [馈线编号…]}")
-    bad = [t for t in names if t not in TYPES]
-    if bad:
-        raise AllocError(f"names 有未知类型：{', '.join(bad)}")
+                     sha256: str | None = None, schema_backend: str = "auto") -> Allocation:
+    """两层校验，与 tools/allocation-editor.html 相同：
 
+    ① 单字段：tos/schemas/allocation.v1.schema.json（schemacheck；全部错误一起报）；
+    ② 跨字段（①通过后）：n 写成小数、n = 0 与数据、weights 长度与之和、names 长度与全局唯一、
+       grid_forming 指向储能馈线（报第一条）。
+    AllocError.locs 为错误的字段位置（如 `types.PV.weights`），供一致性测试与页面定位。
+    """
+    issues = schema_errors(raw, SCHEMA_FILE, schema_backend)
+    if issues:
+        raise AllocError("；".join(e.message for e in issues), [e.loc for e in issues])
+
+    def err(loc: str, msg: str):
+        return AllocError(msg, [loc])
+
+    types = raw["types"]
+    names = raw.get("names") or {}
     warnings: list[str] = []
     feeders: list[Feeder] = []
+    explicit: set[str] = set()
     for t in TYPES:
         spec = types[t]
-        if not isinstance(spec, dict):
-            raise AllocError(f"types.{t} 应为对象")
-        allowed = _COMMON_KEYS | _EXTRA_KEYS.get(t, set())
-        unk = [k for k in spec if k not in allowed and not k.startswith("_")]
-        if unk:
-            raise AllocError(f"types.{t} 有未知键：{', '.join(unk)}")
-        n = spec.get("n")
-        if isinstance(n, bool) or not isinstance(n, int) or n < 0:
-            raise AllocError(f"types.{t}.n 应为非负整数：{n!r}")
-        if t == "DG" and n > DG_N_MAX:
-            raise AllocError(f"types.DG.n 为等效机组数，应为 0–{DG_N_MAX}：{n}")
+        n = spec["n"]
+        if not isinstance(n, int):        # schema 把 1.0 视为整数；分配表要求写成整数
+            raise err(f"types.{t}.n", f"types.{t}.n 应为非负整数（不得写成小数）：{n!r}")
         active = True if type_active is None else type_active.get(t, True)
         if n == 0:
             if active:
-                raise AllocError(f"types.{t}.n = 0，但输入中该类 P 不恒为 0")
+                raise err(f"types.{t}.n", f"types.{t}.n = 0，但输入中该类 P 不恒为 0")
             warnings.append(f"类型 {t} 的馈线数 n = 0（输入中该类 P 恒为 0）")
         rule = spec.get("rule", "equal")
-        if rule not in RULES:
-            raise AllocError(f"types.{t}.rule 应为 {' / '.join(RULES)}：{rule!r}")
-        w = spec.get("weights")
         if rule == "equal":
-            if w is not None:
-                raise AllocError(f"types.{t}：给了 weights 但 rule 不是 weights")
             shares = [1.0 / n] * n if n else []
         else:
-            if not isinstance(w, list) or len(w) != n:
-                raise AllocError(f"types.{t}.weights 长度应 = n = {n}")
-            try:
-                shares = [float(x) for x in w]
-            except (TypeError, ValueError) as e:
-                raise AllocError(f"types.{t}.weights 应为数值：{w}") from e
-            if any(not math.isfinite(s) or s < 0 for s in shares):
-                raise AllocError(f"types.{t}.weights 各项应 ≥ 0：{w}")
+            w = spec["weights"]
+            if len(w) != n:
+                raise err(f"types.{t}.weights", f"types.{t}.weights 长度应 = n = {n}，实际 {len(w)}")
+            shares = [float(x) for x in w]
+            if any(not math.isfinite(x) for x in shares):
+                raise err(f"types.{t}.weights", f"types.{t}.weights 各项应为有限数：{w}")
             if n and abs(sum(shares) - 1.0) > SHARE_TOL:
-                raise AllocError(f"types.{t}.weights 之和应为 1，实际 {sum(shares)}")
+                raise err(f"types.{t}.weights", f"types.{t}.weights 之和应为 1，实际 {sum(shares)!r}")
         nm = names.get(t)
         if nm is None:
             ids = [f"{t}-F{j}" for j in range(1, n + 1)]
         else:
-            if not isinstance(nm, list) or len(nm) != n or \
-                    any(not isinstance(x, str) or not x.strip() for x in nm):
-                raise AllocError(f"names.{t} 应为长度 = n = {n} 的非空字符串列表")
+            if len(nm) != n:
+                raise err(f"names.{t}", f"names.{t} 应为长度 = n = {n} 的非空字符串列表，实际长度 {len(nm)}")
             ids = list(nm)
+            explicit.add(t)
         for iid, s in zip(ids, shares):
             feeders.append(Feeder(iid, t, s, rule))
 
-    seen: set = set()
+    first: dict[str, Feeder] = {}
     for f in feeders:
-        if f.instance_id in seen:
-            raise AllocError(f"馈线编号重复：{f.instance_id}（names 须全局唯一）")
-        seen.add(f.instance_id)
+        if f.instance_id in first:
+            g = first[f.instance_id]
+            t = f.type_id if f.type_id in explicit else g.type_id
+            loc = f"names.{t}" if t in explicit else f"types.{f.type_id}.n"
+            raise err(loc, f"馈线编号重复：{f.instance_id}（{g.type_id} 与 {f.type_id}；names 须全局唯一，"
+                           f"含未给 names 的类型的自动编号 <类型>-F1…Fn）")
+        first[f.instance_id] = f
 
-    # 构网储能馈线
+    # 构网储能馈线（schema 已保证为 "all" 或非空、不重复的字符串列表）
     bess_ids = [f.instance_id for f in feeders if f.type_id == "BESS"]
     gf = types["BESS"].get("grid_forming", "all")
     if gf == "all":
         gf_ids = list(bess_ids)
-    elif isinstance(gf, list) and gf:
+    else:
         bad = [x for x in gf if x not in bess_ids]
         if bad:
-            raise AllocError(f"types.BESS.grid_forming 中的馈线不是储能馈线：{bad}")
-        if len(set(gf)) != len(gf):
-            raise AllocError("types.BESS.grid_forming 有重复项")
+            raise err("types.BESS.grid_forming",
+                      f"types.BESS.grid_forming 中的馈线不是储能馈线：{bad}（储能馈线：{bess_ids}）")
         gf_ids = [x for x in bess_ids if x in gf]   # 按馈线次序
-    else:
-        raise AllocError(f"types.BESS.grid_forming 应为 \"all\" 或非空的储能馈线编号列表：{gf!r}")
 
-    # 柴发参数
+    # 柴发参数（范围由 schema 校验）
     dgs = types["DG"]
     dg = {"rho_max": float(dgs.get("rho_max", DG_DEFAULTS["rho_max"])),
           "low_loading": float(dgs.get("low_loading", DG_DEFAULTS["low_loading"])),
           "unit_MW": None if dgs.get("unit_MW") is None else float(dgs["unit_MW"])}
-    if not (0 < dg["rho_max"] <= 1.0):
-        raise AllocError(f"types.DG.rho_max 应在 (0, 1] 内：{dg['rho_max']}")
-    if not (0 <= dg["low_loading"] < 1.0):
-        raise AllocError(f"types.DG.low_loading 应在 [0, 1) 内：{dg['low_loading']}")
-    if dg["unit_MW"] is not None and not (dg["unit_MW"] > 0):
-        raise AllocError(f"types.DG.unit_MW 应 > 0：{dg['unit_MW']}")
+    for k in ("rho_max", "low_loading", "unit_MW"):
+        if dg[k] is not None and not math.isfinite(dg[k]):
+            raise err(f"types.DG.{k}", f"types.DG.{k} 应为有限数：{dg[k]}")
 
     return Allocation(feeders=feeders, grid_forming_bess=gf_ids, grid_forming_spec=gf, dg=dg,
                       sha256=sha256, warnings=warnings)

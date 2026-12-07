@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BMGBMZZZZZ/typical-operation-section/tos/schemas/allocation.v1.schema.json",
+  "title": "功率分配表 allocation.v1",
+  "description": "第 2 步功率分配表（docs/contracts/allocation-input.md）。本 schema 只表达单字段规则；跨字段规则（weights 长度 = n、之和 = 1，names 长度 = n、全局唯一，grid_forming 指向储能馈线，n = 0 只允许 P 恒为 0 的类型）在 tos/alloc.py 与 tools/allocation-editor.html 中各实现一份，由一致性测试保证判定相同。只用关键字子集：$ref、type、const、enum、required、properties、patternProperties、additionalProperties、items、minItems、uniqueItems、minimum、maximum、exclusiveMinimum、exclusiveMaximum、minLength、pattern、anyOf、not、if / then / else。x-errors 为中文报错模板（校验器忽略），占位符 {loc}（字段位置，required / additionalProperties 含缺失或多余的键）、{key}、{value}。",
+  "type": "object",
+  "required": ["schema", "types"],
+  "properties": {
+    "schema": {"const": "allocation.v1", "x-errors": {"*": "分配表 schema 应为 allocation.v1，实际 {value}"}},
+    "note": {"title": "注释"},
+    "types": {
+      "title": "各类元件",
+      "type": "object",
+      "required": ["PV", "WT", "BESS", "DG", "GRID", "LOAD_IMP", "LOAD_NON"],
+      "properties": {
+        "PV": {"$ref": "#/$defs/common", "title": "光伏 PV"},
+        "WT": {"$ref": "#/$defs/common", "title": "风电 WT"},
+        "BESS": {"$ref": "#/$defs/bess", "title": "储能 BESS"},
+        "DG": {"$ref": "#/$defs/dg", "title": "柴发 DG"},
+        "GRID": {"$ref": "#/$defs/common", "title": "电网 GRID"},
+        "LOAD_IMP": {"$ref": "#/$defs/common", "title": "重要负荷 LOAD_IMP"},
+        "LOAD_NON": {"$ref": "#/$defs/common", "title": "非重要负荷 LOAD_NON"}
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "x-errors": {
+        "type": "分配表缺少 types（应为对象）",
+        "required": "types 缺少类型：{key}（7 类都要给出）",
+        "additionalProperties": "types 有未知类型：{key}（应为 PV、WT、BESS、DG、GRID、LOAD_IMP、LOAD_NON）"
+      }
+    },
+    "names": {
+      "title": "馈线编号",
+      "type": "object",
+      "properties": {
+        "PV": {"$ref": "#/$defs/names"}, "WT": {"$ref": "#/$defs/names"}, "BESS": {"$ref": "#/$defs/names"},
+        "DG": {"$ref": "#/$defs/names"}, "GRID": {"$ref": "#/$defs/names"},
+        "LOAD_IMP": {"$ref": "#/$defs/names"}, "LOAD_NON": {"$ref": "#/$defs/names"}
+      },
+      "additionalProperties": false,
+      "x-errors": {
+        "type": "names 应为 {类型: [馈线编号…]}",
+        "additionalProperties": "names 有未知类型：{key}"
+      }
+    }
+  },
+  "patternProperties": {"^_": {}},
+  "additionalProperties": false,
+  "x-errors": {
+    "type": "分配表应为 JSON 对象",
+    "required": "分配表缺少 {key}",
+    "additionalProperties": "分配表有未知键：{key}"
+  },
+  "$defs": {
+    "n": {
+      "title": "馈线数 n",
+      "type": "integer",
+      "minimum": 0,
+      "x-errors": {"*": "{loc} 应为非负整数：{value}"}
+    },
+    "rule": {
+      "title": "分配规则 rule",
+      "enum": ["equal", "weights"],
+      "default": "equal",
+      "x-errors": {"*": "{loc} 应为 equal / weights：{value}"}
+    },
+    "weights": {
+      "title": "权重 weights",
+      "type": "array",
+      "items": {"type": "number", "minimum": 0, "x-errors": {"*": "{loc} 各项应为 ≥ 0 的数：{value}"}},
+      "x-errors": {"*": "{loc} 应为数值列表：{value}"}
+    },
+    "rule_weights": {
+      "if": {"properties": {"rule": {"const": "weights"}}, "required": ["rule"]},
+      "then": {"required": ["weights"], "x-errors": {"required": "{loc}：rule = weights 时必填（长度应 = n）"}},
+      "else": {"properties": {"weights": {"not": {}, "x-errors": {"*": "{loc}：给了 weights 但 rule 不是 weights"}}}}
+    },
+    "common": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": {"$ref": "#/$defs/n"},
+        "rule": {"$ref": "#/$defs/rule"},
+        "weights": {"$ref": "#/$defs/weights"}
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "$ref": "#/$defs/rule_weights",
+      "x-errors": {"type": "{loc} 应为对象", "required": "{loc}：必填（馈线数，非负整数）", "additionalProperties": "{loc}：未知键"}
+    },
+    "bess": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": {"$ref": "#/$defs/n"},
+        "rule": {"$ref": "#/$defs/rule"},
+        "weights": {"$ref": "#/$defs/weights"},
+        "grid_forming": {
+          "title": "构网馈线 grid_forming",
+          "default": "all",
+          "anyOf": [
+            {"const": "all"},
+            {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+          ],
+          "x-errors": {"*": "{loc} 应为 \"all\" 或非空、不重复的储能馈线编号列表：{value}"}
+        }
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "$ref": "#/$defs/rule_weights",
+      "x-errors": {"type": "{loc} 应为对象", "required": "{loc}：必填（馈线数，非负整数）", "additionalProperties": "{loc}：未知键"}
+    },
+    "dg": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": {"$ref": "#/$defs/n", "maximum": 2, "x-errors": {"maximum": "types.DG.n 为等效机组数，应为 0–2：{value}"}},
+        "rule": {"$ref": "#/$defs/rule"},
+        "weights": {"$ref": "#/$defs/weights"},
+        "rho_max": {"title": "最大负载率 rho_max", "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 1.0,
+                    "x-errors": {"*": "{loc} 应在 (0, 1] 内：{value}"}},
+        "low_loading": {"title": "低负载门槛 low_loading（假设值）", "type": "number", "minimum": 0, "exclusiveMaximum": 1, "default": 0.3,
+                        "x-errors": {"*": "{loc} 应在 [0, 1) 内：{value}"}},
+        "unit_MW": {"title": "单台容量 unit_MW", "type": ["number", "null"], "exclusiveMinimum": 0,
+                    "x-errors": {"*": "{loc} 应 > 0 或 null（取第 1 步 registry.DG.unit_MW）：{value}"}}
+      },
+      "patternProperties": {"^_": {}},
+      "additionalProperties": false,
+      "$ref": "#/$defs/rule_weights",
+      "x-errors": {"type": "{loc} 应为对象", "required": "{loc}：必填（等效机组数 0–2）", "additionalProperties": "{loc}：未知键"}
+    },
+    "names": {
+      "title": "馈线编号 names",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "pattern": "\\S", "x-errors": {"*": "{loc} 应为非空字符串列表：{value}"}},
+      "x-errors": {"type": "{loc} 应为字符串列表：{value}", "uniqueItems": "{loc} 中馈线编号重复：{value}"}
+    }
+  }
+}

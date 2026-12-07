@@ -1,6 +1,6 @@
 # typical-operation-section
 
-> 版本 v0.7.2（`tos` v0.7.1）。✏️ 本次（v0.7.2）：示例与测试数据换为 fsm-mg v0.23 批算产物（柴发紧急启动段按已投运分配，孤网低于最小负载的段消失；最恶劣事件由 P90_re@4217 h 换为 TMY@4167 h），断面 44 张（极值 9、聚类 30、方式补充 5），回归基准改为 `tests/data/baseline_section_keys.json`；代码不变。v0.7.1：柴发最小方式下限——出现过 ON_DG = 1 时 C_min 至少 1 台（P_DG 恒为 0 的热备用也有 1 台在转），示例结果不变。v0.7：第 2 步定位收敛为**功率分配表**并实现——工程师在 `config/allocation.json`（allocation.v1）填各类馈线数与规则（默认均分），本步输出 N-0 下逐条馈线的有功（`P_MW` 键为馈线编号，`instances.json` 改为馈线表）；断面新增构网馈线 `grid_forming`（孤网储能馈线默认全部构网）与柴发最小 / 最大运行方式容量 `DG_capacity_MW`、负载率 `DG_loading`、低负载标注 `DG_low_loading`；manifest 新增 `dg`、`allocation_sha256`；命令行 `--instances` 改为 `--allocation`。网络元件 N-1 / N-2 归第 3 步，负荷不做 n-1 / n-2，储能 PCS 馈线 N-1 预留；第 2 层状态码不进本步；更正“按比例分摊偏保守”。断面选取不变：示例 44 张与 v0.6 逐项相同。规格见 [docs/contracts/allocation-input.md](docs/contracts/allocation-input.md)。v0.6.1：已知局限补充方案比选的适用前提（各方案共用同一分配表）。v0.6：电量误差口径确认取 `load`（按层内负荷电量归一），设为默认，示例断面由 110 张降到 44 张；manifest 逐层校核新增 `energy_err_own`。v0.5：实现 M1–M4；行和容差 4×10⁻⁶ MW；方式覆盖按（组, 方式）判定；极值兼 medoid 记 `kind = cluster`；k-medoids 用平方欧氏距离 + 储能方向隔离特征。
+> 版本 v0.8（`tos` v0.8.0）。✏️ 本次（v0.8）：新增**功率分配表编辑页** `tools/allocation-editor.html`（单个 HTML，双击即用，见下文“分配表编辑页”）；新增 `tos/schemas/allocation.v1.schema.json`，`tos` 读分配表时先用它校验单字段规则，再做跨字段校验，页面内嵌同一份 schema，判定由一致性用例保证相同；allocation.v1 的规则与字段不变（weights、柴发参数不再接受字符串和布尔）。v0.7.2：示例与测试数据换为 fsm-mg v0.23 批算产物（柴发紧急启动段按已投运分配，孤网低于最小负载的段消失；最恶劣事件由 P90_re@4217 h 换为 TMY@4167 h），断面 44 张（极值 9、聚类 30、方式补充 5），回归基准改为 `tests/data/baseline_section_keys.json`；代码不变。v0.7.1：柴发最小方式下限——出现过 ON_DG = 1 时 C_min 至少 1 台（P_DG 恒为 0 的热备用也有 1 台在转），示例结果不变。v0.7：第 2 步定位收敛为**功率分配表**并实现——工程师在 `config/allocation.json`（allocation.v1）填各类馈线数与规则（默认均分），本步输出 N-0 下逐条馈线的有功（`P_MW` 键为馈线编号，`instances.json` 改为馈线表）；断面新增构网馈线 `grid_forming`（孤网储能馈线默认全部构网）与柴发最小 / 最大运行方式容量 `DG_capacity_MW`、负载率 `DG_loading`、低负载标注 `DG_low_loading`；manifest 新增 `dg`、`allocation_sha256`；命令行 `--instances` 改为 `--allocation`。网络元件 N-1 / N-2 归第 3 步，负荷不做 n-1 / n-2，储能 PCS 馈线 N-1 预留；第 2 层状态码不进本步；更正“按比例分摊偏保守”。断面选取不变：示例 44 张与 v0.6 逐项相同。规格见 [docs/contracts/allocation-input.md](docs/contracts/allocation-input.md)。v0.6.1：已知局限补充方案比选的适用前提（各方案共用同一分配表）。v0.6：电量误差口径确认取 `load`（按层内负荷电量归一），设为默认，示例断面由 110 张降到 44 张；manifest 逐层校核新增 `energy_err_own`。v0.5：实现 M1–M4；行和容差 4×10⁻⁶ MW；方式覆盖按（组, 方式）判定；极值兼 medoid 记 `kind = cluster`；k-medoids 用平方欧氏距离 + 储能方向隔离特征。
 
 **结论**：本仓库是工作流第 2 步：典型运行断面提取（Typical Snapshot Extraction）。它读取第 1 步 [fsm-mg](https://github.com/BMGBMZZZZZ/fsm-mg) 批算的场景合并有功表 `p_curves`（模板、场景、最恶劣事件已由第 1 步选好），压缩成一组**带权重、物理自洽**的典型运行断面 `sections.v1`，交给第 3 步做批量潮流和短路扫描。每个断面是一行**功率分配表**：N-0 下各条馈线注入多少有功、哪些电源在线、哪些馈线构网（维持电压和频率），以及柴发最小 / 最大运行方式容量。母线、开关、无功全部归第 3 步起负责。
 
@@ -26,7 +26,7 @@ flowchart LR
 ## 用法
 
 ```bash
-pip install numpy jsonschema   # jsonschema ≥ 4.18 只用于 check
+pip install numpy jsonschema   # jsonschema ≥ 4.18：check 与分配表校验用；没装时分配表用内置的最小实现（判定相同）
 ```
 
 在 fsm-mg 仓库生成输入（先 `python examples/m5_batch/make_weather.py`）：
@@ -49,11 +49,39 @@ python -m tos check out/
 
 不重跑 fsm-mg 时，可用仓库自带的示例批算产物：把 `tests/data/m5_batch/` 复制到临时目录，将 `p_curves.csv.gz` 解压为 `p_curves.csv`，作为 `<batch_dir>`。
 
-测试（约 2 min，含示例数据全流程与 v0.6 回归比对）：
+测试（约 4 min，含示例数据全流程、v0.6 回归比对与分配表编辑页的 Playwright 测试）：
 
 ```bash
 python -m pytest -q
 ```
+
+## 分配表编辑页
+
+`tools/allocation-editor.html`：编辑功率分配表 `config/allocation.json`（allocation.v1）的单文件网页。不需要服务器、不联网、不依赖外部库，**双击或用 `file://` 打开即可**（Chrome / Edge 可直接写回原文件；其他浏览器保存时下载文件，再替换 `config/allocation.json`）。
+
+**`config/allocation.json` 是唯一数据源**：页面只打开、编辑、校验、保存这个文件，不另存任何数据（不用浏览器存储），不引入第二种格式。校验未通过时不能保存。保存时按统一格式排版（缩进 2，短对象 / 数组写成一行），未改动的数值保持文件原文（`1.0` 不变成 `1`），`_` 开头的注释键与 `note` 原样保留。
+
+| 功能 | 说明 |
+|---|---|
+| ① 编辑分配表 | 7 类元件（PV、WT、BESS、DG、GRID、LOAD_IMP、LOAD_NON）各自填 n、选规则（未填 = equal 均分 / weights 按权重，带“均分”“归一化”）、填权重、可选自定义馈线编号 names；储能 `grid_forming` 选“未填（默认 all）/ all / 勾选馈线”；柴发 `rho_max`、`low_loading`、`unit_MW`（留空取默认）。改 n 时同步 names / weights 长度。错误实时显示在对应类型的字段下，右侧按“① 单字段（schema）② 跨字段 ③ 提醒”列出，点击跳到字段 |
+| ② 导入馈线清单 CSV | 列 `feeder_id, type_id`（可有其他列，忽略；支持 BOM、CRLF）。按类型生成 names 并设置 n；CSV 中没有的类型不变。类型非法或编号为空的行、编号重复、与已填 n 不同时，逐项列出，由用户选择以哪一方为准（跳过 / 取消；先出现 / 后出现的行；以 CSV / 以分配表为准） |
+| ③ 预览分配结果 | 载入 `out/sections.json`（可同时载入 `out/manifest.json`），下拉选择断面（section_id、类别、判据、来源组、小时）；用**当前编辑中的**分配表重新分配该断面的类型 P，显示每条馈线的 MW、与文件原值的差、同类之和是否守恒、构网馈线；载入 manifest 时显示柴发 C_min / C_max 与该断面负载率。载入断面后，断面中出现过非零 P 的类型 n = 0 时报错（与 `tos run` 相同） |
+
+**一份规则**：单字段规则只写在 `tos/schemas/allocation.v1.schema.json`（JSON Schema 2020-12，`x-errors` 为中文报错），页面内嵌同一份（改 schema 后运行 `python tools/sync_schema.py` 同步，测试检查逐字相同）。JSON Schema 表达不了的跨字段规则（weights 长度 = n、之和 = 1；names 长度 = n、全局唯一；grid_forming 指向储能馈线；n 不得写成小数；n = 0 只允许 P 恒为 0 的类型）在 `tos/alloc.py` 与页面各有一份实现，由 `tests/data/allocation_cases/` 的 53 个用例（合法 9、非法 44）保证 Python（jsonschema 与内置最小实现两种）和页面的判定、错误位置逐项相同。
+
+页面测试（Node + Playwright，用环境预装的 Chromium，不需要另装浏览器）：
+
+```bash
+python -m pytest -q tests/test_editor_page.py tests/test_alloc_schema.py
+```
+
+只运行页面脚本并保留截图（写到 `<目录>`）：
+
+```bash
+node tests/page/editor_test.js --out <目录>
+```
+
+页面脚本的流程：一致性用例逐个判定；对示例 44 张断面计算馈线 MW；打开 `config/allocation.json` → 非法输入报错 → 改 LOAD_IMP 的 n 与规则后保存 → 导入有冲突的 CSV 后保存 → 导入另一份 CSV、指定构网储能馈线 → 预览 S006。`tests/test_editor_page.py` 把结果与 Python 比较（馈线 MW 容差 1e-9），并用 `python -m tos run --allocation <保存出的文件>` 跑通全流程。没有 node / playwright 时页面部分自动跳过。
 
 ## 处理流程
 
@@ -134,9 +162,11 @@ CLAUDE.md                          给后续编码会话的约定
 config/params.json                 门槛（假设值）与容差
 config/allocation.json             与 fsm-mg 示例对应的功率分配表（allocation.v1）
 config/allocation.example.json     分配表格式示例（与 allocation-input.md 一致）
+tools/allocation-editor.html       分配表编辑页（单文件，file:// 打开）；tools/sync_schema.py 同步内嵌 schema
 tos/                               代码：inputs（M1）、alloc（M2 分配表）、extremes / cluster / sections（M3）、dg（柴发容量）、output / check / cli（M4）
 tos/schemas/sections.v1.schema.json  输出 JSON Schema 2020-12（运行时复制到 out/contracts/）
-tests/                             单元测试、手算验算；tests/data/m5_batch/ 为 fsm-mg v0.23 示例批算产物；tests/data/baseline_section_keys.json 为断面选取回归基准
+tos/schemas/allocation.v1.schema.json 分配表 JSON Schema 2020-12（tos 读入与编辑页共用）
+tests/                             单元测试、手算验算；tests/data/allocation_cases/ 分配表一致性用例；tests/page/ 编辑页的 Playwright 脚本；tests/data/m5_batch/ 为 fsm-mg v0.23 示例批算产物；tests/data/baseline_section_keys.json 为断面选取回归基准
 out/                               示例输出（fsm-mg 示例数据，load 口径，44 张，11 条馈线）
 docs/framework.md                  详细规则、难点与失效模式、决策记录
 docs/contracts/p-curves-input.md   第 2 步如何读第 1 步的 p_curves 产物
@@ -157,3 +187,4 @@ docs/step1-request.md              对第 1 步的补充需求（已在 fsm-mg v
 | v0.7 | 功率分配表 allocation.v1（`--allocation`，馈线表，只出 N-0）；构网馈线 `grid_forming`；柴发最小 / 最大运行方式（`DG_capacity_MW`、`DG_loading`、`DG_low_loading`、manifest `dg`）；check 增加馈线 / 构网 / 柴发校核；断面选取与 v0.6 逐项相同 |
 | v0.7.1 | 柴发最小方式至少 1 台（出现过 ON_DG = 1 时） |
 | v0.7.2 | 示例与测试数据换为 fsm-mg v0.23 批算产物；断面 44 张（9 / 30 / 5）；回归基准改为 baseline_section_keys.json |
+| v0.8 | 功率分配表编辑页 `tools/allocation-editor.html`（编辑、导入馈线 CSV、预览分配结果）；`tos/schemas/allocation.v1.schema.json`，读入先过 schema 再做跨字段校验，`AllocError` 带字段位置；53 个一致性用例与页面测试；allocation.v1 规则与字段不变 |

@@ -1,3 +1,3 @@
 """typical-operation-section：工作流第 2 步，典型运行断面提取（Typical Snapshot Extraction）。"""
 
-__version__ = "0.7.1"
+__version__ = "0.8.0"
