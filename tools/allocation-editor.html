@@ -1159,7 +1159,134 @@ function renderBanners() {
   const b = document.getElementById("banners");
   b.replaceChildren();
 }
-function renderPreview() { /* 预览：见下一节 */ }
+// ---------------------------------------------------------------- 预览分配结果
+// 载入 out/sections.json（可同时载入 manifest.json）；用当前编辑中的分配表重新分配每张断面的类型 P（P_type_MW），
+// 显示馈线 MW、同类守恒、构网馈线；有 manifest 时显示柴发 C_min / C_max 与负载率。只读，不写回这两个文件。
+// 键值网格：文字包进 span（相邻文字节点会被合并成一个网格项）
+const kvWrap = (x) => (x instanceof Node ? x : h("span", {}, String(x)));
+function kvBox(attrs, ...items) { return h("div", Object.assign({}, attrs, { class: ((attrs && attrs.class) || "") + " kv" }), items.flat().filter((x) => x !== null && x !== undefined).map(kvWrap)); }
+const KIND_LABEL = { extreme: "极值", cluster: "聚类", mode: "方式补充" };
+const STATE_LABEL = { G: "并网 G", I: "孤网 I", B: "黑启动 B", D: "停运 D" };
+function loadPreviewDoc(j, name) {
+  if (isObj(j) && Array.isArray(j.sections)) {
+    S.sections = j.sections; S.sectionsName = name; S.sel = 0;
+    toast(`已载入 ${name}：${j.sections.length} 张断面`);
+  } else if (isObj(j) && isObj(j.dg)) {
+    S.manifest = j; S.manifestName = name;
+    toast(`已载入 ${name}（manifest）`);
+  } else { toast(`${name} 既不是 sections.json（缺 sections）也不是 manifest.json（缺 dg）`, true); return; }
+  revalidate(); renderResults(); applyErrors(); renderHeader(); renderPreview();
+  showTab("preview");
+}
+function sectionLabel(s) {
+  const when = s.hour !== null && s.hour !== undefined ? `第 ${s.hour} h` : `t = ${s.t_start_h} h（${s.dt_h} h 段）`;
+  return `${s.section_id} · ${KIND_LABEL[s.kind] || s.kind} · ${(s.criteria || []).join("+") || "—"} · ${s.group} · ${when}`;
+}
+function renderPreview() {
+  const p = document.getElementById("pane-preview");
+  if (!p) return;
+  const keepSel = S.sel;
+  p.replaceChildren();
+  const inp = h("input", { type: "file", id: "file-sections", accept: ".json,application/json", multiple: true, class: "hidden" });
+  inp.addEventListener("change", async () => {
+    for (const f of inp.files) {
+      try { loadPreviewDoc(JSON.parse((await f.text()).replace(/^﻿/, "")), f.name); }
+      catch (e) { toast(`${f.name} 不是合法 JSON：${e.message}`, true); }
+    }
+  });
+  p.append(h("div", { class: "toolbar" },
+    h("button", { type: "button", id: "btn-sections", onclick: () => inp.click() }, "载入 sections.json / manifest.json…"), inp,
+    h("span", { class: "muted" }, S.sectionsName ? `断面：${S.sectionsName}（${S.sections.length} 张）` : "未载入断面"),
+    h("span", { class: "muted" }, S.manifestName ? `manifest：${S.manifestName}` : "未载入 manifest（柴发容量不显示）")));
+  if (!S.sections) { p.append(h("div", { class: "empty" }, "载入第 2 步输出的 out/sections.json（可多选，同时载入 out/manifest.json）。页面用当前编辑中的分配表重新分配，不修改这些文件。")); return; }
+  const sel = h("select", { id: "sec-select" }, S.sections.map((s, k) => h("option", { value: String(k) }, sectionLabel(s))));
+  sel.value = String(Math.min(keepSel, S.sections.length - 1));
+  sel.addEventListener("change", () => { S.sel = Number(sel.value); renderPreview(); });
+  p.append(h("div", { class: "toolbar" }, h("label", {}, "断面 section："), sel));
+  const s = S.sections[Number(sel.value)];
+  const on = s.on || {};
+  p.append(h("section", { class: "sec" }, h("h3", {}, "断面", h("span", { class: "key" }, s.section_id)),
+    kvBox({ class: "body", id: "sec-info" },
+      "类别 kind", `${KIND_LABEL[s.kind] || s.kind}（${s.kind}）`,
+      "判据 criteria", (s.criteria || []).join("、") || "—",
+      "来源组 group", `${s.group}（${s.scenario_class}）`,
+      "小时 hour", s.hour !== null && s.hour !== undefined ? String(s.hour) : `—（方式代表段 t = ${s.t_start_h} h，Δt = ${s.dt_h} h）`,
+      "状态 state", `${STATE_LABEL[s.state] || s.state}；分层 ${s.stratum}；投运 PV ${on.PV} · WT ${on.WT} · BESS ${on.BESS} · DG ${on.DG}`,
+      "SOC / 权重", `${s.SOC}；weight_h = ${s.weight_h}`)));
+  const r = S.res;
+  if (!r || !r.valid) { p.append(h("div", { class: "banner err" }, "当前分配表校验未通过，不能预览分配结果（见右侧错误）。")); return; }
+  const a = allocate(r.feeders, s.P_type_MW || {});
+  // 馈线表
+  const tb = h("table", { class: "grid", id: "alloc-table" }, h("tr", {}, h("th", {}, "类型"), h("th", {}, "馈线"), h("th", {}, "分配系数"),
+    h("th", {}, "P (MW) 当前分配表"), h("th", {}, "P (MW) sections.json"), h("th", {}, "差值 (MW)")));
+  let allOk = true;
+  for (const t of TYPES) {
+    const ti = a.types[t];
+    const fs = r.feeders.filter((f) => f.type === t);
+    const okCls = ti.conserved && ti.sign_ok ? "ok" : "bad";
+    if (okCls === "bad") allOk = false;
+    tb.append(h("tr", { class: "tsum", dataset: { type: t } }, h("td", {}, h("b", {}, t)), h("td", { class: "muted" }, `${fs.length} 条`), h("td", {}, ""),
+      h("td", { class: "r" }, `类型 P = ${fmtMW(ti.P)}`),
+      h("td", { class: okCls, colspan: 2, dataset: { conserved: String(ti.conserved && ti.sign_ok) } },
+        fs.length ? `Σ = ${fmtMW(ti.sum)}，残差 ${ti.residual.toExponential(1)}：${ti.conserved ? "守恒 ✓" : "不守恒 ✗"}${ti.sign_ok ? "" : "；符号与类型不一致 ✗"}`
+          : (ti.conserved ? "n = 0，类型 P = 0 ✓" : "n = 0 但类型 P ≠ 0 ✗（tos run 会报错）"))));
+    for (const f of fs) {
+      const v = a.P_MW[f.id];
+      const old = s.P_MW && hasOwn(s.P_MW, f.id) ? s.P_MW[f.id] : null;
+      const diff = old === null ? null : v - old;
+      tb.append(h("tr", {}, h("td", {}, ""), h("td", { class: "mono" }, f.id), h("td", { class: "r" }, +f.share.toPrecision(12)),
+        h("td", { class: "r", dataset: { feeder: f.id, mw: String(v) } }, fmtMW(v)),
+        h("td", { class: "r" }, old === null ? "—（无此馈线）" : fmtMW(old)),
+        h("td", { class: "r" + (diff !== null && Math.abs(diff) > 1e-9 ? " bad" : "") }, diff === null ? "—" : diff.toExponential(1))));
+    }
+  }
+  const total = Object.values(a.types).reduce((x, t) => x + t.P, 0);
+  p.append(h("section", { class: "sec" }, h("h3", {}, "馈线有功分配 P_MW", h("span", { class: "key" }, "正 = 向系统发出，负 = 从系统吸收"), h("span", { class: "sp" }),
+    h("span", { class: "badge " + (allOk ? "ok" : "err"), id: "conserve-badge" }, allOk ? "同类之和守恒" : "有类型不守恒")),
+  h("div", { class: "body" }, tb, h("div", { class: "muted" }, `7 类之和 ${fmtMW(total)} MW（断面功率平衡，含网损口径以第 1 步为准）；“sections.json”列为生成该文件时的分配表结果，分配表改动后与当前列不同属正常。`))));
+  // 构网馈线
+  const gfNow = gridForming(s.state, on, r.feeders, r.gfIds);
+  const gfOld = Array.isArray(s.grid_forming) ? s.grid_forming : [];
+  const why = s.state === "G" ? "G 态：GRID 馈线" : (s.state === "I" || s.state === "B")
+    ? (on.BESS === 1 ? "孤网且 ON_BESS = 1：types.BESS.grid_forming 的储能馈线" : on.DG === 1 ? "孤网、ON_BESS = 0、ON_DG = 1：柴发馈线" : "孤网但储能、柴发都不在线：空（check 报错，需人工确认）")
+    : "其他状态：空";
+  const same = JSON.stringify(gfNow) === JSON.stringify(gfOld);
+  p.append(h("section", { class: "sec" }, h("h3", {}, s.grid_connected ? "参考源 / 构网馈线 grid_forming" : "孤网断面的构网馈线 grid_forming"),
+    kvBox({ class: "body", id: "gf-info" },
+      "规则", why,
+      "当前分配表", h("span", { class: "mono", id: "gf-now" }, gfNow.join("、") || "（空）"),
+      "sections.json", h("span", { class: "mono" }, (gfOld.join("、") || "（空）") + (same ? "（相同）" : "（不同：分配表已改动，需重新运行 tos run）")))));
+  // 柴发
+  const dsec = h("section", { class: "sec" }, h("h3", {}, "柴发容量（最小 / 最大运行方式）"));
+  const db = h("div", { class: "body", id: "dg-info" });
+  dsec.append(db);
+  if (!S.manifest) db.append(h("div", { class: "muted" }, "载入 manifest.json 后显示 C_min / C_max 与该断面的负载率。"));
+  else {
+    const m = S.manifest.dg;
+    const P = Number((s.P_type_MW || {}).DG || 0);
+    const kv = kvBox({},
+      "manifest", `P_DG,max = ${m.P_DG_max_MW} MW；单台 ${m.unit_MW} MW；ρ_max = ${m.rho_max}；C_min = ${m.C_min_MW} MW；C_max = ${m.C_max_MW} MW`);
+    db.append(kv);
+    const unit = r.dg.unit_MW !== null ? r.dg.unit_MW : m.unit_MW;
+    const re = dgCapacity(Number(m.P_DG_max_MW || 0), unit, r.dg.rho_max, m.C_max_MW, m.C_min_MW !== null);
+    if (re.C_min !== m.C_min_MW && !(re.C_min !== null && m.C_min_MW !== null && Math.abs(re.C_min - m.C_min_MW) < 1e-9))
+      kv.append(kvWrap("按当前分配表"), h("span", { class: "sum bad" }, `ρ_max = ${r.dg.rho_max}、单台 ${unit} MW → C_min = ${re.C_min} MW（与 manifest 不同，需重新运行 tos run）`));
+    if (on.DG !== 1) db.append(h("div", { class: "muted" }, "该断面柴发不在线（ON_DG = 0）：DG_capacity_MW、DG_loading 为 null。"));
+    else {
+      const cmin = m.C_min_MW, cmax = m.C_max_MW;
+      const lmin = cmin ? P / cmin : null, lmax = cmax ? P / cmax : null;
+      const low = lmax !== null && lmax < r.dg.low_loading;
+      const pct = (x) => (x === null ? "—" : (x * 100).toFixed(1) + " %");
+      const dgf = r.feeders.filter((f) => f.type === "DG");
+      kv.append(...["该断面 P_DG", `${fmtMW(P)} MW`,
+        "最小方式", h("span", { id: "dg-min" }, `C_min = ${cmin} MW，负载率 ${pct(lmin)}`),
+        "最大方式", h("span", { id: "dg-max" }, `C_max = ${cmax} MW，负载率 ${pct(lmax)}` + (low ? `（< low_loading ${r.dg.low_loading}：DG_low_loading = true，只标注）` : "")),
+        "sections.json", s.DG_loading ? `min_mode ${s.DG_loading.min_mode}，max_mode ${s.DG_loading.max_mode}，DG_low_loading = ${s.DG_low_loading}` : "—"].map(kvWrap));
+      if (dgf.length > 1) kv.append(kvWrap("各等效机"), kvWrap(dgf.map((f) => `${f.id}：C_min ${(cmin * f.share).toFixed(6)} / C_max ${(cmax * f.share).toFixed(6)} MW`).join("；")));
+    }
+  }
+  p.append(dsec);
+}
 function refresh(structural) {
   revalidate();
   if (structural) renderEditor();
