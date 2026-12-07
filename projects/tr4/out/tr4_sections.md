@@ -1,6 +1,6 @@
 # TR4 典型运行断面表（N-0，类型级）
 
-由 `annotate.py` 从 tos 输出生成（tos 0.7.1 @ c36ba587b37a；适配输入 p_columns_sha256 `05872d114bb6…`）。单位 MW；正 = 向系统发出（储能放电、下网为正，负荷为负）。柴发台数 = 容量 ÷ 单台 1 MW（1.25 MVA，PF 0.8）；C_min = 24 MW，C_max = 27 MW。馈线级功率见 `sections.csv` / `sections.json`。
+由 `annotate.py` 从 tos 输出生成（tos 0.7.1 @ ff413526dc38-dirty；适配输入 p_columns_sha256 `b95191955544…`）。单位 MW；正 = 向系统发出（储能放电、下网为正，负荷为负）。柴发台数 = 容量 ÷ 单台 1 MW（1.25 MVA，PF 0.8）；C_min = 24 MW，C_max = 27 MW。馈线级功率见 `sections.csv` / `sections.json`。
 
 | 断面 | 类别 | 判据 / 代表类型 | 组（第 1 步来源） | 时刻 | dt h | 层 | PV 实际 / 可发 | BESS | DG | GRID | 重要 | 非重要 | SOC | 柴发台数 min / max | 权重 h | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -45,3 +45,4 @@
 | S039 | mode | BESS_DIS_MAX | ISL_NIGHT_Y0010（delivery/MAX_IMPORT_EVENT） | 2026-01-16 18:00（h 378.000） | 0.125 | I|1|0|1|0 | 0.61 / 0.61 | 22.88 | 0.00 | 0.00 | -10.89 | -12.60 | 0.657 | — | 0 | 短时段 7.5 min |
 | S040 | mode | BESS_DIS_MAX | ISL_DAY_Y0001（delivery_day/WORST_EVENT） | 2026-09-28 06:07（h 6486.125） | 0.875 | G|1|0|1|0 | 3.59 / 3.59 | 15.41 | 0.00 | 0.00 | -9.16 | -9.84 | 0.400 | — | 0 | 短时段 52.5 min |
 | S041 | mode | BESS_DIS_MAX | ISL_DAY_Y0010（delivery_day/MAX_IMPORT_EVENT） | 2026-09-28 06:07（h 6486.125） | 0.875 | G|1|0|1|0 | 3.39 / 3.39 | 15.61 | 0.00 | 0.00 | -9.16 | -9.84 | 0.398 | — | 0 | 短时段 52.5 min |
+| S042 | mode | IDLE | ISL_DAY_CURT_Y0001（delivery_day/WORST_EVENT） | 2026-09-27 11:00（h 6467.000） | 1.000 | I|1|0|1|0 | 15.00 / 104.00 | 0.00 | 0.00 | 0.00 | -7.83 | -7.17 | 0.950 | — | 0 | 孤网弃光 89.0 MW |

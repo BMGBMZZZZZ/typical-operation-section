@@ -20557,6 +20557,60 @@
    "weight_h": 0.0,
    "probability": null,
    "cluster": null
+  },
+  {
+   "section_id": "S042",
+   "kind": "mode",
+   "criteria": [
+    "IDLE"
+   ],
+   "group": "ISL_DAY_CURT_Y0001",
+   "scenario": "Y0001",
+   "scenario_class": "window",
+   "hour": null,
+   "t_start_h": 6467.0,
+   "dt_h": 1.0,
+   "state": "I",
+   "stratum": "I|1|0|1|0",
+   "grid_connected": false,
+   "on": {
+    "PV": 1,
+    "WT": 0,
+    "BESS": 1,
+    "DG": 0
+   },
+   "reference_source": "BESS",
+   "grid_forming": [
+    "BESS-F1"
+   ],
+   "P_MW": {
+    "PV-F1": 15.0,
+    "BESS-F1": 0.0,
+    "DG-EQ1": 0.0,
+    "GRID-PCC": 0.0,
+    "IMP-M1": -1.95625,
+    "IMP-M2": -1.95625,
+    "IMP-L1": -1.95625,
+    "IMP-L2": -1.95625,
+    "NON-L1": -3.5875,
+    "NON-L2": -3.5875
+   },
+   "P_type_MW": {
+    "PV": 15.0,
+    "WT": 0.0,
+    "BESS": 0.0,
+    "DG": 0.0,
+    "GRID": 0.0,
+    "LOAD_IMP": -7.825,
+    "LOAD_NON": -7.175
+   },
+   "DG_capacity_MW": null,
+   "DG_loading": null,
+   "DG_low_loading": null,
+   "SOC": 0.95,
+   "weight_h": 0.0,
+   "probability": null,
+   "cluster": null
   }
  ]
 }

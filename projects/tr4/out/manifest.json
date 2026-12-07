@@ -1,11 +1,11 @@
 {
  "schema": "sections.v1",
  "source": {
-  "batch_summary_sha256": "e2b8d53b598c3164dcdf44fb7ddecf42b95eaf3518691acadd8da3d5aa8d4ee5",
-  "p_curves_sha256": "e1f4659457228c96cbb240a42aa83a42aeeccb81813d0aeb66b7e03e8c1c607f",
-  "modes_sha256": "4622fb7c29c2ec20a0b599b9725a2d1abc0c52cbe9993fd554b7878e6c830167",
-  "mode_reps_sha256": "0bf119ac490c713a90f1498966e2834b891637985aa26f3628936e86022bd817",
-  "p_columns_sha256": "05872d114bb6b6fcf73def470909a48410e8b0aac675060b7cd07bcfc4c71196",
+  "batch_summary_sha256": "5eef3f8a8228abee04d12da6071b74137ecbe8b702560f9502e6dc0cce562f82",
+  "p_curves_sha256": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+  "modes_sha256": "f8ceebec9285e6c819bed8dfbb7509567dd8e4dda5a0bedbd3bcb617dfaf4233",
+  "mode_reps_sha256": "8c9f4c7ffe5575b0c80bd11b28e8ce45a21b69c84aff8d301071c41edc2bd10a",
+  "p_columns_sha256": "b9519195554478d13a66eaa977f9f7e33fe4e254e230f985a01efd5d23a546e9",
   "template": "reserve_first__load_following",
   "curtail_split": "pro_rata",
   "rep_min_dt_h": null,
@@ -83,6 +83,20 @@
     ],
     "probability": null,
     "hours": 25
+   },
+   {
+    "name": "ISL_DAY_CURT_Y0001",
+    "scenario": "Y0001",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "windows_h": [
+     [
+      6467.0,
+      6473.0
+     ]
+    ],
+    "probability": null,
+    "hours": 6
    }
   ]
  },
@@ -126,8 +140,8 @@
  "counts": {
   "extreme": 7,
   "cluster": 26,
-  "mode": 8,
-  "total": 41,
+  "mode": 9,
+  "total": 42,
   "extreme_criteria_sections": 7
  },
  "validation": [
@@ -210,8 +224,8 @@
  ],
  "coverage": {
   "rule": "per (group, mode)",
-  "modes_total": 12,
-  "modes_covered": 12,
+  "modes_total": 13,
+  "modes_covered": 13,
   "supplemented": [
    {
     "group": "ISL_NIGHT_Y0001",
@@ -241,6 +255,11 @@
    {
     "group": "ISL_DAY_Y0010",
     "stratum": "G|1|0|1|0",
+    "n_sections": 1
+   },
+   {
+    "group": "ISL_DAY_CURT_Y0001",
+    "stratum": "I|1|0|1|0",
     "n_sections": 1
    }
   ],
@@ -339,5 +358,5 @@
  "warnings": [
   "类型 WT 的馈线数 n = 0（输入中该类 P 恒为 0）"
  ],
- "code_version": "tos 0.7.1 @ c36ba587b37a"
+ "code_version": "tos 0.7.1 @ ff413526dc38-dirty"
 }
