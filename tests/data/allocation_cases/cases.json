@@ -1,0 +1,431 @@
+{
+ "_note": "分配表一致性用例：Python（jsonschema / 最小实现 + tos 读入）与 tools/allocation-editor.html 的判定与错误位置须相同。type_active 缺省 = 7 类都有功率。生成后手工维护。",
+ "cases": [
+  {
+   "file": "v01_repo.json",
+   "valid": true,
+   "locs": [],
+   "note": "仓库示例 config/allocation.json"
+  },
+  {
+   "file": "v02_example.json",
+   "valid": true,
+   "locs": [],
+   "note": "格式示例 allocation.example.json"
+  },
+  {
+   "file": "v03_weights_names.json",
+   "valid": true,
+   "locs": [],
+   "note": "weights、names、grid_forming 列表、柴发参数"
+  },
+  {
+   "file": "v04_n0_idle.json",
+   "valid": true,
+   "locs": [],
+   "note": "n = 0：该类 P 恒为 0 时允许",
+   "type_active": {
+    "PV": true,
+    "WT": true,
+    "BESS": true,
+    "DG": false,
+    "GRID": true,
+    "LOAD_IMP": true,
+    "LOAD_NON": true
+   }
+  },
+  {
+   "file": "v05_comments.json",
+   "valid": true,
+   "locs": [],
+   "note": "_ 开头的注释键与顶层 note"
+  },
+  {
+   "file": "v06_unit_null.json",
+   "valid": true,
+   "locs": [],
+   "note": "unit_MW = null 取 registry"
+  },
+  {
+   "file": "v07_weights_tol.json",
+   "valid": true,
+   "locs": [],
+   "note": "之和浮点误差在 1e-9 内"
+  },
+  {
+   "file": "v08_rule_equal_explicit.json",
+   "valid": true,
+   "locs": [],
+   "note": ""
+  },
+  {
+   "file": "v09_weights_zero.json",
+   "valid": true,
+   "locs": [],
+   "note": "权重可为 0"
+  },
+  {
+   "file": "e01_n_frac.json",
+   "valid": false,
+   "locs": [
+    "types.PV.n"
+   ],
+   "note": "n 非整数"
+  },
+  {
+   "file": "e02_n_neg.json",
+   "valid": false,
+   "locs": [
+    "types.WT.n"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e03_n_bool.json",
+   "valid": false,
+   "locs": [
+    "types.GRID.n"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e04_n_str.json",
+   "valid": false,
+   "locs": [
+    "types.PV.n"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e05_n_missing.json",
+   "valid": false,
+   "locs": [
+    "types.PV.n"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e06_dg_n3.json",
+   "valid": false,
+   "locs": [
+    "types.DG.n"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e07_rule_bad.json",
+   "valid": false,
+   "locs": [
+    "types.PV.rule"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e08_weights_missing.json",
+   "valid": false,
+   "locs": [
+    "types.PV.weights"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e09_weights_with_equal.json",
+   "valid": false,
+   "locs": [
+    "types.PV.weights"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e10_weights_no_rule.json",
+   "valid": false,
+   "locs": [
+    "types.PV.weights"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e11_weights_neg.json",
+   "valid": false,
+   "locs": [
+    "types.LOAD_NON.weights"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e12_weights_str.json",
+   "valid": false,
+   "locs": [
+    "types.LOAD_NON.weights"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e13_type_missing.json",
+   "valid": false,
+   "locs": [
+    "types.WT"
+   ],
+   "note": "类型缺失"
+  },
+  {
+   "file": "e14_type_unknown.json",
+   "valid": false,
+   "locs": [
+    "types.XX"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e15_spec_unknown_key.json",
+   "valid": false,
+   "locs": [
+    "types.PV.share"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e16_gf_on_pv.json",
+   "valid": false,
+   "locs": [
+    "types.PV.grid_forming"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e17_gf_empty.json",
+   "valid": false,
+   "locs": [
+    "types.BESS.grid_forming"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e18_gf_some.json",
+   "valid": false,
+   "locs": [
+    "types.BESS.grid_forming"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e19_gf_dup.json",
+   "valid": false,
+   "locs": [
+    "types.BESS.grid_forming"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e20_rho_hi.json",
+   "valid": false,
+   "locs": [
+    "types.DG.rho_max"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e21_rho_zero.json",
+   "valid": false,
+   "locs": [
+    "types.DG.rho_max"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e22_low_one.json",
+   "valid": false,
+   "locs": [
+    "types.DG.low_loading"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e23_unit_zero.json",
+   "valid": false,
+   "locs": [
+    "types.DG.unit_MW"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e24_unit_str.json",
+   "valid": false,
+   "locs": [
+    "types.DG.unit_MW"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e25_schema_wrong.json",
+   "valid": false,
+   "locs": [
+    "schema"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e26_schema_missing.json",
+   "valid": false,
+   "locs": [
+    "schema"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e27_top_unknown.json",
+   "valid": false,
+   "locs": [
+    "foo"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e28_names_dup_inner.json",
+   "valid": false,
+   "locs": [
+    "names.PV"
+   ],
+   "note": "编号重复（同类）"
+  },
+  {
+   "file": "e29_names_empty.json",
+   "valid": false,
+   "locs": [
+    "names.PV"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e30_names_unknown_type.json",
+   "valid": false,
+   "locs": [
+    "names.XX"
+   ],
+   "note": ""
+  },
+  {
+   "file": "e31_multi.json",
+   "valid": false,
+   "locs": [
+    "types.DG.rho_max",
+    "types.PV.n",
+    "types.WT.n"
+   ],
+   "note": "多处错误一起报"
+  },
+  {
+   "file": "e32_root_array.json",
+   "valid": false,
+   "locs": [
+    ""
+   ],
+   "note": ""
+  },
+  {
+   "file": "e33_types_not_obj.json",
+   "valid": false,
+   "locs": [
+    "types"
+   ],
+   "note": ""
+  },
+  {
+   "file": "x01_n_float_literal.json",
+   "valid": false,
+   "locs": [
+    "types.PV.n"
+   ],
+   "note": "n 写成 2.0（schema 视为整数，分配表不接受）"
+  },
+  {
+   "file": "x02_n0_active.json",
+   "valid": false,
+   "locs": [
+    "types.DG.n"
+   ],
+   "note": "n = 0 但该类 P 不恒为 0"
+  },
+  {
+   "file": "x03_weights_len.json",
+   "valid": false,
+   "locs": [
+    "types.LOAD_NON.weights"
+   ],
+   "note": "权重长度不对"
+  },
+  {
+   "file": "x04_weights_sum.json",
+   "valid": false,
+   "locs": [
+    "types.LOAD_NON.weights"
+   ],
+   "note": "权重之和不对"
+  },
+  {
+   "file": "x05_weights_sum_eps.json",
+   "valid": false,
+   "locs": [
+    "types.LOAD_NON.weights"
+   ],
+   "note": ""
+  },
+  {
+   "file": "x06_names_len.json",
+   "valid": false,
+   "locs": [
+    "names.PV"
+   ],
+   "note": ""
+  },
+  {
+   "file": "x07_names_dup_auto.json",
+   "valid": false,
+   "locs": [
+    "names.PV"
+   ],
+   "note": "编号与他类自动编号重复"
+  },
+  {
+   "file": "x08_names_dup_cross.json",
+   "valid": false,
+   "locs": [
+    "names.LOAD_NON"
+   ],
+   "note": "编号跨类重复"
+  },
+  {
+   "file": "x09_gf_not_bess.json",
+   "valid": false,
+   "locs": [
+    "types.BESS.grid_forming"
+   ],
+   "note": "grid_forming 指向不存在的储能馈线"
+  },
+  {
+   "file": "x10_gf_stale.json",
+   "valid": false,
+   "locs": [
+    "types.BESS.grid_forming"
+   ],
+   "note": "改名后 grid_forming 失效"
+  },
+  {
+   "file": "x11_gf_n0.json",
+   "valid": false,
+   "locs": [
+    "types.BESS.grid_forming"
+   ],
+   "note": "",
+   "type_active": {
+    "PV": true,
+    "WT": true,
+    "BESS": false,
+    "DG": true,
+    "GRID": true,
+    "LOAD_IMP": true,
+    "LOAD_NON": true
+   }
+  }
+ ]
+}
