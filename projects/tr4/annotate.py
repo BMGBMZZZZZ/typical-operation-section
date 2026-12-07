@@ -16,7 +16,9 @@
   - 光伏可发 PV_avail_MW（profiles 中该小时值，方式补充段取起点所在小时）与弃光 = 可发 − 实际；
   - 柴发台数假设：最小 / 最大运行方式 = C_min / C_max ÷ 单台 1.0 MW（1.25 MVA，PF 0.8）；
   - 数据来源：组、第 1 步原组名与目录、小时 / 时段、代表类型（criteria）、代表小时数 weight_h；
-  - 标注：Q1 改写（并网柴发小出力并入储能）、短时段（dt_h < 1）、柴发零负载在线、低负载。
+  - 标注：Q1 改写（并网柴发小出力并入储能）、短时段（dt_h < 1）、柴发零负载在线、低负载；
+  - 给 --feeder-map（topology_map.py 输出）时：光伏逆变器、储能 PCS 单台有功负载率（|P| ÷ 额定 MVA，
+    未计无功），超过 1.0 标注；超过 --overload-max（默认 1.10，用户确认“超额定 ≤ 10% 合理”）报错。
 适用范围：只用于 TR4；SOC、P 均为 tos 输出原值。
 """
 from __future__ import annotations
@@ -46,6 +48,8 @@ def main(argv=None) -> int:
     ap.add_argument("--input", required=True)
     ap.add_argument("--profiles", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--feeder-map")
+    ap.add_argument("--overload-max", type=float, default=1.10)
     a = ap.parse_args(argv)
     tos_out, inp = Path(a.tos_out), Path(a.input)
     man = json.loads((tos_out / "manifest.json").read_text(encoding="utf-8"))
@@ -57,6 +61,11 @@ def main(argv=None) -> int:
     unit = man["dg"]["unit_MW"]
     unit_mva = pc["adapted"]["config"]["dg"]["unit_MVA"]
     rewritten = {g: set(v["hours"]) for g, v in rep["rewrites"].items()}
+    rating = {}
+    if a.feeder_map:
+        with open(a.feeder_map, newline="", encoding="utf-8") as f:
+            rating = {r["feeder"]: (r["type"], float(r["rating"])) for r in csv.DictReader(f)
+                      if r["role"].find("standby") < 0 and r["type"] in ("PV", "BESS")}
 
     rows, bad = [], []
     for s in secs:
@@ -82,6 +91,14 @@ def main(argv=None) -> int:
             notes.append("柴发在线零负载（第 1 步 p_min_pu = 0）")
         if s["state"] in ("I", "B") and avail - p["PV"] > 1:
             notes.append(f"孤网弃光 {avail - p['PV']:.1f} MW")
+        ld = {"PV": 0.0, "BESS": 0.0}
+        for fid, (t, mva) in rating.items():
+            ld[t] = max(ld[t], abs(s["P_MW"][fid]) / mva)
+        for t, nm in (("PV", "光伏逆变器"), ("BESS", "储能 PCS")):
+            if ld[t] > a.overload_max + 1e-9:
+                bad.append(f"{s['section_id']}: {nm}单台有功负载率 {ld[t]:.3f} > {a.overload_max}")
+            elif ld[t] > 1 + 1e-9:
+                notes.append(f"{nm}单台 P 超额定 {(ld[t] - 1) * 100:.1f}%（≤ {(a.overload_max - 1) * 100:.0f}% 可接受）")
         cap = s["DG_capacity_MW"]
         t = T0 + dt.timedelta(hours=s["t_start_h"])
         rows.append({
@@ -92,6 +109,8 @@ def main(argv=None) -> int:
             **{f"P_{k}": round(p[k], 6) for k in TYPES if k != "WT"},
             "PV_avail_MW": round(avail, 4), "PV_curtail_MW": round(max(avail - p["PV"], 0.0), 4),
             "SOC": s["SOC"],
+            "PV_inv_loading_max": round(ld["PV"], 4) if rating else "",
+            "PCS_loading_max": round(ld["BESS"], 4) if rating else "",
             "DG_units_min": "" if cap is None else round(cap["min"] / unit),
             "DG_units_max": "" if cap is None else round(cap["max"] / unit),
             "DG_loading_min": "" if cap is None else s["DG_loading"]["min_mode"],
@@ -101,7 +120,7 @@ def main(argv=None) -> int:
             "notes": "；".join(notes),
         })
     if bad:
-        raise SystemExit("光伏实际出力超过可发功率：" + "; ".join(bad))
+        raise SystemExit("断面表校核不通过：" + "; ".join(bad))
 
     out = Path(a.out)
     with open(out.with_suffix(".csv"), "w", newline="", encoding="utf-8") as f:

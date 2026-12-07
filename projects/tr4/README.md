@@ -1,6 +1,6 @@
-# TR4 微电网：第 2 步典型运行断面（标准 case v0.2）
+# TR4 微电网：第 2 步典型运行断面（标准 case v0.3）
 
-> ✏️ 本次（v0.2.1）：增加合理性复核（§5.1），结论“相对合理”，数据与断面不变。v0.2：补“孤网 + 光伏满发 + 储能已满”断面——适配输入新增子窗口组 `ISL_DAY_CURT_Y0001`（2026-09-27 11:00–17:00），由方式补充出 S042（可发 104 MW、实际 15 MW、弃光 89 MW）；原 41 张断面逐项不变，共 **42 张**（极值 7、聚类 26、方式补充 9）。v0.1 首版：两份第 1 步交付合并为一个标准输入，并网柴发小出力改为储能补缺（Q1 = A），柴发按 27 × 1.25 MVA 聚合登记（Q2），Y0010 作独立年组（Q3 = A）；用现有 `tos` 0.7.1 跑通，41 张断面，check 通过。
+> ✏️ 本次（v0.3）：**馈线与项目拓扑对应**——分配表的馈线编号改为拓扑元件编号（BMGBMZZZZZ/cases `projects/tr4/topology-study` T1–T4，四套编号相同），PV、BESS 各 4 回，重要负荷按铭牌比例，柴发挂 GEN_A（GEN_B 备用），外网挂 GRID_35_MINE（GRID_35_NEW 备用）；新增 `topology_map.py`（馈线 → 拓扑元件 / 母线对照与核对）和断面表的逆变器 / PCS 负载率。只改参数，程序和输入数据不变；42 张断面除馈线列外逐项不变（§4.7）。v0.2.1：增加合理性复核（§5.1），结论“相对合理”，数据与断面不变。v0.2：补“孤网 + 光伏满发 + 储能已满”断面——适配输入新增子窗口组 `ISL_DAY_CURT_Y0001`（2026-09-27 11:00–17:00），由方式补充出 S042（可发 104 MW、实际 15 MW、弃光 89 MW）；原 41 张断面逐项不变，共 **42 张**（极值 7、聚类 26、方式补充 9）。v0.1 首版：两份第 1 步交付合并为一个标准输入，并网柴发小出力改为储能补缺（Q1 = A），柴发按 27 × 1.25 MVA 聚合登记（Q2），Y0010 作独立年组（Q3 = A）；用现有 `tos` 0.7.1 跑通，41 张断面，check 通过。
 
 **结论**：第 1 步交付的数据，**不改第 2 步程序**（`tos/`、`tests/`、Schema 均无变更），只做输入适配就能跑通。断面覆盖了 TR4 的全部运行方式：并网、孤网 + 柴发、孤网只靠储能；白天离网时储能最大充电 73 MW，以及储能已满、光伏可发 104 MW 但限功率到 15 MW 的弃光工况（S042）。Y0001、Y0010 的聚类权重各自覆盖全年 8760 h（改写后没有短时层）。
 
@@ -17,7 +17,11 @@ python -m tos run --batch-dir projects/tr4/input --allocation projects/tr4/alloc
 ```
 
 ```bash
-python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/input --profiles Y0001=projects/tr4/source/profiles_y1.csv Y0010=projects/tr4/source/profiles_y10.csv --out projects/tr4/out/tr4_sections
+python projects/tr4/topology_map.py --allocation projects/tr4/allocation.json --topology-dir projects/tr4/source/topology --standby GEN_A=GEN_B GRID_35_MINE=GRID_35_NEW --out projects/tr4/out/feeder_map.csv
+```
+
+```bash
+python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/input --profiles Y0001=projects/tr4/source/profiles_y1.csv Y0010=projects/tr4/source/profiles_y10.csv --feeder-map projects/tr4/out/feeder_map.csv --out projects/tr4/out/tr4_sections
 ```
 
 退出码都为 0；`tos run` 约 1 min，结束时自动执行 check。重新生成 `out/` 须用已提交的代码（manifest `code_version` 不带 `-dirty`），覆盖写入。
@@ -29,14 +33,17 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | `source/delivery/` | 第 1 步主交付（4 个文件，原样）：Y0001、Y0010 全年组 + 1 月傍晚离网事件 |
 | `source/delivery_day/` | 第 1 步补充交付（4 个文件，原样）：9 月白天离网事件（fsm-mg tr4 README §9.5） |
 | `source/profiles_y1.csv`、`profiles_y10.csv` | 第 1 步光伏输入曲线（`pv_mw` = 可发功率，已按 104 MW 削峰），只用于断面表注明可发功率 |
+| ✏️ `source/topology/` | 项目拓扑（原样）：T1–T4 的 `network.json`、`modes.csv` 与 `index.json`，取自 BMGBMZZZZZ/cases 分支 `claude/friendly-keller-iu0mbm` 提交 `ae237e1`（拓扑比选 v1.6）；network.json 哈希与 index.json 一致 |
 | `source/SHA256SUMS` | 上述原件的 sha256 |
 | `adapt_config.json` | 适配参数（上游版本、改名、✏️ 子窗口组、Q1 开关、柴发聚合参数） |
 | `adapt.py` | 转换脚本：两份交付 → tos 标准输入（输入、输出、处理、假设见文件头） |
 | `input/` | 适配后的 tos 输入（4 个文件）+ `adapt_report.json`（A1–A9 复核、改写明细、摘要） |
-| `allocation.json` | 功率分配表 allocation.v1（馈线数与规则） |
+| `allocation.json` | 功率分配表 allocation.v1（✏️ 馈线编号 = 拓扑元件编号） |
+| ✏️ `topology_map.py` | 核对分配表馈线编号与 T1–T4 拓扑元件一致、无遗漏，输出 `out/feeder_map.csv`（各馈线在四套拓扑中的并网母线与额定） |
 | `out/` | tos 输出 sections.v1（manifest、instances、sections.json / .csv、schema） |
 | `annotate.py` | 断面表注释脚本，不改 tos 输出 |
-| `out/tr4_sections.md` / `.csv` | **TR4 断面表**：各元件 P、SOC、光伏可发 / 实际、柴发台数假设、来源、权重、备注 |
+| `out/tr4_sections.md` / `.csv` | **TR4 断面表**：各元件 P、SOC、光伏可发 / 实际、柴发台数假设、来源、权重、✏️ 逆变器 / PCS 单台负载率、备注 |
+| ✏️ `out/feeder_map.csv` | 馈线 → 拓扑元件 / 母线对照（第 3 步把 `sections.csv` 的 `P__<馈线>` 列直接赋给同名元件） |
 
 ## 3 上游与版本核对
 
@@ -118,19 +125,21 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | A9 | 代表段与方式一一对应（P7）；7 个 P 之和的绝对值 ≤ 1e-6（P8）；方向正确 |
 | ✏️ A10 | 子窗口在来源事件组窗口内；窗口内全部为同一孤网纯态方式，P_BESS = P_GRID = 0（IDLE 代表段成立） |
 
-### 4.5 功率分配表（`allocation.json`）
+### 4.5 ✏️ 功率分配表（`allocation.json`，v0.3 与拓扑对应）
 
-| 类型 | n | 馈线编号 | 规则 | 依据 / 状态 |
+馈线编号 = 拓扑元件编号（第 3 步工具要求一致）。T1–T4 元件编号相同（拓扑比选自检 C4），**四套拓扑共用这一张表**，满足 tos 方案比选“共用同一分配表”的前提。
+
+| 类型 | n | 馈线编号（拓扑元件） | 规则 | 依据 |
 |---|---|---|---|---|
-| PV | 1 | PV-F1 | — | **暂定**，待集电线路回数 |
-| WT | 0 | — | — | 无风电（P 恒为 0，程序允许 n = 0，给告警） |
-| BESS | 1 | BESS-F1 | 孤网时构网 | **暂定**，待 PCS 馈线分组 |
-| DG | 1 | DG-EQ1 | 等效机 1 台 | 1 用 1 备，任何时刻 1 套运行；低负载门槛 0.3 为假设值 |
-| GRID | 1 | GRID-PCC | — | PCC 一回（25 MVA） |
-| LOAD_IMP | 4 | IMP-M1、IMP-M2、IMP-L1、IMP-L2 | 均分 | 电动机 2 组（2 × 2.5 MVA）+ 重要负荷 2 组（2 × 3 MVA）。负荷源数据在重要负荷峰值时刻的占比为 0.252 / 0.252 / 0.248 / 0.248，按年电量为 0.277 / 0.277 / 0.223 / 0.223 |
-| LOAD_NON | 2 | NON-L1、NON-L2 | 均分 | 2 × 7 MVA |
+| PV | 4 | PV_A、PV_B、PV_C、PV_D | 均分 | 4 台逆变器各 25.6 MVA、阵列各 28.8 MWp，相同 |
+| WT | 0 | — | — | 无风电（程序允许 n = 0，给告警） |
+| BESS | 4 | BESS_A、BESS_B、BESS_C、BESS_D | 均分；孤网全部构网 | 4 台 PCS 各 25.2 MVA；拓扑比选规定离网由本岛储能构网，4 台都构网，分岛时每岛都有 |
+| DG | 1 | GEN_A（GEN_B 备用） | — | 用户确认：1 用 1 备，挂 GEN_A；GEN_B 运行的方式下第 3 步把 P 整体移到 GEN_B（两台同为 33.75 MVA、拓扑对称）。最小 / 最大运行方式容量 24 / 27 MW 不变 |
+| GRID | 1 | GRID_35_MINE（GRID_35_NEW 备用） | — | PCC 一用一备、最多合一台（拓扑 `grid_interconnection.operation`）；NEW 主供方式下第 3 步把 P 移到 GRID_35_NEW。拓扑资料未指定主用，取负荷站侧 MINE |
+| LOAD_IMP | 4 | MOTOR_I、MOTOR_II、LOAD_I_IMPORTANT、LOAD_II_IMPORTANT | 按铭牌：0.25216865 ×2 / 0.24783135 ×2 | 电动机 2.5 MW（机械）÷ 效率 0.91 = 2.747 MW，重要负载 2.7 MW；合计 10.894 MW，与第 1 步重要负荷额定 10.9 MW 一致；与负荷源数据峰值时刻占比（0.252 / 0.248）一致 |
+| LOAD_NON | 2 | LOAD_I_GENERAL、LOAD_II_GENERAL | 均分 | 2 × 6.3 MW = 12.6 MW，与第 1 步非重要负荷额定一致 |
 
-⚠ 程序只支持固定比例。负荷源数据里电动机停机的小时（停产 240 h、检修 120 h）按固定比例分到馈线会偏离实际。这只影响单条馈线，对 PCC、主变、母线等公共元件没有影响。单条馈线的热稳定按额定另做包络校核（tos 已知局限）。
+⚠ 程序只支持固定比例。负荷源数据里电动机停机的小时（停产 240 h、检修 120 h）按固定比例分到馈线会偏离实际（例：S018 重要负荷 3.0 MW 时，电动机两回各分 0.76 MW，实际为 0）。只影响单条馈线，PCC、主变、母线等公共元件不受影响。
 
 ### 4.6 ✏️ 子窗口组：孤网 + 光伏满发 + 储能已满（v0.2，用户确认）
 
@@ -143,6 +152,20 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | 对其他断面的影响 | 无：窗口是 `ISL_DAY_Y0001` 的子集，不会在跨组极值中胜出（同值并列取较早的组）；window 组不参与聚类，权重 0，不重复计入年值。原 41 张断面逐项相同 |
 | 结果 | tos 按（组, 方式）判定未覆盖 → 方式补充出 **S042**（`criteria = IDLE`，`grid_forming = BESS-F1`） |
 | 用途 | 储能单独构网、储能满充不能吸收、全部光伏逆变器在线并限功率：供第 3 步电压 / 无功（逆变器全在线）与短路校核；频率–有功响应（光伏降额控制）属动态，不在本步 |
+
+### 4.7 ✏️ 与项目拓扑的对应（v0.3）
+
+| 项 | 内容 |
+|---|---|
+| 拓扑来源 | BMGBMZZZZZ/cases `projects/tr4/topology-study/topologies/`（`ae237e1`，拓扑比选 v1.6），原样存于 `source/topology/` |
+| 对照表 | `out/feeder_map.csv`：16 条馈线 + 2 个备用元件在 T1–T4 中的并网母线与额定。例：PV_A、BESS_A 在 T2 / T4 接 BUS_NEW_35_I，在 T1 / T3 接合并母线 BUS_NEW_35；负荷、电动机、柴发四套都接负荷站 10 kV Ⅰ/Ⅱ段 |
+| 核对（`topology_map.py`） | 分配表每个馈线编号在四套拓扑中都是源 / 荷元件；拓扑全部源 / 荷元件（8 台变流器、2 台发电机、4 个负荷、2 台电动机、2 路外网）都被分配表或备用覆盖；备用与主用同类同额定。**全部通过** |
+| 程序与数据 | 只改 `allocation.json`；tos、适配输入不变。42 张断面除 `P_MW`（馈线列）与 `grid_forming` 外逐项与 v0.2 相同（回归比对） |
+| 构网 | 并网：GRID_35_MINE（NEW 主供时为 GRID_35_NEW）；孤网：BESS_A–D 全部构网，按 1/4 分担平衡功率与网损 |
+| 各段平衡 | 光伏、储能在新能源站Ⅰ/Ⅱ段各一半；负荷在负荷站 10 kVⅠ/Ⅱ段各一半（铭牌对称）；柴发只在Ⅰ段。T4 离网分岛（T4-M03）时，柴发出力的一半由Ⅰ岛储能吸收、Ⅱ岛储能补出（例 S004：GEN_A 23.49 MW，Ⅰ岛 BESS_A/B 合计吸收约 11.7 MW），由拓扑侧按岛做电源容量校核 |
+| 逆变器 / PCS 负载率（有功，未计无功） | 光伏逆变器单台最大 1.016（**S002**：104 MW ÷ 4 = 26 MW > 25.6 MVA，超 1.6%）；储能 PCS 单台最大 0.913（S002：92 MW ÷ 4 = 23 MW）。用户确认：超额定 ≤ 10% 合理，不改数据，断面表标注；> 10% 时 `annotate.py` 报错 |
+| ⚠ 额定差异 | 第 1 步光伏 104 MWac，拓扑逆变器合计 102.4 MVA（拓扑短路比计算亦按 102.4 MVA）。储能 100 MW 对 PCS 100.8 MVA。PCS 在 23 MW 有功时，无功余量 √(25.2² − 23²) ≈ 10.3 Mvar（每台），无功分配由第 3 步定 |
+| 第 3 步取用 | 每个断面 × 每个方式：`P__<馈线>` 赋给同名元件；柴发 / PCC 按方式选主用或备用；Q / cosφ、电容器、Z 型变、开关位、事故由拓扑侧决定 |
 
 ## 5 结果
 
@@ -209,8 +232,9 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 |---|---|---|---|
 | ~~1~~ | ~~孤网 + 光伏满发 + 储能已满~~ | ✏️ v0.2 已处理：子窗口组 + IDLE 代表段，出 S042（§4.6） | — |
 | 2 | 柴发在线零负载（S005，以及 ISL_NIGHT 370–372 h） | 第 1 步 `p_min_pu = 0`，柴发在线但出力 0 | 只标注 `DG_low_loading`，不改。实际柴发会带最小负载或停机，属于第 1 步参数问题 |
-| 3 | PV / BESS 馈线数 | 暂定各 1 回 | 有集电线路和 PCS 分组资料后改 `allocation.json` 重跑；断面选取不变，只变馈线列 |
-| 4 | 重要负荷 4 回的比例 | 均分 | 如果要按电动机实际出力分，需要另定规则（程序只支持固定比例） |
+| ~~3~~ | ~~PV / BESS 馈线数~~ | ✏️ v0.3 已按拓扑定为各 4 回（§4.5） | — |
+| 4 | 重要负荷 4 回的比例 | ✏️ v0.3 按铭牌比例 | 电动机停机时段单条馈线有偏差；如需按电动机实际出力分，需要另定规则（程序只支持固定比例） |
+| 6 | ✏️ 光伏额定 104 MWac 与逆变器 4 × 25.6 = 102.4 MVA 不一致 | 用户确认不改数据，超额定 ≤ 10% 合理；只有 S002 超 1.6% | 设备选型时核实哪一侧为准 |
 | 5 | ρ_max = 1.0 | tos 已确认值 | PRP 机组如果厂家要求留裕度（例如 0.9），C_min 会变为 27 台（= 装机） |
 
 ## 8 程序侧问题（只记录，未修改 `tos`）
@@ -219,6 +243,7 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 2. **不核对 `p_columns_sha256`**：tos 只把 `checks.p_columns_sha256` 抄进 manifest，不对 CSV 重算，输入被改过时 manifest 可能带着旧摘要。本 case 的适配脚本按适配后数据重算并写入。
 3. **没有“弃光最大 / 可发功率”判据，投运标志也不含可发容量**：孤网 + 光伏限功率的工况选不出来。✏️ v0.2 在输入适配中用子窗口组 + IDLE 代表段规避（§4.6）；建议程序增加 `max_curtailment` 判据（需要第 1 步提供可发功率列）。光伏可发功率不在 p_curves 里，本 case 用第 1 步的 profiles 在断面表中补注。
 4. **柴发出力最大不是极值判据**：本 case 的柴发满载正好与净负荷最大重合（储能出力 0），所以被选中。如果柴发与储能同时放电，“净负荷最大”不一定落在柴发最大的小时。建议增加 `max_dg` 判据。
+5. ✏️ **一用一备的元件（柴发、PCC）只能挂一个馈线编号**：分配表是固定的“类型 → 馈线”比例，不能按方式切换到备用元件。本 case 挂主用（GEN_A、GRID_35_MINE），备用由第 3 步按方式替换，`feeder_map.csv` 中单列。
 
 ## 9 给第 1 步的问题清单
 
@@ -232,3 +257,4 @@ python projects/tr4/annotate.py --tos-out projects/tr4/out --input projects/tr4/
 | v0.1 | 首版：两份交付合并；Q1 = A、Q2（27 × 1.25 MVA 聚合，可用 1 套）、Q3 = A；41 张断面；程序未改 |
 | v0.2 | 子窗口组 `ISL_DAY_CURT_Y0001` 补孤网弃光最大断面 S042；原 41 张不变，共 42 张；复核增加 A10；程序未改 |
 | v0.2.1 | 合理性复核（§5.1），断面与数据不变 |
+| v0.3 | 馈线与项目拓扑 T1–T4 对应：分配表改用拓扑元件编号，PV / BESS 各 4 回，重要负荷按铭牌，柴发 GEN_A、外网 GRID_35_MINE（各有备用）；新增 topology_map.py、feeder_map.csv、逆变器 / PCS 负载率；程序与数据不变 |

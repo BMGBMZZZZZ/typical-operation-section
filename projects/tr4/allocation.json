@@ -1,21 +1,70 @@
 {
   "schema": "allocation.v1",
-  "note": "TR4 功率分配表（N-0）。PV、BESS 馈线数为暂定（待集电线路 / PCS 分组资料）；重要负荷 4 回 = 电动机 2 组（2 × 2.5 MVA）+ 重要负荷 2 组（2 × 3 MVA），均分（负荷源数据在重要负荷峰值时刻占比 0.252 / 0.252 / 0.248 / 0.248）；非重要负荷 2 × 7 MVA 均分；无风电（n = 0）；柴发为 1 台等效机（1 用 1 备，任何时刻 1 套 27 × 1.25 MVA 运行），单台 1.0 MW 取 registry（已由 adapt.py 改写）。",
+  "note": "TR4 功率分配表（N-0），馈线编号 = 拓扑元件编号（BMGBMZZZZZ/cases 分支 claude/friendly-keller-iu0mbm ae237e1，projects/tr4/topology-study/topologies/T1–T4/network.json，四套拓扑编号相同）。PV 4 回（PV_A–D，逆变器 25.6 MVA、阵列 28.8 MWp）均分；BESS 4 回（BESS_A–D，PCS 25.2 MVA）均分、孤网全部构网；重要负荷 = MOTOR_I/II（2.5 MW 机械 ÷ 效率 0.91 = 2.747 MW）+ LOAD_I/II_IMPORTANT（2.7 MW），按铭牌比例；非重要负荷 LOAD_I/II_GENERAL（6.3 MW）均分；柴发 1 用 1 备，挂 GEN_A（GEN_B 备用，对称）；外网 PCC 一用一备，挂 GRID_35_MINE（GRID_35_NEW 备用）；无风电。",
   "types": {
-    "PV":       {"n": 1},
-    "WT":       {"n": 0},
-    "BESS":     {"n": 1, "grid_forming": "all"},
-    "DG":       {"n": 1, "rho_max": 1.0, "low_loading": 0.3},
-    "GRID":     {"n": 1},
-    "LOAD_IMP": {"n": 4, "rule": "equal"},
-    "LOAD_NON": {"n": 2, "rule": "equal"}
+    "PV": {
+      "n": 4,
+      "rule": "equal"
+    },
+    "WT": {
+      "n": 0
+    },
+    "BESS": {
+      "n": 4,
+      "rule": "equal",
+      "grid_forming": "all"
+    },
+    "DG": {
+      "n": 1,
+      "rho_max": 1.0,
+      "low_loading": 0.3
+    },
+    "GRID": {
+      "n": 1
+    },
+    "LOAD_IMP": {
+      "n": 4,
+      "rule": "weights",
+      "weights": [
+        0.25216865,
+        0.25216865,
+        0.24783135,
+        0.24783135
+      ]
+    },
+    "LOAD_NON": {
+      "n": 2,
+      "rule": "equal"
+    }
   },
   "names": {
-    "PV": ["PV-F1"],
-    "BESS": ["BESS-F1"],
-    "DG": ["DG-EQ1"],
-    "GRID": ["GRID-PCC"],
-    "LOAD_IMP": ["IMP-M1", "IMP-M2", "IMP-L1", "IMP-L2"],
-    "LOAD_NON": ["NON-L1", "NON-L2"]
+    "PV": [
+      "PV_A",
+      "PV_B",
+      "PV_C",
+      "PV_D"
+    ],
+    "BESS": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "DG": [
+      "GEN_A"
+    ],
+    "GRID": [
+      "GRID_35_MINE"
+    ],
+    "LOAD_IMP": [
+      "MOTOR_I",
+      "MOTOR_II",
+      "LOAD_I_IMPORTANT",
+      "LOAD_II_IMPORTANT"
+    ],
+    "LOAD_NON": [
+      "LOAD_I_GENERAL",
+      "LOAD_II_GENERAL"
+    ]
   }
 }

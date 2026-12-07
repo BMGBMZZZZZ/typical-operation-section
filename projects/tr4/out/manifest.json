@@ -100,7 +100,7 @@
    }
   ]
  },
- "allocation_sha256": "3fa2cbbd18741f6d0678d5dcd17e6a891f3bb6b539af50b65157cefe32775da3",
+ "allocation_sha256": "b205f542147dfaafeb89363a1a750aa3ace75aeef8f1a33cab30310ef22da95a",
  "params": {
   "short_stratum_share": 0.01,
   "energy_err_max": 0.02,
@@ -129,7 +129,7 @@
   "low_loading": 0.3,
   "feeders": [
    {
-    "instance_id": "DG-EQ1",
+    "instance_id": "GEN_A",
     "share": 1.0,
     "C_min_MW": 24.0,
     "C_max_MW": 27.0
@@ -358,5 +358,5 @@
  "warnings": [
   "类型 WT 的馈线数 n = 0（输入中该类 P 恒为 0）"
  ],
- "code_version": "tos 0.7.1 @ 10661a68a524"
+ "code_version": "tos 0.7.1 @ f7aade5e87b2-dirty"
 }

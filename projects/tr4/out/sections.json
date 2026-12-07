@@ -25,19 +25,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 23.49,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 5.8725,
+    "BESS_B": 5.8725,
+    "BESS_C": 5.8725,
+    "BESS_D": 5.8725,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -80,19 +86,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 104.0,
-    "BESS-F1": -92.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.315625,
-    "IMP-M2": -1.315625,
-    "IMP-L1": -1.315625,
-    "IMP-L2": -1.315625,
-    "NON-L1": -3.36875,
-    "NON-L2": -3.36875
+    "PV_A": 26.0,
+    "PV_B": 26.0,
+    "PV_C": 26.0,
+    "PV_D": 26.0,
+    "BESS_A": -23.0,
+    "BESS_B": -23.0,
+    "BESS_C": -23.0,
+    "BESS_D": -23.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.327037521,
+    "MOTOR_II": -1.327037521,
+    "LOAD_I_IMPORTANT": -1.304212479,
+    "LOAD_II_IMPORTANT": -1.304212479,
+    "LOAD_I_GENERAL": -3.36875,
+    "LOAD_II_GENERAL": -3.36875
    },
    "P_type_MW": {
     "PV": 104.0,
@@ -134,19 +146,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 0.99,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 22.5,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 0.2475,
+    "BESS_B": 0.2475,
+    "BESS_C": 0.2475,
+    "BESS_D": 0.2475,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 22.5,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -188,19 +206,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 23.49,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 23.49,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -249,19 +276,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 74.421,
-    "BESS-F1": -54.421,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 18.60525,
+    "PV_B": 18.60525,
+    "PV_C": 18.60525,
+    "PV_D": 18.60525,
+    "BESS_A": -13.60525,
+    "BESS_B": -13.60525,
+    "BESS_C": -13.60525,
+    "BESS_D": -13.60525,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 74.421,
@@ -310,19 +346,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 17.5,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.1658,
-    "IMP-M2": -2.1658,
-    "IMP-L1": -2.1658,
-    "IMP-L2": -2.1658,
-    "NON-L1": -4.4184,
-    "NON-L2": -4.4184
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 4.375,
+    "BESS_B": 4.375,
+    "BESS_C": 4.375,
+    "BESS_D": 4.375,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.184587449,
+    "MOTOR_II": -2.184587449,
+    "LOAD_I_IMPORTANT": -2.147012551,
+    "LOAD_II_IMPORTANT": -2.147012551,
+    "LOAD_I_GENERAL": -4.4184,
+    "LOAD_II_GENERAL": -4.4184
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -365,19 +410,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 89.0,
-    "BESS-F1": -73.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.04,
-    "IMP-M2": -2.04,
-    "IMP-L1": -2.04,
-    "IMP-L2": -2.04,
-    "NON-L1": -3.92,
-    "NON-L2": -3.92
+    "PV_A": 22.25,
+    "PV_B": 22.25,
+    "PV_C": 22.25,
+    "PV_D": 22.25,
+    "BESS_A": -18.25,
+    "BESS_B": -18.25,
+    "BESS_C": -18.25,
+    "BESS_D": -18.25,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.057696184,
+    "MOTOR_II": -2.057696184,
+    "LOAD_I_IMPORTANT": -2.022303816,
+    "LOAD_II_IMPORTANT": -2.022303816,
+    "LOAD_I_GENERAL": -3.92,
+    "LOAD_II_GENERAL": -3.92
    },
    "P_type_MW": {
     "PV": 89.0,
@@ -417,19 +471,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 20.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 5.0,
+    "PV_B": 5.0,
+    "PV_C": 5.0,
+    "PV_D": 5.0,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 20.0,
@@ -1059,19 +1119,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 18.0,
-    "IMP-M1": -2.2075,
-    "IMP-M2": -2.2075,
-    "IMP-L1": -2.2075,
-    "IMP-L2": -2.2075,
-    "NON-L1": -4.585,
-    "NON-L2": -4.585
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 18.0,
+    "MOTOR_I": -2.226649179,
+    "MOTOR_II": -2.226649179,
+    "LOAD_I_IMPORTANT": -2.188350821,
+    "LOAD_II_IMPORTANT": -2.188350821,
+    "LOAD_I_GENERAL": -4.585,
+    "LOAD_II_GENERAL": -4.585
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -1836,19 +1902,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 36.837,
-    "BESS-F1": -16.837,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 9.20925,
+    "PV_B": 9.20925,
+    "PV_C": 9.20925,
+    "PV_D": 9.20925,
+    "BESS_A": -4.20925,
+    "BESS_B": -4.20925,
+    "BESS_C": -4.20925,
+    "BESS_D": -4.20925,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 36.837,
@@ -2701,19 +2773,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 11.0,
-    "IMP-M1": -1.62125,
-    "IMP-M2": -1.62125,
-    "IMP-L1": -1.62125,
-    "IMP-L2": -1.62125,
-    "NON-L1": -2.2575,
-    "NON-L2": -2.2575
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 11.0,
+    "MOTOR_I": -1.635313695,
+    "MOTOR_II": -1.635313695,
+    "LOAD_I_IMPORTANT": -1.607186305,
+    "LOAD_II_IMPORTANT": -1.607186305,
+    "LOAD_I_GENERAL": -2.2575,
+    "LOAD_II_GENERAL": -2.2575
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -2911,19 +2989,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 15.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.95625,
-    "IMP-M2": -1.95625,
-    "IMP-L1": -1.95625,
-    "IMP-L2": -1.95625,
-    "NON-L1": -3.5875,
-    "NON-L2": -3.5875
+    "PV_A": 3.75,
+    "PV_B": 3.75,
+    "PV_C": 3.75,
+    "PV_D": 3.75,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.973219686,
+    "MOTOR_II": -1.973219686,
+    "LOAD_I_IMPORTANT": -1.939280314,
+    "LOAD_II_IMPORTANT": -1.939280314,
+    "LOAD_I_GENERAL": -3.5875,
+    "LOAD_II_GENERAL": -3.5875
    },
    "P_type_MW": {
     "PV": 15.0,
@@ -3376,19 +3460,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 17.5,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.1658,
-    "IMP-M2": -2.1658,
-    "IMP-L1": -2.1658,
-    "IMP-L2": -2.1658,
-    "NON-L1": -4.4184,
-    "NON-L2": -4.4184
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 4.375,
+    "BESS_B": 4.375,
+    "BESS_C": 4.375,
+    "BESS_D": 4.375,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.184587449,
+    "MOTOR_II": -2.184587449,
+    "LOAD_I_IMPORTANT": -2.147012551,
+    "LOAD_II_IMPORTANT": -2.147012551,
+    "LOAD_I_GENERAL": -4.4184,
+    "LOAD_II_GENERAL": -4.4184
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -5527,19 +5617,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 7.595665,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 11.404335,
-    "IMP-M1": -2.29125,
-    "IMP-M2": -2.29125,
-    "IMP-L1": -2.29125,
-    "IMP-L2": -2.29125,
-    "NON-L1": -4.9175,
-    "NON-L2": -4.9175
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 1.89891625,
+    "BESS_B": 1.89891625,
+    "BESS_C": 1.89891625,
+    "BESS_D": 1.89891625,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 11.404335,
+    "MOTOR_I": -2.311125677,
+    "MOTOR_II": -2.311125677,
+    "LOAD_I_IMPORTANT": -2.271374323,
+    "LOAD_II_IMPORTANT": -2.271374323,
+    "LOAD_I_GENERAL": -4.9175,
+    "LOAD_II_GENERAL": -4.9175
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -5717,19 +5813,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 41.355,
-    "BESS-F1": -24.355,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.12375,
-    "IMP-M2": -2.12375,
-    "IMP-L1": -2.12375,
-    "IMP-L2": -2.12375,
-    "NON-L1": -4.2525,
-    "NON-L2": -4.2525
+    "PV_A": 10.33875,
+    "PV_B": 10.33875,
+    "PV_C": 10.33875,
+    "PV_D": 10.33875,
+    "BESS_A": -6.08875,
+    "BESS_B": -6.08875,
+    "BESS_C": -6.08875,
+    "BESS_D": -6.08875,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.142172682,
+    "MOTOR_II": -2.142172682,
+    "LOAD_I_IMPORTANT": -2.105327318,
+    "LOAD_II_IMPORTANT": -2.105327318,
+    "LOAD_I_GENERAL": -4.2525,
+    "LOAD_II_GENERAL": -4.2525
    },
    "P_type_MW": {
     "PV": 41.355,
@@ -6300,19 +6402,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 15.357,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 6.143,
-    "IMP-M1": -2.52425,
-    "IMP-M2": -2.52425,
-    "IMP-L1": -2.52425,
-    "IMP-L2": -2.52425,
-    "NON-L1": -5.7015,
-    "NON-L2": -5.7015
+    "PV_A": 3.83925,
+    "PV_B": 3.83925,
+    "PV_C": 3.83925,
+    "PV_D": 3.83925,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 6.143,
+    "MOTOR_I": -2.546146859,
+    "MOTOR_II": -2.546146859,
+    "LOAD_I_IMPORTANT": -2.502353141,
+    "LOAD_II_IMPORTANT": -2.502353141,
+    "LOAD_I_GENERAL": -5.7015,
+    "LOAD_II_GENERAL": -5.7015
    },
    "P_type_MW": {
     "PV": 15.357,
@@ -6558,19 +6666,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 5.8452,
-    "BESS-F1": 15.6548,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.52425,
-    "IMP-M2": -2.52425,
-    "IMP-L1": -2.52425,
-    "IMP-L2": -2.52425,
-    "NON-L1": -5.7015,
-    "NON-L2": -5.7015
+    "PV_A": 1.4613,
+    "PV_B": 1.4613,
+    "PV_C": 1.4613,
+    "PV_D": 1.4613,
+    "BESS_A": 3.9137,
+    "BESS_B": 3.9137,
+    "BESS_C": 3.9137,
+    "BESS_D": 3.9137,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.546146859,
+    "MOTOR_II": -2.546146859,
+    "LOAD_I_IMPORTANT": -2.502353141,
+    "LOAD_II_IMPORTANT": -2.502353141,
+    "LOAD_I_GENERAL": -5.7015,
+    "LOAD_II_GENERAL": -5.7015
    },
    "P_type_MW": {
     "PV": 5.8452,
@@ -7659,19 +7773,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 10.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -0.75,
-    "IMP-M2": -0.75,
-    "IMP-L1": -0.75,
-    "IMP-L2": -0.75,
-    "NON-L1": -3.5,
-    "NON-L2": -3.5
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 2.5,
+    "BESS_B": 2.5,
+    "BESS_C": 2.5,
+    "BESS_D": 2.5,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -0.75650595,
+    "MOTOR_II": -0.75650595,
+    "LOAD_I_IMPORTANT": -0.74349405,
+    "LOAD_II_IMPORTANT": -0.74349405,
+    "LOAD_I_GENERAL": -3.5,
+    "LOAD_II_GENERAL": -3.5
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -7888,19 +8008,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 2.0899,
-    "BESS-F1": 12.9101,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.95625,
-    "IMP-M2": -1.95625,
-    "IMP-L1": -1.95625,
-    "IMP-L2": -1.95625,
-    "NON-L1": -3.5875,
-    "NON-L2": -3.5875
+    "PV_A": 0.522475,
+    "PV_B": 0.522475,
+    "PV_C": 0.522475,
+    "PV_D": 0.522475,
+    "BESS_A": 3.227525,
+    "BESS_B": 3.227525,
+    "BESS_C": 3.227525,
+    "BESS_D": 3.227525,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.973219686,
+    "MOTOR_II": -1.973219686,
+    "LOAD_I_IMPORTANT": -1.939280314,
+    "LOAD_II_IMPORTANT": -1.939280314,
+    "LOAD_I_GENERAL": -3.5875,
+    "LOAD_II_GENERAL": -3.5875
    },
    "P_type_MW": {
     "PV": 2.0899,
@@ -8527,19 +8653,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 82.063,
-    "BESS-F1": -62.063,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 20.51575,
+    "PV_B": 20.51575,
+    "PV_C": 20.51575,
+    "PV_D": 20.51575,
+    "BESS_A": -15.51575,
+    "BESS_B": -15.51575,
+    "BESS_C": -15.51575,
+    "BESS_D": -15.51575,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 82.063,
@@ -9253,19 +9385,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 69.967,
-    "BESS-F1": -54.967,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.95625,
-    "IMP-M2": -1.95625,
-    "IMP-L1": -1.95625,
-    "IMP-L2": -1.95625,
-    "NON-L1": -3.5875,
-    "NON-L2": -3.5875
+    "PV_A": 17.49175,
+    "PV_B": 17.49175,
+    "PV_C": 17.49175,
+    "PV_D": 17.49175,
+    "BESS_A": -13.74175,
+    "BESS_B": -13.74175,
+    "BESS_C": -13.74175,
+    "BESS_D": -13.74175,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.973219686,
+    "MOTOR_II": -1.973219686,
+    "LOAD_I_IMPORTANT": -1.939280314,
+    "LOAD_II_IMPORTANT": -1.939280314,
+    "LOAD_I_GENERAL": -3.5875,
+    "LOAD_II_GENERAL": -3.5875
    },
    "P_type_MW": {
     "PV": 69.967,
@@ -9599,19 +9737,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 11.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.62125,
-    "IMP-M2": -1.62125,
-    "IMP-L1": -1.62125,
-    "IMP-L2": -1.62125,
-    "NON-L1": -2.2575,
-    "NON-L2": -2.2575
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 2.75,
+    "BESS_B": 2.75,
+    "BESS_C": 2.75,
+    "BESS_D": 2.75,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.635313695,
+    "MOTOR_II": -1.635313695,
+    "LOAD_I_IMPORTANT": -1.607186305,
+    "LOAD_II_IMPORTANT": -1.607186305,
+    "LOAD_I_GENERAL": -2.2575,
+    "LOAD_II_GENERAL": -2.2575
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -10452,19 +10596,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 11.0,
-    "IMP-M1": -1.62125,
-    "IMP-M2": -1.62125,
-    "IMP-L1": -1.62125,
-    "IMP-L2": -1.62125,
-    "NON-L1": -2.2575,
-    "NON-L2": -2.2575
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 11.0,
+    "MOTOR_I": -1.635313695,
+    "MOTOR_II": -1.635313695,
+    "LOAD_I_IMPORTANT": -1.607186305,
+    "LOAD_II_IMPORTANT": -1.607186305,
+    "LOAD_I_GENERAL": -2.2575,
+    "LOAD_II_GENERAL": -2.2575
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -10694,19 +10844,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 12.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.705,
-    "IMP-M2": -1.705,
-    "IMP-L1": -1.705,
-    "IMP-L2": -1.705,
-    "NON-L1": -2.59,
-    "NON-L2": -2.59
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 3.0,
+    "BESS_B": 3.0,
+    "BESS_C": 3.0,
+    "BESS_D": 3.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.719790193,
+    "MOTOR_II": -1.719790193,
+    "LOAD_I_IMPORTANT": -1.690209807,
+    "LOAD_II_IMPORTANT": -1.690209807,
+    "LOAD_I_GENERAL": -2.59,
+    "LOAD_II_GENERAL": -2.59
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -11922,19 +12078,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 18.0,
-    "IMP-M1": -2.2075,
-    "IMP-M2": -2.2075,
-    "IMP-L1": -2.2075,
-    "IMP-L2": -2.2075,
-    "NON-L1": -4.585,
-    "NON-L2": -4.585
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 18.0,
+    "MOTOR_I": -2.226649179,
+    "MOTOR_II": -2.226649179,
+    "LOAD_I_IMPORTANT": -2.188350821,
+    "LOAD_II_IMPORTANT": -2.188350821,
+    "LOAD_I_GENERAL": -4.585,
+    "LOAD_II_GENERAL": -4.585
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -12771,19 +12933,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 17.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.12375,
-    "IMP-M2": -2.12375,
-    "IMP-L1": -2.12375,
-    "IMP-L2": -2.12375,
-    "NON-L1": -4.2525,
-    "NON-L2": -4.2525
+    "PV_A": 4.25,
+    "PV_B": 4.25,
+    "PV_C": 4.25,
+    "PV_D": 4.25,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.142172682,
+    "MOTOR_II": -2.142172682,
+    "LOAD_I_IMPORTANT": -2.105327318,
+    "LOAD_II_IMPORTANT": -2.105327318,
+    "LOAD_I_GENERAL": -4.2525,
+    "LOAD_II_GENERAL": -4.2525
    },
    "P_type_MW": {
     "PV": 17.0,
@@ -13721,19 +13889,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 1.8855,
-    "BESS-F1": 15.6145,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.1658,
-    "IMP-M2": -2.1658,
-    "IMP-L1": -2.1658,
-    "IMP-L2": -2.1658,
-    "NON-L1": -4.4184,
-    "NON-L2": -4.4184
+    "PV_A": 0.471375,
+    "PV_B": 0.471375,
+    "PV_C": 0.471375,
+    "PV_D": 0.471375,
+    "BESS_A": 3.903625,
+    "BESS_B": 3.903625,
+    "BESS_C": 3.903625,
+    "BESS_D": 3.903625,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.184587449,
+    "MOTOR_II": -2.184587449,
+    "LOAD_I_IMPORTANT": -2.147012551,
+    "LOAD_II_IMPORTANT": -2.147012551,
+    "LOAD_I_GENERAL": -4.4184,
+    "LOAD_II_GENERAL": -4.4184
    },
    "P_type_MW": {
     "PV": 1.8855,
@@ -15927,19 +16101,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 14.759,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 6.741,
-    "IMP-M1": -2.52425,
-    "IMP-M2": -2.52425,
-    "IMP-L1": -2.52425,
-    "IMP-L2": -2.52425,
-    "NON-L1": -5.7015,
-    "NON-L2": -5.7015
+    "PV_A": 3.68975,
+    "PV_B": 3.68975,
+    "PV_C": 3.68975,
+    "PV_D": 3.68975,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 6.741,
+    "MOTOR_I": -2.546146859,
+    "MOTOR_II": -2.546146859,
+    "LOAD_I_IMPORTANT": -2.502353141,
+    "LOAD_II_IMPORTANT": -2.502353141,
+    "LOAD_I_GENERAL": -5.7015,
+    "LOAD_II_GENERAL": -5.7015
    },
    "P_type_MW": {
     "PV": 14.759,
@@ -16209,19 +16389,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 2.7238,
-    "BESS-F1": 17.2762,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 0.68095,
+    "PV_B": 0.68095,
+    "PV_C": 0.68095,
+    "PV_D": 0.68095,
+    "BESS_A": 4.31905,
+    "BESS_B": 4.31905,
+    "BESS_C": 4.31905,
+    "BESS_D": 4.31905,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 2.7238,
@@ -17503,19 +17689,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 38.162,
-    "BESS-F1": -22.162,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.04,
-    "IMP-M2": -2.04,
-    "IMP-L1": -2.04,
-    "IMP-L2": -2.04,
-    "NON-L1": -3.92,
-    "NON-L2": -3.92
+    "PV_A": 9.5405,
+    "PV_B": 9.5405,
+    "PV_C": 9.5405,
+    "PV_D": 9.5405,
+    "BESS_A": -5.5405,
+    "BESS_B": -5.5405,
+    "BESS_C": -5.5405,
+    "BESS_D": -5.5405,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.057696184,
+    "MOTOR_II": -2.057696184,
+    "LOAD_I_IMPORTANT": -2.022303816,
+    "LOAD_II_IMPORTANT": -2.022303816,
+    "LOAD_I_GENERAL": -3.92,
+    "LOAD_II_GENERAL": -3.92
    },
    "P_type_MW": {
     "PV": 38.162,
@@ -18256,19 +18448,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 77.342,
-    "BESS-F1": -57.342,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 19.3355,
+    "PV_B": 19.3355,
+    "PV_C": 19.3355,
+    "PV_D": 19.3355,
+    "BESS_A": -14.3355,
+    "BESS_B": -14.3355,
+    "BESS_C": -14.3355,
+    "BESS_D": -14.3355,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 77.342,
@@ -19214,19 +19412,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 39.745,
-    "BESS-F1": -18.745,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.4745,
-    "IMP-M2": -2.4745,
-    "IMP-L1": -2.4745,
-    "IMP-L2": -2.4745,
-    "NON-L1": -5.551,
-    "NON-L2": -5.551
+    "PV_A": 9.93625,
+    "PV_B": 9.93625,
+    "PV_C": 9.93625,
+    "PV_D": 9.93625,
+    "BESS_A": -4.68625,
+    "BESS_B": -4.68625,
+    "BESS_C": -4.68625,
+    "BESS_D": -4.68625,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.495965298,
+    "MOTOR_II": -2.495965298,
+    "LOAD_I_IMPORTANT": -2.453034702,
+    "LOAD_II_IMPORTANT": -2.453034702,
+    "LOAD_I_GENERAL": -5.551,
+    "LOAD_II_GENERAL": -5.551
    },
    "P_type_MW": {
     "PV": 39.745,
@@ -19966,19 +20170,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.0,
-    "BESS-F1": 6.349951,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 13.650049,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 0.0,
+    "PV_B": 0.0,
+    "PV_C": 0.0,
+    "PV_D": 0.0,
+    "BESS_A": 1.58748775,
+    "BESS_B": 1.58748775,
+    "BESS_C": 1.58748775,
+    "BESS_D": 1.58748775,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 13.650049,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 0.0,
@@ -20149,19 +20359,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.6513,
-    "BESS-F1": 22.8387,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.162825,
+    "PV_B": 0.162825,
+    "PV_C": 0.162825,
+    "PV_D": 0.162825,
+    "BESS_A": 5.709675,
+    "BESS_B": 5.709675,
+    "BESS_C": 5.709675,
+    "BESS_D": 5.709675,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.6513,
@@ -20203,19 +20419,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 78.656,
-    "BESS-F1": -58.656,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 19.664,
+    "PV_B": 19.664,
+    "PV_C": 19.664,
+    "PV_D": 19.664,
+    "BESS_A": -14.664,
+    "BESS_B": -14.664,
+    "BESS_C": -14.664,
+    "BESS_D": -14.664,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 78.656,
@@ -20257,19 +20482,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 0.6513,
-    "BESS-F1": 22.8387,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.162825,
+    "PV_B": 0.162825,
+    "PV_C": 0.162825,
+    "PV_D": 0.162825,
+    "BESS_A": 5.709675,
+    "BESS_B": 5.709675,
+    "BESS_C": 5.709675,
+    "BESS_D": 5.709675,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.6513,
@@ -20311,19 +20545,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 0.6116,
-    "BESS-F1": 22.8784,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.1529,
+    "PV_B": 0.1529,
+    "PV_C": 0.1529,
+    "PV_D": 0.1529,
+    "BESS_A": 5.7196,
+    "BESS_B": 5.7196,
+    "BESS_C": 5.7196,
+    "BESS_D": 5.7196,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.6116,
@@ -20365,19 +20605,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 60.18,
-    "BESS-F1": -40.18,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.375,
-    "IMP-M2": -2.375,
-    "IMP-L1": -2.375,
-    "IMP-L2": -2.375,
-    "NON-L1": -5.25,
-    "NON-L2": -5.25
+    "PV_A": 15.045,
+    "PV_B": 15.045,
+    "PV_C": 15.045,
+    "PV_D": 15.045,
+    "BESS_A": -10.045,
+    "BESS_B": -10.045,
+    "BESS_C": -10.045,
+    "BESS_D": -10.045,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.395602175,
+    "MOTOR_II": -2.395602175,
+    "LOAD_I_IMPORTANT": -2.354397825,
+    "LOAD_II_IMPORTANT": -2.354397825,
+    "LOAD_I_GENERAL": -5.25,
+    "LOAD_II_GENERAL": -5.25
    },
    "P_type_MW": {
     "PV": 60.18,
@@ -20419,19 +20668,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 0.6116,
-    "BESS-F1": 22.8784,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.7225,
-    "IMP-M2": -2.7225,
-    "IMP-L1": -2.7225,
-    "IMP-L2": -2.7225,
-    "NON-L1": -6.3,
-    "NON-L2": -6.3
+    "PV_A": 0.1529,
+    "PV_B": 0.1529,
+    "PV_C": 0.1529,
+    "PV_D": 0.1529,
+    "BESS_A": 5.7196,
+    "BESS_B": 5.7196,
+    "BESS_C": 5.7196,
+    "BESS_D": 5.7196,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.746116599,
+    "MOTOR_II": -2.746116599,
+    "LOAD_I_IMPORTANT": -2.698883402,
+    "LOAD_II_IMPORTANT": -2.698883401,
+    "LOAD_I_GENERAL": -6.3,
+    "LOAD_II_GENERAL": -6.3
    },
    "P_type_MW": {
     "PV": 0.6116,
@@ -20473,19 +20731,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 3.5924,
-    "BESS-F1": 15.4076,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.29125,
-    "IMP-M2": -2.29125,
-    "IMP-L1": -2.29125,
-    "IMP-L2": -2.29125,
-    "NON-L1": -4.9175,
-    "NON-L2": -4.9175
+    "PV_A": 0.8981,
+    "PV_B": 0.8981,
+    "PV_C": 0.8981,
+    "PV_D": 0.8981,
+    "BESS_A": 3.8519,
+    "BESS_B": 3.8519,
+    "BESS_C": 3.8519,
+    "BESS_D": 3.8519,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.311125677,
+    "MOTOR_II": -2.311125677,
+    "LOAD_I_IMPORTANT": -2.271374323,
+    "LOAD_II_IMPORTANT": -2.271374323,
+    "LOAD_I_GENERAL": -4.9175,
+    "LOAD_II_GENERAL": -4.9175
    },
    "P_type_MW": {
     "PV": 3.5924,
@@ -20527,19 +20791,25 @@
    },
    "reference_source": "GRID",
    "grid_forming": [
-    "GRID-PCC"
+    "GRID_35_MINE"
    ],
    "P_MW": {
-    "PV-F1": 3.3888,
-    "BESS-F1": 15.6112,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -2.29125,
-    "IMP-M2": -2.29125,
-    "IMP-L1": -2.29125,
-    "IMP-L2": -2.29125,
-    "NON-L1": -4.9175,
-    "NON-L2": -4.9175
+    "PV_A": 0.8472,
+    "PV_B": 0.8472,
+    "PV_C": 0.8472,
+    "PV_D": 0.8472,
+    "BESS_A": 3.9028,
+    "BESS_B": 3.9028,
+    "BESS_C": 3.9028,
+    "BESS_D": 3.9028,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -2.311125677,
+    "MOTOR_II": -2.311125677,
+    "LOAD_I_IMPORTANT": -2.271374323,
+    "LOAD_II_IMPORTANT": -2.271374323,
+    "LOAD_I_GENERAL": -4.9175,
+    "LOAD_II_GENERAL": -4.9175
    },
    "P_type_MW": {
     "PV": 3.3888,
@@ -20581,19 +20851,28 @@
    },
    "reference_source": "BESS",
    "grid_forming": [
-    "BESS-F1"
+    "BESS_A",
+    "BESS_B",
+    "BESS_C",
+    "BESS_D"
    ],
    "P_MW": {
-    "PV-F1": 15.0,
-    "BESS-F1": 0.0,
-    "DG-EQ1": 0.0,
-    "GRID-PCC": 0.0,
-    "IMP-M1": -1.95625,
-    "IMP-M2": -1.95625,
-    "IMP-L1": -1.95625,
-    "IMP-L2": -1.95625,
-    "NON-L1": -3.5875,
-    "NON-L2": -3.5875
+    "PV_A": 3.75,
+    "PV_B": 3.75,
+    "PV_C": 3.75,
+    "PV_D": 3.75,
+    "BESS_A": 0.0,
+    "BESS_B": 0.0,
+    "BESS_C": 0.0,
+    "BESS_D": 0.0,
+    "GEN_A": 0.0,
+    "GRID_35_MINE": 0.0,
+    "MOTOR_I": -1.973219686,
+    "MOTOR_II": -1.973219686,
+    "LOAD_I_IMPORTANT": -1.939280314,
+    "LOAD_II_IMPORTANT": -1.939280314,
+    "LOAD_I_GENERAL": -3.5875,
+    "LOAD_II_GENERAL": -3.5875
    },
    "P_type_MW": {
     "PV": 15.0,

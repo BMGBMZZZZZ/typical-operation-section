@@ -2,61 +2,97 @@
  "schema": "sections.v1",
  "instances": [
   {
-   "instance_id": "PV-F1",
+   "instance_id": "PV_A",
    "type_id": "PV",
-   "share": 1.0,
+   "share": 0.25,
    "rule": "equal"
   },
   {
-   "instance_id": "BESS-F1",
+   "instance_id": "PV_B",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "PV_C",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "PV_D",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_A",
    "type_id": "BESS",
-   "share": 1.0,
+   "share": 0.25,
    "rule": "equal"
   },
   {
-   "instance_id": "DG-EQ1",
+   "instance_id": "BESS_B",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_C",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_D",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "GEN_A",
    "type_id": "DG",
    "share": 1.0,
    "rule": "equal"
   },
   {
-   "instance_id": "GRID-PCC",
+   "instance_id": "GRID_35_MINE",
    "type_id": "GRID",
    "share": 1.0,
    "rule": "equal"
   },
   {
-   "instance_id": "IMP-M1",
+   "instance_id": "MOTOR_I",
    "type_id": "LOAD_IMP",
-   "share": 0.25,
-   "rule": "equal"
+   "share": 0.25216865,
+   "rule": "weights"
   },
   {
-   "instance_id": "IMP-M2",
+   "instance_id": "MOTOR_II",
    "type_id": "LOAD_IMP",
-   "share": 0.25,
-   "rule": "equal"
+   "share": 0.25216865,
+   "rule": "weights"
   },
   {
-   "instance_id": "IMP-L1",
+   "instance_id": "LOAD_I_IMPORTANT",
    "type_id": "LOAD_IMP",
-   "share": 0.25,
-   "rule": "equal"
+   "share": 0.24783135,
+   "rule": "weights"
   },
   {
-   "instance_id": "IMP-L2",
+   "instance_id": "LOAD_II_IMPORTANT",
    "type_id": "LOAD_IMP",
-   "share": 0.25,
-   "rule": "equal"
+   "share": 0.24783135,
+   "rule": "weights"
   },
   {
-   "instance_id": "NON-L1",
+   "instance_id": "LOAD_I_GENERAL",
    "type_id": "LOAD_NON",
    "share": 0.5,
    "rule": "equal"
   },
   {
-   "instance_id": "NON-L2",
+   "instance_id": "LOAD_II_GENERAL",
    "type_id": "LOAD_NON",
    "share": 0.5,
    "rule": "equal"
