@@ -1,0 +1,362 @@
+{
+ "schema": "sections.v1",
+ "source": {
+  "batch_summary_sha256": "5eef3f8a8228abee04d12da6071b74137ecbe8b702560f9502e6dc0cce562f82",
+  "p_curves_sha256": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+  "modes_sha256": "f8ceebec9285e6c819bed8dfbb7509567dd8e4dda5a0bedbd3bcb617dfaf4233",
+  "mode_reps_sha256": "8c9f4c7ffe5575b0c80bd11b28e8ce45a21b69c84aff8d301071c41edc2bd10a",
+  "p_columns_sha256": "b9519195554478d13a66eaa977f9f7e33fe4e254e230f985a01efd5d23a546e9",
+  "template": "reserve_first__load_following",
+  "curtail_split": "pro_rata",
+  "rep_min_dt_h": null,
+  "groups": [
+   {
+    "name": "Y0001",
+    "scenario": "Y0001",
+    "scenario_class": "year",
+    "base_group": null,
+    "windows_h": [],
+    "probability": 1.0,
+    "hours": 8760
+   },
+   {
+    "name": "Y0010",
+    "scenario": "Y0010",
+    "scenario_class": "year",
+    "base_group": null,
+    "windows_h": [],
+    "probability": null,
+    "hours": 8760
+   },
+   {
+    "name": "ISL_NIGHT_Y0001",
+    "scenario": "Y0001",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "windows_h": [
+     [
+      354.0,
+      379.0
+     ]
+    ],
+    "probability": null,
+    "hours": 25
+   },
+   {
+    "name": "ISL_NIGHT_Y0010",
+    "scenario": "Y0010",
+    "scenario_class": "window",
+    "base_group": "Y0010",
+    "windows_h": [
+     [
+      354.0,
+      379.0
+     ]
+    ],
+    "probability": null,
+    "hours": 25
+   },
+   {
+    "name": "ISL_DAY_Y0001",
+    "scenario": "Y0001",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "windows_h": [
+     [
+      6462.0,
+      6487.0
+     ]
+    ],
+    "probability": null,
+    "hours": 25
+   },
+   {
+    "name": "ISL_DAY_Y0010",
+    "scenario": "Y0010",
+    "scenario_class": "window",
+    "base_group": "Y0010",
+    "windows_h": [
+     [
+      6462.0,
+      6487.0
+     ]
+    ],
+    "probability": null,
+    "hours": 25
+   },
+   {
+    "name": "ISL_DAY_CURT_Y0001",
+    "scenario": "Y0001",
+    "scenario_class": "window",
+    "base_group": "Y0001",
+    "windows_h": [
+     [
+      6467.0,
+      6473.0
+     ]
+    ],
+    "probability": null,
+    "hours": 6
+   }
+  ]
+ },
+ "allocation_sha256": "11e6818d1c1b0029b0c1b916b0f3f4585abf7954c862cadc112338e0b0321081",
+ "params": {
+  "short_stratum_share": 0.01,
+  "energy_err_max": 0.02,
+  "ldc_nrmse_max": 0.05,
+  "warn_total": 100,
+  "k_max": 40,
+  "energy_err_basis": "load",
+  "row_sum_tol_mw": 4e-06,
+  "active_eps_mw": 1e-09,
+  "tie_eps_mw": 1e-09,
+  "extreme_criteria": [
+   "max_import",
+   "max_export",
+   "max_net_load",
+   "min_net_load",
+   "max_bess_discharge",
+   "max_bess_charge"
+  ]
+ },
+ "dg": {
+  "P_DG_max_MW": 23.49,
+  "unit_MW": 1.0,
+  "rho_max": 1.0,
+  "C_min_MW": 24.0,
+  "C_max_MW": 27.0,
+  "low_loading": 0.3,
+  "feeders": [
+   {
+    "instance_id": "GEN_A",
+    "share": 1.0,
+    "C_min_MW": 24.0,
+    "C_max_MW": 27.0
+   }
+  ]
+ },
+ "sign": "+ delivers into the system, - absorbs; P_BESS discharge +, P_GRID import +, loads -",
+ "counts": {
+  "extreme": 7,
+  "cluster": 26,
+  "mode": 9,
+  "total": 42,
+  "extreme_criteria_sections": 7
+ },
+ "validation": [
+  {
+   "group": "Y0001",
+   "stratum": "G|1|0|1|0",
+   "hours": 8760,
+   "hours_mixed": 0,
+   "k": 15,
+   "energy_err_max": 0.003287095,
+   "energy_err": {
+    "PV": 0.001743206,
+    "WT": 0.0,
+    "BESS": 0.000741204,
+    "DG": 0.0,
+    "GRID": 0.003287095,
+    "LOAD_IMP": 0.002701851,
+    "LOAD_NON": 0.001899165
+   },
+   "energy_err_own": {
+    "PV": 0.001816805,
+    "WT": 0.0,
+    "BESS": 0.000766517,
+    "DG": 0.0,
+    "GRID": 0.032319784,
+    "LOAD_IMP": 0.005509583,
+    "LOAD_NON": 0.003726712
+   },
+   "ldc_nrmse": 0.041648406,
+   "passed": true,
+   "reason": null
+  },
+  {
+   "group": "Y0010",
+   "stratum": "G|1|0|1|0",
+   "hours": 8760,
+   "hours_mixed": 0,
+   "k": 11,
+   "energy_err_max": 0.00559642,
+   "energy_err": {
+    "PV": 0.00242047,
+    "WT": 0.0,
+    "BESS": 0.00093112,
+    "DG": 0.0,
+    "GRID": 0.003104378,
+    "LOAD_IMP": 0.00559642,
+    "LOAD_NON": 0.003981392
+   },
+   "energy_err_own": {
+    "PV": 0.002561941,
+    "WT": 0.0,
+    "BESS": 0.000983493,
+    "DG": 0.0,
+    "GRID": 0.026969116,
+    "LOAD_IMP": 0.011412154,
+    "LOAD_NON": 0.007812643
+   },
+   "ldc_nrmse": 0.049200888,
+   "passed": true,
+   "reason": null
+  }
+ ],
+ "weight_check": [
+  {
+   "group": "Y0001",
+   "hours_total": 8760,
+   "hours_clustered": 8760,
+   "weight_sum_h": 8760.0,
+   "hours_short_strata": 0,
+   "hours_D": 0
+  },
+  {
+   "group": "Y0010",
+   "hours_total": 8760,
+   "hours_clustered": 8760,
+   "weight_sum_h": 8760.0,
+   "hours_short_strata": 0,
+   "hours_D": 0
+  }
+ ],
+ "coverage": {
+  "rule": "per (group, mode)",
+  "modes_total": 13,
+  "modes_covered": 13,
+  "supplemented": [
+   {
+    "group": "ISL_NIGHT_Y0001",
+    "stratum": "G|1|0|1|0",
+    "n_sections": 1
+   },
+   {
+    "group": "ISL_NIGHT_Y0001",
+    "stratum": "I|1|0|1|0",
+    "n_sections": 2
+   },
+   {
+    "group": "ISL_NIGHT_Y0010",
+    "stratum": "G|1|0|1|0",
+    "n_sections": 1
+   },
+   {
+    "group": "ISL_NIGHT_Y0010",
+    "stratum": "I|1|0|1|0",
+    "n_sections": 2
+   },
+   {
+    "group": "ISL_DAY_Y0001",
+    "stratum": "G|1|0|1|0",
+    "n_sections": 1
+   },
+   {
+    "group": "ISL_DAY_Y0010",
+    "stratum": "G|1|0|1|0",
+    "n_sections": 1
+   },
+   {
+    "group": "ISL_DAY_CURT_Y0001",
+    "stratum": "I|1|0|1|0",
+    "n_sections": 1
+   }
+  ],
+  "uncovered": []
+ },
+ "extremes": [
+  {
+   "stratum": "G|1|0|1|0",
+   "criterion": "max_import",
+   "group": "Y0001",
+   "hour": 354,
+   "value_MW": 22.5
+  },
+  {
+   "stratum": "G|1|0|1|0",
+   "criterion": "max_net_load",
+   "group": "Y0001",
+   "hour": 210,
+   "value_MW": 23.49
+  },
+  {
+   "stratum": "G|1|0|1|0",
+   "criterion": "min_net_load",
+   "group": "Y0001",
+   "hour": 227,
+   "value_MW": -92.0
+  },
+  {
+   "stratum": "G|1|0|1|0",
+   "criterion": "max_bess_discharge",
+   "group": "Y0001",
+   "hour": 210,
+   "value_MW": 23.49
+  },
+  {
+   "stratum": "G|1|0|1|0",
+   "criterion": "max_bess_charge",
+   "group": "Y0001",
+   "hour": 227,
+   "value_MW": -92.0
+  },
+  {
+   "stratum": "I|1|0|1|0",
+   "criterion": "max_net_load",
+   "group": "ISL_DAY_Y0001",
+   "hour": 6474,
+   "value_MW": 17.5
+  },
+  {
+   "stratum": "I|1|0|1|0",
+   "criterion": "min_net_load",
+   "group": "ISL_DAY_Y0010",
+   "hour": 6466,
+   "value_MW": -73.0
+  },
+  {
+   "stratum": "I|1|0|1|0",
+   "criterion": "max_bess_discharge",
+   "group": "ISL_DAY_Y0001",
+   "hour": 6474,
+   "value_MW": 17.5
+  },
+  {
+   "stratum": "I|1|0|1|0",
+   "criterion": "max_bess_charge",
+   "group": "ISL_DAY_Y0010",
+   "hour": 6466,
+   "value_MW": -73.0
+  },
+  {
+   "stratum": "I|1|0|1|1",
+   "criterion": "max_net_load",
+   "group": "ISL_NIGHT_Y0001",
+   "hour": 354,
+   "value_MW": 23.49
+  },
+  {
+   "stratum": "I|1|0|1|1",
+   "criterion": "min_net_load",
+   "group": "ISL_NIGHT_Y0010",
+   "hour": 372,
+   "value_MW": -54.421
+  },
+  {
+   "stratum": "I|1|0|1|1",
+   "criterion": "max_bess_charge",
+   "group": "ISL_NIGHT_Y0010",
+   "hour": 372,
+   "value_MW": -54.421
+  }
+ ],
+ "input_checks": {
+  "max_abs_row_sum_mw": 1.0000000028043132e-06,
+  "row_sum_tol_mw": 4e-06
+ },
+ "warnings": [
+  "类型 WT 的馈线数 n = 0（输入中该类 P 恒为 0）"
+ ],
+ "code_version": "tos 0.7.1 @ 3e62f4ba6169"
+}

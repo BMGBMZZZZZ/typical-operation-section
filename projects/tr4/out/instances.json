@@ -1,0 +1,89 @@
+{
+ "schema": "sections.v1",
+ "instances": [
+  {
+   "instance_id": "PV_A",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "PV_B",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "PV_C",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "PV_D",
+   "type_id": "PV",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_A",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_B",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_C",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "BESS_D",
+   "type_id": "BESS",
+   "share": 0.25,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "GEN_A",
+   "type_id": "DG",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "GRID_35_MINE",
+   "type_id": "GRID",
+   "share": 1.0,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_I_IMPORTANT",
+   "type_id": "LOAD_IMP",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_II_IMPORTANT",
+   "type_id": "LOAD_IMP",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_I_GENERAL",
+   "type_id": "LOAD_NON",
+   "share": 0.5,
+   "rule": "equal"
+  },
+  {
+   "instance_id": "LOAD_II_GENERAL",
+   "type_id": "LOAD_NON",
+   "share": 0.5,
+   "rule": "equal"
+  }
+ ]
+}

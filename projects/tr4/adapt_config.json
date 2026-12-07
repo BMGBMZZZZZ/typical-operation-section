@@ -1,0 +1,47 @@
+{
+  "_note": "TR4 第 2 步输入适配参数（adapt.py）。路径相对本文件所在目录。标“假设值”的为暂定取值，资料到位后替换。",
+  "upstream": {
+    "repo": "BMGBMZZZZZ/fsm-mg",
+    "branch": "claude/sleepy-albattani-vhrk84",
+    "commit": "92ee7fc",
+    "_commit": "取数时的分支头（projects/tr4 v0.9）；delivery/ 与 v0.8 交付逐字节相同"
+  },
+  "sources": [
+    {
+      "dir": "source/delivery",
+      "p_columns_sha256": "8405673bf577f33961686085ec460b3fbc822b57330efd43f3640da60c14c952",
+      "take_year_groups": true,
+      "rename": {"WORST_EVENT": "ISL_NIGHT_Y0001", "MAX_IMPORT_EVENT": "ISL_NIGHT_Y0010"},
+      "_rename": "1 月雨季傍晚离网 24 h + 柴发 N-1，窗口 [354, 379) h；柴发满带 23.49 MW"
+    },
+    {
+      "dir": "source/delivery_day",
+      "p_columns_sha256": "6923797d57a37f23d4a40334ef7dc868cfc98ce4728be7c465434197e84794e2",
+      "take_year_groups": false,
+      "rename": {"WORST_EVENT": "ISL_DAY_Y0001", "MAX_IMPORT_EVENT": "ISL_DAY_Y0010"},
+      "_rename": "9 月晴天周日 06:00 起离网 24 h，窗口 [6462, 6487) h；孤网充电 73 MW、光伏满发 + 轻载、夜间只靠储能。组名沿用程序固定名，不代表最恶劣，故改名"
+    }
+  ],
+  "sub_windows": [
+    {
+      "name": "ISL_DAY_CURT_Y0001",
+      "from_group": "ISL_DAY_Y0001",
+      "window_h": [6467, 6473],
+      "pv_avail_profile": "source/profiles_y1.csv",
+      "_note": "用户确认（v0.2）：补“孤网 + 光伏满发 + 储能已满”断面。2026-09-27 11:00–17:00，储能 SOC 0.95、P = 0，光伏限功率跟负荷（15–17 MW）；代表小时取弃光最大（6467 h：可发 104 MW、实际 15 MW、弃光 89 MW）。只取 Y0001 来源：Y0010 同时段 6468–6472 h 的 P 与 Y0001 逐值相同（光伏出力 = 负荷），6467 h 仍在充电，不重复取"
+    }
+  ],
+  "_sub_windows": "tos 极值判据不含弃光 / 可发功率；从已有事件组截取储能与电网都空闲的孤网时段作 window 组，配一行 IDLE 代表段，由方式补充出断面（tos 按（组, 方式）判定覆盖）",
+  "grid_dg_to_bess": true,
+  "_grid_dg_to_bess": "用户确认（Q1 = A）：并网 G 态柴发小出力（p_min_pu = 0 的结果，≤ 0.99 MW）改为柴发停机、储能补缺：P_BESS += P_DG，P_DG = 0，ON_DG = 0；SOC 不重算",
+  "grid_dg_max_MW": 0.99,
+  "_grid_dg_max_MW": "并网柴发段级出力上限，取自 fsm-mg projects/tr4/README.md §10.1（16 h，出力 ≤ 0.99 MW）；脚本据此断言改写后不会改变储能放电最大代表段",
+  "dg": {
+    "unit_MVA": 1.25,
+    "pf": 0.8,
+    "set_MVA": 33.75,
+    "sets_duty": 1,
+    "sets_standby": 1,
+    "_dg": "用户确认（Q2）：每套 33.75 MVA 为多台 1.25 MVA 机组聚合（27 台/套）；PF 0.8 → 单台 1.0 MW；1 用 1 备、任何时刻最多 1 套运行（第 1 步程序口径），可用装机 = 1 套 = 27 MW"
+  }
+}
