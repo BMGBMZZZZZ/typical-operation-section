@@ -1,0 +1,14 @@
+feeder_id,type_id,note
+PV-1,PV,屋顶 1
+PV-2,PV,
+PV-3,PV,车棚
+WT-1,WT,
+ESS-1,BESS,
+ESS-2,BESS,
+LD-I1,LOAD_IMP,
+LD-I2,LOAD_IMP,
+LD-I3,LOAD_IMP,
+LD-N1,LOAD_NON,
+LD-N2,LOAD_NON,
+GEN-1,DIESEL,类型非法
+LD-I3,LOAD_IMP,重复

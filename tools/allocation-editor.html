@@ -93,6 +93,7 @@ table.grid th, table.grid td { border: 1px solid var(--line); padding: 3px 8px; 
 table.grid th { background: #f2f4f7; font-weight: 600; }
 table.grid td.r { text-align: right; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
 table.grid tr.tsum td { background: #fafbfc; }
+table.grid tr.conflict td { background: var(--warn-bg); }
 table.grid td.ok { color: var(--ok); }
 table.grid td.bad { color: var(--err); background: var(--err-bg); }
 .toolbar { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; flex-wrap: wrap; }
@@ -619,7 +620,56 @@ function dgCapacity(P_max, unit, rho, C_inst, online) {
   return { C_min: Math.min(c, C_inst), C_max: C_inst, n_units: nu, truncated: c > C_inst + CEIL_TOL };
 }
 
-window.ALLOC = { TYPES, SCHEMA, parse: parseJSON, dump, schemaErrors, check, allocate, gridForming, dgCapacity };
+// ------------------------------------------------------------------ 馈线清单 CSV（列 feeder_id, type_id）
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const firstLine = text.split(/\r?\n/).find((l) => l.trim() !== "") || "";
+  const sep = firstLine.includes(",") ? "," : firstLine.includes("\t") ? "\t" : firstLine.includes(";") ? ";" : ",";
+  const rows = [];
+  let row = [], f = "", q = false, line = 1, rowLine = 1;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else { if (c === "\n") line++; f += c; }
+    } else if (c === '"') q = true;
+    else if (c === sep) { row.push(f); f = ""; }
+    else if (c === "\r") { /* CRLF */ }
+    else if (c === "\n") { row.push(f); rows.push({ line: rowLine, cells: row }); row = []; f = ""; line++; rowLine = line; }
+    else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push({ line: rowLine, cells: row }); }
+  return rows.filter((r) => r.cells.some((c) => c.trim() !== "") && !r.cells[0].trim().startsWith("#"));
+}
+// 分析 CSV：返回 {error} 或 {rows, badType, emptyId, dups}；rows 为合法行（类型合法、编号非空）
+function analyzeCsv(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) return { error: "CSV 为空" };
+  const head = rows[0].cells.map((c) => c.trim().toLowerCase());
+  const ci = head.indexOf("feeder_id"), ti = head.indexOf("type_id");
+  if (ci < 0 || ti < 0) return { error: `CSV 第 ${rows[0].line} 行应为表头，含列 feeder_id、type_id（实际：${rows[0].cells.join(", ")}）` };
+  const good = [], badType = [], emptyId = [];
+  for (const r of rows.slice(1)) {
+    const id = (r.cells[ci] || "").trim(), type = (r.cells[ti] || "").trim();
+    if (!TYPES.includes(type)) badType.push({ line: r.line, id, type });
+    else if (!id) emptyId.push({ line: r.line, type });
+    else good.push({ line: r.line, id, type });
+  }
+  const byId = new Map();
+  for (const r of good) { if (!byId.has(r.id)) byId.set(r.id, []); byId.get(r.id).push(r); }
+  const dups = [...byId.values()].filter((a) => a.length > 1).map((a) => ({ id: a[0].id, rows: a }));
+  return { rows: good, badType, emptyId, dups, extraCols: head.length > 2 };
+}
+// 按“重复编号以先 / 后出现的行为准”去重后，按类型分组（保持 CSV 行序）
+function csvGroups(an, dupPolicy) {
+  const keep = new Map();
+  for (const r of an.rows) if (!keep.has(r.id) || dupPolicy === "last") keep.set(r.id, r);
+  const g = {};
+  for (const r of an.rows) if (keep.get(r.id) === r) (g[r.type] = g[r.type] || []).push(r.id);
+  return g;
+}
+
+window.ALLOC = { TYPES, SCHEMA, parse: parseJSON, dump, schemaErrors, check, allocate, gridForming, dgCapacity, parseCsv, analyzeCsv, csvGroups };
 
 // ================================================================== 界面
 const S = {
@@ -1116,7 +1166,104 @@ function refresh(structural) {
   renderBanners(); renderResults(); applyErrors(); renderHeader(); renderJson(); renderPreview();
 }
 
+// ---------------------------------------------------------------- 导入馈线清单 CSV
+// 有冲突时由用户逐项选择以哪一方为准：类型非法 / 编号为空的行（跳过 / 取消导入）、编号重复（先出现 / 后出现的行 / 取消）、
+// 与已填 n 不同（以 CSV 为准：n = 条数、names = CSV 编号；以分配表为准：该类不导入）。CSV 中没有的类型保持不变。
+function importCsv(text, name) {
+  if (S.doc === null || !isObj(S.doc) || !isObj(S.doc.types)) { toast("先打开或新建分配表，再导入馈线清单。", true); return; }
+  const an = analyzeCsv(text);
+  if (an.error) { toast("CSV 无法导入：" + an.error, true); return; }
+  const ch = { bad: "skip", dup: "first", conflict: {} };
+  const host = document.getElementById("dialog-host");
+  const close = () => host.replaceChildren();
+  const radios = (nameAttr, opts, cur, onPick) => h("div", { class: "choice" }, opts.map(([v, l]) => {
+    const r = h("input", { type: "radio", name: nameAttr, value: v }); r.checked = cur === v;
+    r.addEventListener("change", () => { onPick(v); draw(); });
+    return h("label", { class: "chk" }, r, l);
+  }));
+  function plan() {
+    const g = csvGroups(an, ch.dup);
+    const rows = [];
+    for (const t of TYPES) {
+      if (!g[t]) continue;
+      const k = g[t].length, n = nOf(t);
+      const conflict = n !== null && n !== k;
+      if (conflict && !ch.conflict[t]) ch.conflict[t] = "csv";
+      rows.push({ t, k, n, ids: g[t], conflict, use: !conflict || ch.conflict[t] === "csv" });
+    }
+    // 导入后的全部编号，检查与未导入类型的编号是否重复
+    const final = {};
+    for (const t of TYPES) final[t] = idsOf(t);
+    for (const r of rows) if (r.use) final[r.t] = r.ids;
+    const owner = new Map(), clash = [];
+    for (const t of TYPES) for (const id of final[t]) { if (owner.has(id) && owner.get(id) !== t) clash.push(`${id}（${owner.get(id)} 与 ${t}）`); owner.set(id, t); }
+    return { rows, clash };
+  }
+  function draw() {
+    const p = plan();
+    const body = h("div", { class: "body" });
+    body.append(h("div", { class: "muted" }, `${name || "CSV"}：合法行 ${an.rows.length} 条` + (an.extraCols ? "；其他列忽略" : "") + "。CSV 中没有出现的类型保持不变。"));
+    if (an.badType.length || an.emptyId.length) {
+      body.append(h("h4", {}, `⚠ 类型非法或编号为空的行（${an.badType.length + an.emptyId.length} 行）`),
+        h("ul", {}, an.badType.map((r) => h("li", {}, `第 ${r.line} 行：type_id = ${JSON.stringify(r.type)}（应为 ${TYPES.join("、")}），feeder_id = ${JSON.stringify(r.id)}`)),
+          an.emptyId.map((r) => h("li", {}, `第 ${r.line} 行：feeder_id 为空（type_id = ${r.type}）`))),
+        radios("csv-bad", [["skip", "跳过这些行，导入其余行"], ["cancel", "取消导入（先修正 CSV）"]], ch.bad, (v) => { ch.bad = v; }));
+    }
+    if (an.dups.length) {
+      body.append(h("h4", {}, `⚠ 编号重复（${an.dups.length} 个）`),
+        h("ul", {}, an.dups.map((d) => h("li", { class: "mono" }, `${d.id}：` + d.rows.map((r) => `第 ${r.line} 行（${r.type}）`).join("、")))),
+        radios("csv-dup", [["first", "以先出现的行为准"], ["last", "以后出现的行为准"], ["cancel", "取消导入"]], ch.dup, (v) => { ch.dup = v; }));
+    }
+    const tb = h("table", { class: "grid", id: "csv-plan" }, h("tr", {}, h("th", {}, "类型"), h("th", {}, "分配表 n"), h("th", {}, "CSV 条数"), h("th", {}, "CSV 编号"), h("th", {}, "处理")));
+    for (const r of p.rows) {
+      let act;
+      if (r.conflict) act = radios("csv-n-" + r.t, [["csv", `以 CSV 为准（n = ${r.k}，names 用 CSV 编号）`], ["table", `以分配表为准（n = ${r.n}，不导入该类）`]],
+        ch.conflict[r.t], (v) => { ch.conflict[r.t] = v; });
+      else act = r.n === null ? `n 未填或无效 → 设为 ${r.k}，names 用 CSV 编号` : "n 相同，names 用 CSV 编号";
+      const notes = [];
+      const sp = specOf(r.t);
+      if (r.use && sp && sp.rule === "weights" && Array.isArray(sp.weights) && sp.weights.length !== r.k) notes.push(`weights 将改为 ${r.k} 项（新增项为 0），需重新核对`);
+      if (r.use && r.t === "DG" && r.k > 2) notes.push("DG 为等效机组数，应为 0–2：导入后校验会报错");
+      tb.append(h("tr", { class: r.conflict ? "conflict" : "", dataset: { type: r.t } }, h("td", {}, r.t), h("td", { class: "r" }, r.n === null ? "—" : r.n), h("td", { class: "r" }, r.k),
+        h("td", { class: "mono" }, r.ids.join("、")), h("td", {}, act, notes.map((x) => h("div", { class: "muted" }, x)))));
+    }
+    body.append(h("h4", {}, "按类型"), p.rows.length ? tb : h("div", { class: "muted" }, "没有可导入的行"));
+    if (p.clash.length) body.append(h("div", { class: "banner warn" }, "导入后编号与未导入类型重复（全局须唯一，校验会报错）：" + p.clash.join("、")));
+    const cancelled = (ch.bad === "cancel" && (an.badType.length || an.emptyId.length)) || (ch.dup === "cancel" && an.dups.length);
+    const ok = h("button", { type: "button", class: "primary", id: "csv-apply", disabled: cancelled || !p.rows.some((r) => r.use) }, "应用导入");
+    ok.addEventListener("click", () => { apply(p); close(); });
+    host.replaceChildren(h("div", { class: "overlay" }, h("div", { class: "dialog", id: "csv-dialog" }, h("h3", {}, "导入馈线清单 CSV（feeder_id, type_id）"), body,
+      h("div", { class: "foot" }, cancelled ? h("span", { class: "muted" }, "已选择取消导入") : null, h("button", { type: "button", id: "csv-cancel", onclick: close }, "取消"), ok))));
+  }
+  function apply(p) {
+    const done = [];
+    if (!isObj(S.doc.names)) S.doc.names = {};
+    for (const r of p.rows) {
+      if (!r.use) continue;
+      const base = `/types/${r.t}`;
+      if (!isObj(S.doc.types[r.t])) setAt(base, { n: r.k });
+      if (S.doc.types[r.t].n !== r.k || S.lits.has(base + "/n")) setAt(base + "/n", r.k);
+      setAt(`/names/${r.t}`, r.ids.slice());
+      const sp = specOf(r.t);
+      if (sp.rule === "weights" && Array.isArray(sp.weights) && sp.weights.length !== r.k) {
+        const w = sp.weights.slice(0, r.k); while (w.length < r.k) w.push(0); setAt(base + "/weights", w);
+      }
+      done.push(`${r.t} ${r.k} 条`);
+    }
+    if (Object.keys(S.doc.names).length === 0) setAt("/names", undefined);
+    pruneGf();
+    changed(true);
+    toast("已导入：" + (done.join("、") || "无"));
+  }
+  draw();
+}
+
 // ---------------------------------------------------------------- 事件
+document.getElementById("btn-csv").addEventListener("click", () => document.getElementById("file-csv").click());
+document.getElementById("file-csv").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (f) importCsv(await f.text(), f.name);
+});
 document.getElementById("btn-new").addEventListener("click", newDoc);
 document.getElementById("btn-open").addEventListener("click", openFile);
 document.getElementById("btn-save").addEventListener("click", () => save(false));
